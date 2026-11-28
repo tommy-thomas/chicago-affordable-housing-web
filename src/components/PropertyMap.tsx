@@ -25,8 +25,18 @@ const CHICAGO: [number, number] = [41.8781, -87.6298]
 function FitBounds({ points }: { points: [number, number][] }) {
   const map = useMap()
   useEffect(() => {
-    map.invalidateSize()
-    if (points.length > 0) map.fitBounds(L.latLngBounds(points), { padding: [30, 30], maxZoom: 15 })
+    if (points.length === 0) return
+    const bounds = L.latLngBounds(points)
+    const el = map.getContainer()
+    // Wait until the container has been laid out; fitting a zero-size map picks the max zoom.
+    const observer = new ResizeObserver(() => {
+      if (el.clientHeight === 0 || el.clientWidth === 0) return
+      map.invalidateSize()
+      map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 })
+      observer.disconnect()
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [map, points])
   return null
 }

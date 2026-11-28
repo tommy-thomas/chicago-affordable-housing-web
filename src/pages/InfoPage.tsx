@@ -1,6 +1,6 @@
 export function InfoPage() {
   return (
-    <main className="page">
+    <main className="page prose">
       <h1>Information</h1>
       <h2>Chicago Data Portal</h2>
       <p>
