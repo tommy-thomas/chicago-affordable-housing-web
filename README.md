@@ -1,0 +1,38 @@
+# Chicago Affordable Housing (web)
+
+A web app for browsing affordable rental housing developments in Chicago. It is a rebuild of the
+[Android app](https://github.com/tommy-thomas/Chicago-Affordable-Housing) and uses the same data source: the
+[City of Chicago Data Portal](https://data.cityofchicago.org/Community-Economic-Development/Affordable-Rental-Housing-Developments/s6ha-ppgi/about_data).
+
+## Features
+- Map of all developments (Leaflet + OpenStreetMap, with a satellite layer), with marker clustering
+- Filter by property type and community area; filters live in the URL so views are shareable
+- List view, detail view, and an info/disclaimer page
+- Favorites and personal notes, saved in your browser (IndexedDB). Nothing is sent to a server.
+- Data is cached locally, so the app still loads if the portal is unreachable
+
+## Stack
+React, TypeScript, Vite, React Router, TanStack Query, react-leaflet, `idb`, Vitest.
+No API keys are needed.
+
+## Development
+```bash
+npm install
+npm run dev      # start the dev server
+npm test         # run unit tests
+npm run lint
+npm run build    # production build in dist/ (static files)
+```
+
+The build uses relative paths and hash routing, so `dist/` can be hosted on any static host (GitHub Pages, Netlify, etc.).
+
+## Data notes
+The portal's `property_type` values are inconsistent (for example "Multfamily", "Mutifamily"). `src/data/api.ts`
+groups them into a smaller set of categories; the original value is kept as `propertyTypeRaw`.
+
+## Disclaimer
+Not affiliated with or endorsed by the City of Chicago. The data is not a complete list of affordable housing in
+Chicago. For information, call (877) 428-8844 or visit http://www.ilhousingsearch.org/.
+
+## License
+MIT

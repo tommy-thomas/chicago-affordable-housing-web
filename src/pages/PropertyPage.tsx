@@ -1,0 +1,48 @@
+import { Link, useParams } from 'react-router-dom'
+import { FavoriteButton } from '../components/FavoriteButton'
+import { Notes } from '../components/Notes'
+import { PropertyMap } from '../components/PropertyMap'
+import { useProperties } from '../hooks/useProperties'
+
+export function PropertyPage() {
+  const { id } = useParams()
+  const { data, isPending, error } = useProperties()
+  if (isPending) return <p className="status" role="status">Loading locations…</p>
+  if (error) return <p className="status" role="alert">Could not load housing data: {error.message}</p>
+  const p = data?.find((x) => x.id === id)
+  if (!p)
+    return (
+      <main className="page">
+        <p>Property not found.</p>
+        <Link to="/">Back to map</Link>
+      </main>
+    )
+
+  return (
+    <main className="page detail">
+      <Link to="/">← Back</Link>
+      <div className="row between">
+        <h1>{p.name}</h1>
+        <FavoriteButton id={p.id} name={p.name} />
+      </div>
+      <dl>
+        <dt>Address</dt>
+        <dd>{p.address}{p.zip && `, Chicago, IL ${p.zip}`}</dd>
+        <dt>Property type</dt>
+        <dd>{p.propertyType}</dd>
+        <dt>Community area</dt>
+        <dd>{p.communityArea}</dd>
+        <dt>Number of units</dt>
+        <dd>{p.units}</dd>
+        <dt>Management company</dt>
+        <dd>{p.managementCompany || '—'}</dd>
+        <dt>Phone number</dt>
+        <dd>{p.phone ? <a href={`tel:${p.phone}`}>{p.phone}</a> : '—'}</dd>
+      </dl>
+      <div className="mini-map">
+        <PropertyMap properties={[p]} />
+      </div>
+      <Notes propertyId={p.id} />
+    </main>
+  )
+}

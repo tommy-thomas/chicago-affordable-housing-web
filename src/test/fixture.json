@@ -1,0 +1,342 @@
+[
+ {
+  "community_area": "Avondale",
+  "community_area_number": "21",
+  "property_type": "Multifamily",
+  "property_name": "Hairpin Lofts",
+  "address": "3414 W. Diversey Ave.",
+  "zip_code": "60647",
+  "phone_number": "773-292-6360",
+  "management_company": "Leasing & Management Co. Inc.",
+  "units": "25",
+  "x_coordinate": "1153078.89",
+  "y_coordinate": "1918447.998",
+  "latitude": "41.93207259",
+  "longitude": "-87.71287204"
+ },
+ {
+  "community_area": "Loop",
+  "community_area_number": "32",
+  "property_type": "ARO",
+  "property_name": "1000M",
+  "address": "1000 S. Michigan Ave.",
+  "zip_code": "60605",
+  "phone_number": "312-820-1000",
+  "management_company": "Willow Bridge",
+  "units": "23",
+  "x_coordinate": "1177375.505",
+  "y_coordinate": "1895971.036",
+  "latitude": "41.86987759",
+  "longitude": "-87.6242687"
+ },
+ {
+  "community_area": "Logan Square",
+  "community_area_number": "22",
+  "property_type": "ARO",
+  "property_name": "2556 Armtiage LLC",
+  "address": "2556 W. Armitage Ave",
+  "zip_code": "60647",
+  "phone_number": "773-252-0600",
+  "management_company": "North Clybourn Group",
+  "units": "1",
+  "x_coordinate": "1158751.315",
+  "y_coordinate": "1913231.215",
+  "latitude": "41.91764283",
+  "longitude": "-87.69216996",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6921699562562,
+    41.917642826462
+   ]
+  },
+  "location_address": "",
+  "location_city": "",
+  "location_state": "",
+  "location_zip": "",
+  ":@computed_region_awaf_s7ux": "24",
+  ":@computed_region_43wa_7qmu": "41",
+  ":@computed_region_vrxf_vc4k": "23",
+  ":@computed_region_6mkv_f3dw": "22535",
+  ":@computed_region_bdys_3d7i": "294"
+ },
+ {
+  "community_area": "Douglas",
+  "community_area_number": "35",
+  "property_type": "Multifamily",
+  "property_name": "South Park Plaza",
+  "address": "2600 S. King Dr.",
+  "zip_code": "60616",
+  "phone_number": "312-674-9210",
+  "management_company": "Woodlawn Comm. Dev. Corp.",
+  "units": "134",
+  "x_coordinate": "1179206.472",
+  "y_coordinate": "1887158.196",
+  "latitude": "41.84565291",
+  "longitude": "-87.61781639",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6178163910093,
+    41.8456529117633
+   ]
+  },
+  "location_address": "",
+  "location_city": "",
+  "location_state": "",
+  "location_zip": "",
+  ":@computed_region_awaf_s7ux": "1",
+  ":@computed_region_43wa_7qmu": "10",
+  ":@computed_region_vrxf_vc4k": "1",
+  ":@computed_region_6mkv_f3dw": "21194",
+  ":@computed_region_bdys_3d7i": "191"
+ },
+ {
+  "community_area": "Near West Side",
+  "community_area_number": "28",
+  "property_type": "ARO",
+  "property_name": "The Rosie",
+  "address": "1461 S. Blue Island Ave.",
+  "zip_code": "60608",
+  "phone_number": "872-259-7452",
+  "management_company": "The FLATS",
+  "units": "7",
+  "x_coordinate": "1168331.384",
+  "y_coordinate": "1892984.019",
+  "latitude": "41.86188118",
+  "longitude": "-87.65755844",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.65755843617394,
+    41.86188117554516
+   ]
+  },
+  "location_address": "",
+  "location_city": "",
+  "location_state": "",
+  "location_zip": "",
+  ":@computed_region_awaf_s7ux": "8",
+  ":@computed_region_43wa_7qmu": "26",
+  ":@computed_region_vrxf_vc4k": "29",
+  ":@computed_region_6mkv_f3dw": "14920",
+  ":@computed_region_bdys_3d7i": "96"
+ },
+ {
+  "community_area": "Uptown",
+  "community_area_number": "3",
+  "property_type": "ARO",
+  "property_name": "Platform 4611",
+  "address": "4611 N. Broadway",
+  "zip_code": "60640",
+  "phone_number": "312-264-2280",
+  "management_company": "Platform 4611",
+  "units": "5",
+  "x_coordinate": "1168036.159",
+  "y_coordinate": "1930840.623",
+  "latitude": "41.96576829",
+  "longitude": "-87.6575472",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.65754719663556,
+    41.96576829198519
+   ]
+  },
+  "location_address": "",
+  "location_city": "",
+  "location_state": "",
+  "location_zip": "",
+  ":@computed_region_awaf_s7ux": "37",
+  ":@computed_region_43wa_7qmu": "39",
+  ":@computed_region_vrxf_vc4k": "31",
+  ":@computed_region_6mkv_f3dw": "22616",
+  ":@computed_region_bdys_3d7i": "241"
+ },
+ {
+  "community_area": "North Lawndale",
+  "community_area_number": "29",
+  "property_type": "Multifamily",
+  "property_name": "Praise Apts.",
+  "address": "1859 S. Pulaski Road",
+  "zip_code": "60623",
+  "phone_number": "773-762-3389",
+  "management_company": "Lawndale Christian Residential Svcs.",
+  "units": "11",
+  "x_coordinate": "1150056.063",
+  "y_coordinate": "1890463.503",
+  "latitude": "41.85533972",
+  "longitude": "-87.72471008",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.7247100762886,
+    41.8553397217037
+   ]
+  },
+  "location_address": "",
+  "location_city": "",
+  "location_state": "",
+  "location_zip": "",
+  ":@computed_region_awaf_s7ux": "36",
+  ":@computed_region_43wa_7qmu": "14",
+  ":@computed_region_vrxf_vc4k": "30",
+  ":@computed_region_6mkv_f3dw": "21569",
+  ":@computed_region_bdys_3d7i": "752"
+ },
+ {
+  "community_area": "Kenwood",
+  "community_area_number": "39",
+  "property_type": "Multifamily",
+  "property_name": "Cottage View Terrace",
+  "address": "4829 S. Cootage Grove Ave.",
+  "zip_code": "60615",
+  "phone_number": "872-263-2362",
+  "management_company": "UPA LLC",
+  "units": "97",
+  "x_coordinate": "1182447.475",
+  "y_coordinate": "1873039.189",
+  "latitude": "41.80683465",
+  "longitude": "-87.60636083",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6063608291085,
+    41.80683465328728
+   ]
+  },
+  "location_address": "",
+  "location_city": "",
+  "location_state": "",
+  "location_zip": "",
+  ":@computed_region_awaf_s7ux": "1",
+  ":@computed_region_43wa_7qmu": "10",
+  ":@computed_region_vrxf_vc4k": "5",
+  ":@computed_region_6mkv_f3dw": "21192",
+  ":@computed_region_bdys_3d7i": "461"
+ },
+ {
+  "community_area": "Near West Side",
+  "community_area_number": "28",
+  "property_type": "Senior",
+  "property_name": "Loomis Court",
+  "address": "1314 W. 15th St.",
+  "zip_code": "60608",
+  "phone_number": "312-850-4128",
+  "management_company": "CHA",
+  "units": "68",
+  "x_coordinate": "1167767.395",
+  "y_coordinate": "1892902.581",
+  "latitude": "41.86166987",
+  "longitude": "-87.65963108",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6596310829808,
+    41.8616698672629
+   ]
+  },
+  "location_address": "",
+  "location_city": "",
+  "location_state": "",
+  "location_zip": "",
+  ":@computed_region_awaf_s7ux": "48",
+  ":@computed_region_43wa_7qmu": "26",
+  ":@computed_region_vrxf_vc4k": "29",
+  ":@computed_region_6mkv_f3dw": "14920",
+  ":@computed_region_bdys_3d7i": "96"
+ },
+ {
+  "community_area": "Lake View",
+  "community_area_number": "6",
+  "property_type": "ARO",
+  "property_name": "Low-Line Commons",
+  "address": "3431 N Ashland Ave",
+  "zip_code": "60657",
+  "phone_number": "773-739-8839",
+  "management_company": "33 Realty",
+  "units": "8",
+  "x_coordinate": "1165079.655",
+  "y_coordinate": "1922988.589",
+  "latitude": "41.94428543",
+  "longitude": "-87.66864155",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.668641546406,
+    41.94428543256419
+   ]
+  },
+  "location_address": "",
+  "location_city": "",
+  "location_state": "",
+  "location_zip": "",
+  ":@computed_region_awaf_s7ux": "38",
+  ":@computed_region_43wa_7qmu": "25",
+  ":@computed_region_vrxf_vc4k": "57",
+  ":@computed_region_6mkv_f3dw": "4449",
+  ":@computed_region_bdys_3d7i": "239"
+ },
+ {
+  "community_area": "Bridgeport",
+  "community_area_number": "60",
+  "property_type": "Senior",
+  "property_name": "Senior Suites of Bridgeport",
+  "address": "2825 S. Halsted St.",
+  "zip_code": "60608",
+  "phone_number": "312-326-0333",
+  "management_company": "Senior Lifestyle Corp.",
+  "units": "85",
+  "x_coordinate": "1171468.409",
+  "y_coordinate": "1886029.528",
+  "latitude": "41.84272915",
+  "longitude": "-87.64624727",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6462472700624,
+    41.8427291511758
+   ]
+  },
+  "location_address": "",
+  "location_city": "",
+  "location_state": "",
+  "location_zip": "",
+  ":@computed_region_awaf_s7ux": "26",
+  ":@computed_region_43wa_7qmu": "48",
+  ":@computed_region_vrxf_vc4k": "58",
+  ":@computed_region_6mkv_f3dw": "14920",
+  ":@computed_region_bdys_3d7i": "688"
+ },
+ {
+  "community_area": "Lake View",
+  "community_area_number": "6",
+  "property_type": "Senior",
+  "property_name": "Britton Bud Apts.",
+  "address": "501 W. Surf St.",
+  "zip_code": "60657",
+  "phone_number": "773-388-8101",
+  "management_company": "Habitat Company",
+  "units": "173",
+  "x_coordinate": "1172519.373",
+  "y_coordinate": "1919370.307",
+  "latitude": "41.93419517",
+  "longitude": "-87.64140394",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.64140393808746,
+    41.934195165791614
+   ]
+  },
+  "location_address": "",
+  "location_city": "",
+  "location_state": "",
+  "location_zip": "",
+  ":@computed_region_awaf_s7ux": "38",
+  ":@computed_region_43wa_7qmu": "25",
+  ":@computed_region_vrxf_vc4k": "57",
+  ":@computed_region_6mkv_f3dw": "4449",
+  ":@computed_region_bdys_3d7i": "102"
+ }
+]
