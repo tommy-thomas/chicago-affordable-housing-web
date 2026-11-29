@@ -1,3 +1,7 @@
+import { HowToApply } from '../components/HowToApply'
+import { TypeGlossary } from '../components/TypeGlossary'
+import { TYPE_INFO } from '../data/propertyTypes'
+
 export function InfoPage() {
   return (
     <main className="page prose">
@@ -17,6 +21,9 @@ export function InfoPage() {
         properties in Chicago and Illinois, call (877) 428-8844 or visit{' '}
         <a href="http://www.ilhousingsearch.org/">ilhousingsearch.org</a>.
       </p>
+      <h2>Property types explained</h2>
+      <TypeGlossary types={Object.keys(TYPE_INFO)} defaultOpen />
+      <HowToApply />
       <p className="muted">Map data &copy; OpenStreetMap contributors.</p>
     </main>
   )

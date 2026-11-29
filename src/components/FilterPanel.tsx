@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import type { Filters } from '../types'
 import { CommunityCombobox } from './CommunityCombobox'
+import { TypeGlossary } from './TypeGlossary'
 
 interface Props {
   filters: Filters
@@ -63,6 +64,7 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
             </label>
           ))}
         </fieldset>
+        <TypeGlossary types={types} />
       </div>
     </section>
   )

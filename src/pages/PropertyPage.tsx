@@ -1,7 +1,9 @@
 import { Link, useParams } from 'react-router-dom'
 import { FavoriteButton } from '../components/FavoriteButton'
+import { HowToApply } from '../components/HowToApply'
 import { Notes } from '../components/Notes'
 import { PropertyMap } from '../components/PropertyMap'
+import { typeInfo } from '../data/propertyTypes'
 import { useProperties } from '../hooks/useProperties'
 
 export function PropertyPage() {
@@ -42,6 +44,12 @@ export function PropertyPage() {
       <div className="mini-map">
         <PropertyMap properties={[p]} />
       </div>
+      <section className="callout" aria-label={`About ${p.propertyType} housing`}>
+        <h2>About {p.propertyType}</h2>
+        <p>{typeInfo(p.propertyType).summary}</p>
+        <p>{typeInfo(p.propertyType).whoFor}</p>
+      </section>
+      <HowToApply />
       <Notes key={p.id} propertyId={p.id} />
     </main>
   )

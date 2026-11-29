@@ -179,3 +179,19 @@ dt { font-weight: 700; } dd { margin: 0; }
 .file-button:focus-within { outline: 3px solid var(--link); outline-offset: 2px; }
 .error-text { color: #b50909; font-weight: 500; }
 @media (prefers-color-scheme: dark) { .error-text { color: #ff8a80; } }
+
+/* Property type explainers */
+.glossary { margin-top: 0.75rem; }
+.glossary summary { cursor: pointer; font-weight: 700; padding: 0.3rem 0; color: var(--link); }
+.glossary dl { display: block; margin: 0.5rem 0; }
+.glossary-item { padding: 0.5rem 0; border-top: 1px solid var(--line); }
+.glossary dt { font-weight: 700; }
+.glossary dd { margin: 0.15rem 0 0; line-height: 1.45; }
+.muted-inline { color: var(--muted); }
+.callout { margin: 1rem 0; padding: 0.75rem 1rem; background: var(--surface); border-left: 5px solid var(--flag-blue); border-radius: 0 4px 4px 0; }
+.callout h2 { margin: 0 0 0.4rem; font-size: 1.4rem; }
+.callout p { margin: 0.3rem 0; line-height: 1.5; }
+.how-to-apply ol { padding-left: 1.3rem; line-height: 1.5; }
+.how-to-apply li { margin: 0.3rem 0; }
+/* Inside the filter panel, keep the open glossary from pushing the map off the screen. */
+.filters .glossary dl { max-height: 40vh; overflow-y: auto; padding-right: 0.5rem; }

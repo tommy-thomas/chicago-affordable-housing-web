@@ -35,6 +35,9 @@ const TYPE_RULES: [RegExp, string][] = [
   [/^mu/i, 'Multifamily'],
 ]
 
+/** Every category categorizeType can produce, in rule order. */
+export const CATEGORIES = TYPE_RULES.map(([, name]) => name)
+
 /** Collapse the portal's inconsistent property_type values into a few categories. */
 export function categorizeType(raw: string): string {
   const value = raw.trim()

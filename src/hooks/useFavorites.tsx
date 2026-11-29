@@ -12,10 +12,12 @@ const FavoritesContext = createContext<FavoritesValue>({ ids: new Set(), toggle:
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [ids, setIds] = useState<Set<string>>(new Set())
 
+  // Merge, don't replace: a star tapped while this read was in flight must not be overwritten by the
+  // older stored list. Favorites are only ever added by the code paths that call this (initial load, import).
   const reload = useCallback(
     () =>
       listFavoriteIds()
-        .then((list) => setIds(new Set(list)))
+        .then((list) => setIds((prev) => new Set([...list, ...prev])))
         .catch(() => {}),
     [],
   )
