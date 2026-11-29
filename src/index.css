@@ -58,7 +58,7 @@ button {
   padding: 0.4rem 0.8rem; border: 1px solid var(--muted); border-radius: 4px;
   background: var(--bg); color: var(--fg); cursor: pointer; font-weight: 500;
 }
-button:hover:not(:disabled) { background: var(--surface); }
+button:hover:not(:disabled):not([aria-pressed='true']) { background: var(--surface); }
 button:disabled { opacity: 0.5; cursor: default; }
 button[aria-pressed='true'] { background: var(--strong-bg); color: var(--strong-fg); border-color: var(--strong-bg); }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
@@ -102,10 +102,15 @@ dt { font-weight: 700; } dd { margin: 0; }
 .chip input { position: absolute; opacity: 0; pointer-events: none; }
 .chip:focus-within { outline: 3px solid var(--link); outline-offset: 2px; }
 
-.view-toggle { display: flex; gap: 0.5rem; padding: 0.5rem 1rem; }
+.view-toggle {
+  display: flex; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 10;
+}
 .panes { display: grid; height: calc(100vh - 260px); min-height: 420px; }
 .pane { min-height: 0; }
 .pane-list { overflow-y: auto; }
+/* Leaflet uses z-index 400-1000 internally; isolate it so it can never paint over page UI. */
+.pane-map, .mini-map { isolation: isolate; }
 .map, .mini-map { height: 100%; width: 100%; }
 .mini-map { height: 280px; margin: 1rem 0; }
 .view-map .pane-list, .view-list .pane-map { display: none; }

@@ -43,14 +43,6 @@ export function ExplorePage() {
 
   return (
     <div className={`explore view-${view}`}>
-      <FilterPanel
-        filters={filters}
-        types={types}
-        communities={communities}
-        count={filtered.length}
-        total={properties.length}
-        onChange={update}
-      />
       <div className="view-toggle" role="group" aria-label="View">
         <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>
           Map
@@ -59,6 +51,14 @@ export function ExplorePage() {
           List
         </button>
       </div>
+      <FilterPanel
+        filters={filters}
+        types={types}
+        communities={communities}
+        count={filtered.length}
+        total={properties.length}
+        onChange={update}
+      />
       <div className="panes">
         <div className="pane pane-map">
           <PropertyMap properties={filtered} />
