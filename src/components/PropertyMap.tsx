@@ -8,7 +8,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import iconUrl from 'leaflet/dist/images/marker-icon.png'
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
-import { rankByDistance, type Bounds, type LatLng } from '../data/geo'
+import { AREA_TOLERANCE, rankByDistance, sameBounds, type Bounds, type LatLng } from '../data/geo'
 import type { Property } from '../types'
 import { setHovered, useHoveredId } from '../hooks/hoveredProperty'
 import { PropertyLink } from './PropertyLink'
@@ -48,10 +48,12 @@ function FitBounds({
   points,
   quietUntil,
   focus,
+  area,
 }: {
   points: [number, number][]
   quietUntil: MutableRefObject<number>
   focus: MutableRefObject<FocusPoint | null>
+  area: MutableRefObject<Bounds | null>
 }) {
   const map = useMap()
   useEffect(() => {
@@ -68,7 +70,10 @@ function FitBounds({
         map.invalidateSize()
         // The map moving itself is not the person moving it; keep the move watcher quiet for a moment.
         quietUntil.current = Date.now() + 800
-        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15, animate: false })
+        // A map area in the address (a shared link, a refresh) is where the person was looking, so show that instead.
+        const a = area.current
+        if (a) map.fitBounds([[a.south, a.west], [a.north, a.east]], { animate: false })
+        else map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15, animate: false })
         // Fitting to the results must not undo going to the property that is open (for example on a shared link).
         if (focus.current) map.setView([focus.current.lat, focus.current.lng], Math.max(map.getZoom(), FOCUS_ZOOM), { animate: false })
         observer?.disconnect()
@@ -79,7 +84,35 @@ function FitBounds({
       clearTimeout(timer)
       observer?.disconnect()
     }
-  }, [map, points, quietUntil, focus])
+  }, [map, points, quietUntil, focus, area])
+  return null
+}
+
+/**
+ * Moves the map to the area in the address when it changes after the map is already up (Back or Forward between
+ * addresses). Skipped when the map is already showing about that area, which is the case right after the person
+ * presses "Search this area": the map must not shift under them. The first load is handled by FitBounds.
+ */
+function ShowArea({ area, quietRef }: { area: Bounds | null; quietRef: MutableRefObject<number> }) {
+  const map = useMap()
+  const first = useRef(true)
+  const south = area?.south
+  const west = area?.west
+  const north = area?.north
+  const east = area?.east
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    if (south === undefined || west === undefined || north === undefined || east === undefined) return
+    const el = map.getContainer()
+    if (el.clientHeight === 0 || el.clientWidth === 0) return
+    const b = map.getBounds()
+    if (sameBounds({ south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() }, { south, west, north, east }, AREA_TOLERANCE)) return
+    quietRef.current = Date.now() + 800
+    map.fitBounds([[south, west], [north, east]], { animate: false })
+  }, [map, south, west, north, east, quietRef])
   return null
 }
 
@@ -181,14 +214,18 @@ interface Props {
   focus?: FocusPoint | null
   /** Mark the open and pointed-at properties with the bigger pin. Only the main map does; the small map in the details panel shows one property. */
   highlight?: boolean
+  /** The map area in the address, if any: the map shows it when it first loads and when it changes. */
+  viewArea?: Bounds | null
 }
 
-export function PropertyMap({ properties, userLocation = null, label = 'Map of affordable housing properties', onUserMove, focus = null, highlight = false }: Props) {
+export function PropertyMap({ properties, userLocation = null, label = 'Map of affordable housing properties', onUserMove, focus = null, highlight = false, viewArea = null }: Props) {
   const quietUntil = useRef(0)
   const focusRef = useRef<FocusPoint | null>(null)
+  const areaRef = useRef<Bounds | null>(null)
   useEffect(() => {
     focusRef.current = focus
-  }, [focus])
+    areaRef.current = viewArea
+  }, [focus, viewArea])
   useEffect(() => {
     // The map moves itself while it first loads and fits; ignore that so it is not mistaken for the person moving it.
     quietUntil.current = Date.now() + 1500
@@ -224,7 +261,8 @@ export function PropertyMap({ properties, userLocation = null, label = 'Map of a
       </LayersControl>
       <MapLabel label={label} />
       <InvalidateOnResize />
-      <FitBounds points={points} quietUntil={quietUntil} focus={focusRef} />
+      <FitBounds points={points} quietUntil={quietUntil} focus={focusRef} area={areaRef} />
+      <ShowArea area={viewArea} quietRef={quietUntil} />
       <FocusOn focus={focus} quietRef={quietUntil} />
       {onUserMove && <ViewportWatcher onUserMove={onUserMove} quietUntil={quietUntil} />}
       {userLocation && (

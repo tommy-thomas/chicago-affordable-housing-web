@@ -68,3 +68,27 @@ export function sameBounds(a: Bounds, b: Bounds, tolerance = 1e-6): boolean {
 export function boundsKey(b: Bounds): string {
   return [b.south, b.west, b.north, b.east].map((n) => n.toFixed(4)).join(',')
 }
+
+const AREA_DECIMALS = 5
+
+/** A box for the address bar: south,west,north,east, to about a metre. */
+export function formatArea(b: Bounds): string {
+  return [b.south, b.west, b.north, b.east].map((n) => n.toFixed(AREA_DECIMALS).replace(/\.?0+$/, '')).join(',')
+}
+
+/**
+ * A box from the address bar, or null if it is missing or makes no sense (not four numbers, outside the globe, or
+ * turned inside out), so a bad or edited link can never leave the person with a broken list.
+ */
+export function parseArea(value: string | null): Bounds | null {
+  if (!value) return null
+  const parts = value.split(',')
+  if (parts.length !== 4 || parts.some((p) => p.trim() === '')) return null
+  const [south, west, north, east] = parts.map(Number)
+  if (![south, west, north, east].every(Number.isFinite)) return null
+  if (south < -90 || north > 90 || west < -180 || east > 180 || south >= north || west >= east) return null
+  return { south, west, north, east }
+}
+
+/** How close two boxes must be to count as the same one, after rounding for the address (about 10 metres). */
+export const AREA_TOLERANCE = 1e-4

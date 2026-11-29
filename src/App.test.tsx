@@ -739,3 +739,50 @@ describe('the table view', () => {
     expect(screen.getByRole('link', { name: /^Next/ })).toBeInTheDocument()
   })
 })
+
+describe('the map area in the address', () => {
+  const heading = (n: number) => screen.findByRole('heading', { name: `${n} in this map area` })
+  const first = properties[0]
+  const around = `${(first.lat as number) - 0.0005},${(first.lng as number) - 0.0005},${(first.lat as number) + 0.0005},${(first.lng as number) + 0.0005}`
+  const inBox = properties.filter(
+    (p) => p.lat !== null && p.lng !== null && p.lat >= (first.lat as number) - 0.0005 && p.lat <= (first.lat as number) + 0.0005 && p.lng >= (first.lng as number) - 0.0005 && p.lng <= (first.lng as number) + 0.0005,
+  )
+
+  it('puts the area in the address when "Search this area" is pressed', async () => {
+    renderApp('/')
+    await screen.findByRole('heading', { name: `${properties.length} properties` })
+    await userEvent.click(screen.getByRole('button', { name: 'pan map' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Search this area' }))
+    expect(decodeURIComponent(screen.getByTestId('where').textContent ?? '')).toMatch(/^\/\?area=[-\d.]+,[-\d.]+,[-\d.]+,[-\d.]+$/)
+  })
+
+  it('opens a link that has an area already limited to it, and keeps it on first load', async () => {
+    renderApp(`/?area=${around}`)
+    await heading(inBox.length)
+    expect(listNames()).toHaveLength(inBox.length)
+    expect(screen.getByTestId('where').textContent).toContain('area=')
+  })
+
+  it('"Show all" takes the area out of the address', async () => {
+    renderApp(`/?area=${around}`)
+    await heading(inBox.length)
+    await userEvent.click(within(screen.getByRole('heading', { name: /in this map area/ }).parentElement as HTMLElement).getByRole('button', { name: 'Show all' }))
+    expect(screen.getByTestId('where').textContent).not.toContain('area=')
+    expect(listNames()).toHaveLength(properties.length)
+  })
+
+  it('ignores a damaged area rather than showing an empty list', async () => {
+    renderApp('/?area=nonsense')
+    await screen.findByRole('heading', { name: `${properties.length} properties` })
+    expect(listNames()).toHaveLength(properties.length)
+  })
+
+  it('keeps the area when the sort changes, but a new search drops it', async () => {
+    renderApp(`/?area=${around}`)
+    await heading(inBox.length)
+    await userEvent.selectOptions(screen.getByLabelText('Sort by'), 'units')
+    expect(screen.getByTestId('where').textContent).toContain('area=')
+    await userEvent.type(screen.getByRole('searchbox'), 'a')
+    expect(screen.getByTestId('where').textContent).not.toContain('area=')
+  })
+})

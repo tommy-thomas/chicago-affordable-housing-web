@@ -14,7 +14,7 @@ import { PropertyMap } from '../components/PropertyMap'
 import { PropertyPanel } from '../components/PropertyPanel'
 import type { OpenedFrom } from '../components/PropertyLink'
 import { PHONE_WIDTH } from '../data/layout'
-import { boundsKey, inBounds, rankByDistance } from '../data/geo'
+import { boundsKey, formatArea, inBounds, parseArea, rankByDistance, type Bounds } from '../data/geo'
 import { parseSort, sortProperties, type SortKey } from '../data/sort'
 import { csvFilename, downloadCsv, propertiesToCsv } from '../data/csv'
 import { parseTableSort, sortByColumn, tableSortFromList, tableSortToParam, type TableSort } from '../data/tableSort'
@@ -63,7 +63,23 @@ export function ExplorePage() {
     () => (nearMe.location ? new Map(rankByDistance(filtered, nearMe.location).map((r) => [r.property.id, r.miles])) : undefined),
     [filtered, nearMe.location],
   )
-  const { area, canSearchArea, applyArea, clearArea, onUserMove } = useMapArea()
+  // The map area lives in the address, so a refresh or a shared link keeps it. Replacing (not adding) entries keeps Back
+  // from stepping through every area the person tried.
+  const area = useMemo(() => parseArea(params.get('area')), [params])
+  const setArea = useCallback(
+    (next: Bounds | null) =>
+      setParams(
+        (prev) => {
+          const p = new URLSearchParams(prev)
+          if (next) p.set('area', formatArea(next))
+          else p.delete('area')
+          return p
+        },
+        { replace: true },
+      ),
+    [setParams],
+  )
+  const { canSearchArea, applyArea, clearArea, resetViewport, onUserMove } = useMapArea(area, setArea)
   // The table has no map to move, so a map area does not apply to it.
   const inArea = useMemo(() => (area && !table ? filtered.filter((p) => inBounds(p, area)) : filtered), [filtered, area, table])
   // With a location, nearest first is the natural default; otherwise A-Z. Choosing a sort overrides it.
@@ -95,10 +111,17 @@ export function ExplorePage() {
     stickyOffset: () => toggleRef.current?.offsetHeight ?? 0,
   })
 
-  // Moving to a new location starts a new search, so drop any map-area limit.
+  // Moving to a new location starts a new search, so drop any map-area limit. (Not on first load: a shared link keeps its area.)
+  const firstLocation = useRef(true)
   useEffect(() => {
+    if (firstLocation.current) {
+      firstLocation.current = false
+      return
+    }
     clearArea()
-  }, [nearMe.location, clearArea])
+    // Only a change of location matters here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nearMe.location])
 
   // Closing: go back to wherever the details were opened from (such as Favorites); otherwise to the list, with the
   // same search and filters, replacing the entry so Back does not step through closed details.
@@ -144,7 +167,8 @@ export function ExplorePage() {
     return p
   }
   const update = (next: Filters) => {
-    clearArea()
+    // The new address below leaves the map area out; just forget the pending "Search this area" offer.
+    resetViewport()
     setParams(withKept(filtersToParams(next)), { replace: true })
   }
   const setSort = (sort: SortKey) => {
@@ -233,7 +257,7 @@ export function ExplorePage() {
             Skip the map and go to the list
           </a>
           <div className="pane pane-map" inert={modal}>
-            <PropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} focus={focus} highlight />
+            <PropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} focus={focus} highlight viewArea={area} />
             <AreaControl canSearch={canSearchArea} active={area !== null} count={shown.length} onSearch={applyArea} onClear={clearArea} />
           </div>
           <div className="pane pane-list" id="results" ref={listRef} tabIndex={-1} inert={detailsOpen}>
