@@ -247,27 +247,29 @@ main:focus, .pane-list:focus { outline: none; }
 .area-control.area-active button { border-radius: 999px; padding: 0.15rem 0.7rem; }
 @media (pointer: coarse) { .sort select, .area-control, .area-control button, .list-head button { min-height: 44px; } }
 
-/* Property rows: type badge, bold units, Call button */
+/* Property rows: type badge, bold units, Call button.
+   General types (Multifamily, ARO) are a quiet gray on purpose so the special-population types stand out;
+   the others use the 100 stop of their color family in light mode and the 800 stop in dark mode. */
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.5rem; font-size: 0.9rem; margin-top: 0.1rem; }
 .units, .distance { color: var(--fg); }
 .badge { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 999px; font-size: 0.8rem; font-weight: 500; line-height: 1.5; }
 .badge-general { background: #edeff0; color: #3d4551; }
-.badge-senior { background: #e1f5ee; color: #085041; }
-.badge-supportive { background: #eeedfe; color: #3c3489; }
-.badge-veterans { background: #e6f1fb; color: #0c447c; }
-.badge-disability { background: #faeeda; color: #633806; }
-.badge-artist { background: #fbeaf0; color: #72243e; }
-.badge-sro { background: #f1efe8; color: #444441; }
-.badge-intergen { background: #eaf3de; color: #27500a; }
+.badge-senior { background: #9fe1cb; color: #04342c; }
+.badge-supportive { background: #cecbf6; color: #26215c; }
+.badge-veterans { background: #b5d4f4; color: #042c53; }
+.badge-disability { background: #fac775; color: #412402; }
+.badge-artist { background: #f4c0d1; color: #4b1528; }
+.badge-sro { background: #f5c4b3; color: #4a1b0c; }
+.badge-intergen { background: #c0dd97; color: #173404; }
 @media (prefers-color-scheme: dark) {
   .badge-general { background: #2a2d30; color: #d3d6d9; }
-  .badge-senior { background: #04342c; color: #9fe1cb; }
-  .badge-supportive { background: #26215c; color: #cecbf6; }
-  .badge-veterans { background: #042c53; color: #b5d4f4; }
-  .badge-disability { background: #412402; color: #fac775; }
-  .badge-artist { background: #4b1528; color: #f4c0d1; }
-  .badge-sro { background: #2c2c2a; color: #d3d1c7; }
-  .badge-intergen { background: #173404; color: #c0dd97; }
+  .badge-senior { background: #085041; color: #9fe1cb; }
+  .badge-supportive { background: #3c3489; color: #cecbf6; }
+  .badge-veterans { background: #0c447c; color: #b5d4f4; }
+  .badge-disability { background: #633806; color: #fac775; }
+  .badge-artist { background: #72243e; color: #f4c0d1; }
+  .badge-sro { background: #712b13; color: #f5c4b3; }
+  .badge-intergen { background: #27500a; color: #c0dd97; }
 }
 .call-link {
   display: inline-flex; align-items: center; justify-content: center; align-self: center; flex: none; min-height: 40px; padding: 0 0.9rem;
