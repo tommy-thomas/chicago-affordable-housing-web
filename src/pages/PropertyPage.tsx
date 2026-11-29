@@ -4,24 +4,26 @@ import { HowToApply } from '../components/HowToApply'
 import { Notes } from '../components/Notes'
 import { PropertyMap } from '../components/PropertyMap'
 import { typeInfo } from '../data/propertyTypes'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useProperties } from '../hooks/useProperties'
 
 export function PropertyPage() {
   const { id } = useParams()
   const { data, isPending, error } = useProperties()
+  useDocumentTitle(data?.find((x) => x.id === id)?.name ?? 'Property')
   if (isPending) return <p className="status" role="status">Loading locations…</p>
   if (error) return <p className="status" role="alert">Could not load housing data: {error.message}</p>
   const p = data?.find((x) => x.id === id)
   if (!p)
     return (
-      <main className="page">
+      <div className="page">
         <p>Property not found.</p>
         <Link to="/">Back to map</Link>
-      </main>
+      </div>
     )
 
   return (
-    <main className="page detail">
+    <div className="page detail">
       <Link to="/">← Back</Link>
       <div className="row between">
         <h1>{p.name}</h1>
@@ -42,7 +44,7 @@ export function PropertyPage() {
         <dd>{p.phone ? <a href={`tel:${p.phone}`}>{p.phone}</a> : '—'}</dd>
       </dl>
       <div className="mini-map">
-        <PropertyMap properties={[p]} />
+        <PropertyMap properties={[p]} label={`Map showing the location of ${p.name}`} />
       </div>
       <section className="callout" aria-label={`About ${p.propertyType} housing`}>
         <h2>About {p.propertyType}</h2>
@@ -51,6 +53,6 @@ export function PropertyPage() {
       </section>
       <HowToApply />
       <Notes key={p.id} propertyId={p.id} />
-    </main>
+    </div>
   )
 }

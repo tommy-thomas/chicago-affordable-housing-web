@@ -50,6 +50,17 @@ function FitBounds({ points }: { points: [number, number][] }) {
   return null
 }
 
+/** Leaflet's container is focusable but unnamed. Give it a landmark role and a name for assistive technology. */
+function MapLabel({ label }: { label: string }) {
+  const map = useMap()
+  useEffect(() => {
+    const el = map.getContainer()
+    el.setAttribute('role', 'region')
+    el.setAttribute('aria-label', label)
+  }, [map, label])
+  return null
+}
+
 function InvalidateOnResize() {
   const map = useMap()
   useEffect(() => {
@@ -66,11 +77,13 @@ const NEAREST_TO_SHOW = 10
 
 interface Props {
   properties: Property[]
+  /** Accessible name for the map region. */
+  label?: string
   /** Properties must already be sorted nearest-first when this is set. */
   userLocation?: LatLng | null
 }
 
-export function PropertyMap({ properties, userLocation = null }: Props) {
+export function PropertyMap({ properties, userLocation = null, label = 'Map of affordable housing properties' }: Props) {
   const located = useMemo(
     () => properties.filter((p): p is Property & { lat: number; lng: number } => p.lat !== null && p.lng !== null),
     [properties],
@@ -82,7 +95,7 @@ export function PropertyMap({ properties, userLocation = null }: Props) {
   }, [located, userLocation])
 
   return (
-    <MapContainer center={CHICAGO} zoom={11} className="map" scrollWheelZoom aria-label="Map of properties">
+    <MapContainer center={CHICAGO} zoom={11} className="map" scrollWheelZoom>
       <LayersControl position="topright">
         <LayersControl.BaseLayer checked name="Street">
           <TileLayer
@@ -97,6 +110,7 @@ export function PropertyMap({ properties, userLocation = null }: Props) {
           />
         </LayersControl.BaseLayer>
       </LayersControl>
+      <MapLabel label={label} />
       <InvalidateOnResize />
       <FitBounds points={points} />
       {userLocation && (
@@ -112,7 +126,7 @@ export function PropertyMap({ properties, userLocation = null }: Props) {
       )}
       <MarkerClusterGroup chunkedLoading>
         {located.map((p) => (
-          <Marker key={p.id} position={[p.lat, p.lng]} icon={defaultIcon}>
+          <Marker key={p.id} position={[p.lat, p.lng]} icon={defaultIcon} alt={p.name} title={p.name}>
             <Popup>
               <strong>{p.name}</strong>
               <br />

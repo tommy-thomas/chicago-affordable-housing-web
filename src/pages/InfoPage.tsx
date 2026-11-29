@@ -1,10 +1,12 @@
 import { HowToApply } from '../components/HowToApply'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { TypeGlossary } from '../components/TypeGlossary'
 import { TYPE_INFO } from '../data/propertyTypes'
 
 export function InfoPage() {
+  useDocumentTitle('Information')
   return (
-    <main className="page prose">
+    <div className="page prose">
       <h1>Information</h1>
       <h2>Chicago Data Portal</h2>
       <p>
@@ -25,6 +27,6 @@ export function InfoPage() {
       <TypeGlossary types={Object.keys(TYPE_INFO)} defaultOpen />
       <HowToApply />
       <p className="muted">Map data &copy; OpenStreetMap contributors.</p>
-    </main>
+    </div>
   )
 }

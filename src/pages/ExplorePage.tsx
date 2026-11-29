@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { FilterPanel } from '../components/FilterPanel'
 import { SearchBar } from '../components/SearchBar'
@@ -6,12 +6,15 @@ import { PropertyList } from '../components/PropertyList'
 import { PropertyMap } from '../components/PropertyMap'
 import { rankByDistance } from '../data/geo'
 import { applyFilters, filtersToParams, parseFilters, uniqueSorted } from '../data/filters'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useNearMe } from '../hooks/useNearMe'
 import { useProperties } from '../hooks/useProperties'
 import type { Filters } from '../types'
 
 export function ExplorePage() {
   const { data, isPending, error, refetch } = useProperties()
+  useDocumentTitle('Find affordable housing')
+  const listRef = useRef<HTMLDivElement>(null)
   const [params, setParams] = useSearchParams()
   const view = params.get('view') === 'list' ? 'list' : 'map'
   const filters = useMemo(() => parseFilters(params), [params])
@@ -51,6 +54,7 @@ export function ExplorePage() {
 
   return (
     <div className={`explore view-${view}`}>
+      <h1 className="sr-only">Find affordable rental housing in Chicago</h1>
       <div className="view-toggle" role="group" aria-label="View">
         <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>
           Map
@@ -76,10 +80,21 @@ export function ExplorePage() {
         onChange={update}
       />
       <div className="panes">
+        {/* The map adds many keyboard stops; let keyboard users jump past it to the same results as a list. */}
+        <a
+          href="#results"
+          className="skip-link skip-map"
+          onClick={(e) => {
+            e.preventDefault()
+            listRef.current?.focus()
+          }}
+        >
+          Skip the map and go to the list
+        </a>
         <div className="pane pane-map">
           <PropertyMap properties={shown} userLocation={nearMe.location} />
         </div>
-        <div className="pane pane-list">
+        <div className="pane pane-list" id="results" ref={listRef} tabIndex={-1}>
           <PropertyList properties={shown} distances={distances} />
         </div>
       </div>

@@ -137,7 +137,7 @@ dt { font-weight: 700; } dd { margin: 0; }
 .property-link { flex: 1; display: grid; gap: 0.1rem; padding: 0.7rem 1rem; text-decoration: none; color: var(--fg); }
 .property-link strong { font-size: 1.05rem; }
 .fav-btn, .fav-btn[aria-pressed='true'], .fav-btn:hover:not(:disabled) {
-  background: none; border: 0; line-height: 0; color: var(--muted); padding: 0.5rem 0.8rem;
+  background: none; border: 0; line-height: 0; color: var(--muted); padding: 0.6rem 0.8rem; min-height: 44px; min-width: 44px;
 }
 .fav-btn svg { display: block; }
 .fav-btn.on, .fav-btn.on[aria-pressed='true'] { color: var(--star); }
@@ -194,7 +194,7 @@ dt { font-weight: 700; } dd { margin: 0; }
 .how-to-apply ol { padding-left: 1.3rem; line-height: 1.5; }
 .how-to-apply li { margin: 0.3rem 0; }
 /* Inside the filter panel, keep the open glossary from pushing the map off the screen. */
-.filters .glossary dl { max-height: 40vh; overflow-y: auto; padding-right: 0.5rem; }
+.filters .glossary-scroll { max-height: 40vh; overflow-y: auto; padding-right: 0.5rem; }
 
 /* Search and "Near me" */
 .search { padding: 0.5rem 1rem 0; background: var(--surface); }
@@ -204,3 +204,26 @@ dt { font-weight: 700; } dd { margin: 0; }
 .search .muted, .search .error-text { margin: 0.4rem 0 0; }
 .distance { color: var(--fg); }
 .leaflet-tooltip { font-family: var(--font-body); font-weight: 700; }
+
+/* Skip links: invisible until they receive keyboard focus, then shown on top of the page */
+.skip-link {
+  position: absolute; z-index: 3000; left: 0.5rem; top: 0.5rem;
+  width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  background: var(--black); color: var(--white); border: 2px solid var(--flag-blue); border-radius: 4px;
+  font-weight: 700; text-decoration: none;
+}
+.skip-link:focus { width: auto; height: auto; overflow: visible; clip-path: none; padding: 0.6rem 1rem; }
+.panes { position: relative; }
+@media (max-width: 899.98px) { .view-map .skip-map { display: none; } }
+main:focus, .pane-list:focus { outline: none; }
+.glossary-scroll:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+
+/* Touch screens: make the main controls at least 44px tall so they are easy to hit with a thumb. */
+@media (pointer: coarse) {
+  .view-toggle button, .near-me, .filters-bar button, .search-input, .filters-toggle { min-height: 44px; }
+  .app-header nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .combo-input { min-height: 44px; }
+  .combo-option { min-height: 44px; }
+  .glossary summary { display: flex; align-items: center; min-height: 44px; }
+  .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+}
