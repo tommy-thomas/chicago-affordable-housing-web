@@ -1,8 +1,15 @@
 import { Link } from 'react-router-dom'
+import { formatMiles } from '../data/geo'
 import type { Property } from '../types'
 import { FavoriteButton } from './FavoriteButton'
 
-export function PropertyList({ properties }: { properties: Property[] }) {
+interface Props {
+  properties: Property[]
+  /** Miles from the user, keyed by property id. Present only when "Near me" is on. */
+  distances?: Map<string, number>
+}
+
+export function PropertyList({ properties, distances }: Props) {
   if (properties.length === 0) return <p className="empty">No results</p>
   return (
     <ul className="property-list">
@@ -12,6 +19,7 @@ export function PropertyList({ properties }: { properties: Property[] }) {
             <strong>{p.name}</strong>
             <span>{p.address}</span>
             <span className="muted">
+              {distances?.has(p.id) && <strong className="distance">{formatMiles(distances.get(p.id) as number)} · </strong>}
               {p.propertyType} · {p.units} units · {p.communityArea}
             </span>
           </Link>

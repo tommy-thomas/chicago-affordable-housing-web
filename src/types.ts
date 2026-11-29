@@ -24,4 +24,5 @@ export interface Note {
 export interface Filters {
   types: string[]
   communities: string[]
+  query: string
 }

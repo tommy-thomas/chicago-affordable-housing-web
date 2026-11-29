@@ -195,3 +195,12 @@ dt { font-weight: 700; } dd { margin: 0; }
 .how-to-apply li { margin: 0.3rem 0; }
 /* Inside the filter panel, keep the open glossary from pushing the map off the screen. */
 .filters .glossary dl { max-height: 40vh; overflow-y: auto; padding-right: 0.5rem; }
+
+/* Search and "Near me" */
+.search { padding: 0.5rem 1rem 0; background: var(--surface); }
+.search-row { display: flex; gap: 0.5rem; align-items: stretch; }
+.search-input { flex: 1 1 auto; min-width: 0; padding: 0.5rem 0.6rem; border: 1px solid var(--muted); border-radius: 4px; background: var(--bg); color: var(--fg); font: inherit; }
+.near-me { white-space: nowrap; font-weight: 700; min-height: 2.5rem; }
+.search .muted, .search .error-text { margin: 0.4rem 0 0; }
+.distance { color: var(--fg); }
+.leaflet-tooltip { font-family: var(--font-body); font-weight: 700; }

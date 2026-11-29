@@ -1,9 +1,12 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { FilterPanel } from '../components/FilterPanel'
+import { SearchBar } from '../components/SearchBar'
 import { PropertyList } from '../components/PropertyList'
 import { PropertyMap } from '../components/PropertyMap'
+import { rankByDistance } from '../data/geo'
 import { applyFilters, filtersToParams, parseFilters, uniqueSorted } from '../data/filters'
+import { useNearMe } from '../hooks/useNearMe'
 import { useProperties } from '../hooks/useProperties'
 import type { Filters } from '../types'
 
@@ -15,6 +18,11 @@ export function ExplorePage() {
 
   const properties = useMemo(() => data ?? [], [data])
   const filtered = useMemo(() => applyFilters(properties, filters), [properties, filters])
+  const nearMe = useNearMe()
+  // With a location, show the nearest first. The location itself is never stored or put in the URL.
+  const ranked = useMemo(() => (nearMe.location ? rankByDistance(filtered, nearMe.location) : null), [filtered, nearMe.location])
+  const shown = useMemo(() => (ranked ? ranked.map((r) => r.property) : filtered), [ranked, filtered])
+  const distances = useMemo(() => (ranked ? new Map(ranked.map((r) => [r.property.id, r.miles])) : undefined), [ranked])
   const types = useMemo(() => uniqueSorted(properties.map((p) => p.propertyType)), [properties])
   const communities = useMemo(() => uniqueSorted(properties.map((p) => p.communityArea)), [properties])
 
@@ -51,20 +59,28 @@ export function ExplorePage() {
           List
         </button>
       </div>
+      <SearchBar
+        query={filters.query}
+        onQuery={(query) => update({ ...filters, query })}
+        nearMeStatus={nearMe.status}
+        nearMeError={nearMe.error}
+        onNearMe={nearMe.request}
+        onClearNearMe={nearMe.clear}
+      />
       <FilterPanel
         filters={filters}
         types={types}
         communities={communities}
-        count={filtered.length}
+        count={shown.length}
         total={properties.length}
         onChange={update}
       />
       <div className="panes">
         <div className="pane pane-map">
-          <PropertyMap properties={filtered} />
+          <PropertyMap properties={shown} userLocation={nearMe.location} />
         </div>
         <div className="pane pane-list">
-          <PropertyList properties={filtered} />
+          <PropertyList properties={shown} distances={distances} />
         </div>
       </div>
     </div>

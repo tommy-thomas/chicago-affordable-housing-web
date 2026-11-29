@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import L from 'leaflet'
-import { LayersControl, MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet'
+import { CircleMarker, LayersControl, MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import MarkerClusterGroup from 'react-leaflet-cluster'
 import { Link } from 'react-router-dom'
 import 'leaflet/dist/leaflet.css'
@@ -9,6 +9,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import iconUrl from 'leaflet/dist/images/marker-icon.png'
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
+import type { LatLng } from '../data/geo'
 import type { Property } from '../types'
 
 const defaultIcon = L.icon({
@@ -28,15 +29,23 @@ function FitBounds({ points }: { points: [number, number][] }) {
     if (points.length === 0) return
     const bounds = L.latLngBounds(points)
     const el = map.getContainer()
-    // Wait until the container has been laid out; fitting a zero-size map picks the max zoom.
-    const observer = new ResizeObserver(() => {
-      if (el.clientHeight === 0 || el.clientWidth === 0) return
-      map.invalidateSize()
-      map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 })
-      observer.disconnect()
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
+    let observer: ResizeObserver | undefined
+    // Brief delay so fast typing makes one fit. Also, Leaflet silently ignores a zoom requested while a previous
+    // zoom animation is still running, so the fit is not animated; otherwise the map could stay on a stale view.
+    const timer = setTimeout(() => {
+      // Wait until the container has been laid out; fitting a zero-size map picks the max zoom.
+      observer = new ResizeObserver(() => {
+        if (el.clientHeight === 0 || el.clientWidth === 0) return
+        map.invalidateSize()
+        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15, animate: false })
+        observer?.disconnect()
+      })
+      observer.observe(el)
+    }, 120)
+    return () => {
+      clearTimeout(timer)
+      observer?.disconnect()
+    }
   }, [map, points])
   return null
 }
@@ -52,12 +61,25 @@ function InvalidateOnResize() {
   return null
 }
 
-export function PropertyMap({ properties }: { properties: Property[] }) {
+/** When the user's location is known, frame it together with this many of the nearest results. */
+const NEAREST_TO_SHOW = 10
+
+interface Props {
+  properties: Property[]
+  /** Properties must already be sorted nearest-first when this is set. */
+  userLocation?: LatLng | null
+}
+
+export function PropertyMap({ properties, userLocation = null }: Props) {
   const located = useMemo(
     () => properties.filter((p): p is Property & { lat: number; lng: number } => p.lat !== null && p.lng !== null),
     [properties],
   )
-  const points = useMemo(() => located.map((p) => [p.lat, p.lng] as [number, number]), [located])
+  const points = useMemo(() => {
+    const shown = userLocation ? located.slice(0, NEAREST_TO_SHOW) : located
+    const list = shown.map((p) => [p.lat, p.lng] as [number, number])
+    return userLocation ? [[userLocation.lat, userLocation.lng] as [number, number], ...list] : list
+  }, [located, userLocation])
 
   return (
     <MapContainer center={CHICAGO} zoom={11} className="map" scrollWheelZoom aria-label="Map of properties">
@@ -77,6 +99,17 @@ export function PropertyMap({ properties }: { properties: Property[] }) {
       </LayersControl>
       <InvalidateOnResize />
       <FitBounds points={points} />
+      {userLocation && (
+        <CircleMarker
+          center={[userLocation.lat, userLocation.lng]}
+          radius={9}
+          pathOptions={{ color: '#ffffff', weight: 3, fillColor: '#0b5cad', fillOpacity: 1 }}
+        >
+          <Tooltip permanent direction="top" offset={[0, -8]}>
+            You are here
+          </Tooltip>
+        </CircleMarker>
+      )}
       <MarkerClusterGroup chunkedLoading>
         {located.map((p) => (
           <Marker key={p.id} position={[p.lat, p.lng]} icon={defaultIcon}>

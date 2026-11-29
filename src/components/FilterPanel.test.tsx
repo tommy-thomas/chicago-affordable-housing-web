@@ -4,21 +4,21 @@ import { describe, expect, it, vi } from 'vitest'
 import { FilterPanel } from './FilterPanel'
 
 const base = { types: ['ARO', 'Senior'], communities: ['Loop', 'Avondale'], count: 5, total: 10 }
-const none = { types: [], communities: [] }
+const none = { types: [], communities: [], query: '' }
 
 describe('FilterPanel', () => {
   it('toggles a property type', async () => {
     const onChange = vi.fn()
     render(<FilterPanel {...base} filters={none} onChange={onChange} />)
     await userEvent.click(screen.getByLabelText('Senior'))
-    expect(onChange).toHaveBeenCalledWith({ types: ['Senior'], communities: [] })
+    expect(onChange).toHaveBeenCalledWith({ types: ['Senior'], communities: [], query: '' })
   })
 
   it('resets all filters and shows the count', async () => {
     const onChange = vi.fn()
-    render(<FilterPanel {...base} filters={{ types: ['ARO'], communities: ['Loop'] }} onChange={onChange} />)
+    render(<FilterPanel {...base} filters={{ types: ['ARO'], communities: ['Loop'], query: '' }} onChange={onChange} />)
     await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
-    expect(onChange).toHaveBeenLastCalledWith({ types: [], communities: [] })
+    expect(onChange).toHaveBeenLastCalledWith({ types: [], communities: [], query: '' })
     expect(screen.getByText('5 of 10 properties')).toBeInTheDocument()
   })
 
@@ -36,7 +36,7 @@ describe('FilterPanel', () => {
   })
 
   it('shows how many filters are active on the button', () => {
-    render(<FilterPanel {...base} filters={{ types: ['ARO', 'Senior'], communities: ['Loop'] }} onChange={() => {}} />)
+    render(<FilterPanel {...base} filters={{ types: ['ARO', 'Senior'], communities: ['Loop'], query: '' }} onChange={() => {}} />)
     expect(screen.getByRole('button', { name: /^Filters \(3\)/ })).toBeInTheDocument()
   })
 

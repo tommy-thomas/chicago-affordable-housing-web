@@ -7,26 +7,26 @@ const props = normalizeRows(fixture as RawRow[])
 
 describe('filters', () => {
   it('returns everything with empty filters', () => {
-    expect(applyFilters(props, { types: [], communities: [] })).toHaveLength(props.length)
+    expect(applyFilters(props, { types: [], communities: [], query: '' })).toHaveLength(props.length)
   })
 
   it('filters by type and community together', () => {
     const type = props[0].propertyType
     const community = props[0].communityArea
-    const out = applyFilters(props, { types: [type], communities: [community] })
+    const out = applyFilters(props, { types: [type], communities: [community], query: '' })
     expect(out.length).toBeGreaterThan(0)
     expect(out.every((p) => p.propertyType === type && p.communityArea === community)).toBe(true)
   })
 
   it('matches any of several communities', () => {
     const areas = [...new Set(props.map((p) => p.communityArea))].slice(0, 2)
-    const out = applyFilters(props, { types: [], communities: areas })
+    const out = applyFilters(props, { types: [], communities: areas, query: '' })
     expect(out.length).toBeGreaterThan(0)
     expect(out.every((p) => areas.includes(p.communityArea))).toBe(true)
   })
 
   it('round-trips through URL params', () => {
-    const f = { types: ['ARO', 'Senior'], communities: ['Loop', 'Avondale'] }
+    const f = { types: ['ARO', 'Senior'], communities: ['Loop', 'Avondale'], query: '' }
     expect(parseFilters(filtersToParams(f))).toEqual(f)
   })
 

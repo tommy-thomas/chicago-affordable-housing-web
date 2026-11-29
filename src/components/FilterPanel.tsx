@@ -41,8 +41,8 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
         </span>
         <button
           type="button"
-          disabled={activeCount === 0}
-          onClick={() => onChange({ types: [], communities: [] })}
+          disabled={activeCount === 0 && filters.query === ''}
+          onClick={() => onChange({ types: [], communities: [], query: '' })}
         >
           Reset
         </button>

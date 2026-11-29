@@ -6,6 +6,9 @@ A web app for browsing affordable rental housing developments in Chicago. It is 
 
 ## Features
 - Map of all developments (Leaflet + OpenStreetMap, with a satellite layer), with marker clustering
+- Search by name, address, zip code, community area or manager. Street words match either way ("South Michigan Avenue" finds "S. Michigan Ave.")
+- "Near me" sorts by distance and shows your position on the map. Your location is held in memory only: it is never saved, put in the URL, or sent anywhere
+- Plain-language explanations of each property type and a "How to apply" section
 - Filter by property type and community area; filters live in the URL so views are shareable
 - List view, detail view, and an info/disclaimer page
 - Favorites and personal notes, saved in your browser (IndexedDB). Nothing is sent to a server.
