@@ -433,3 +433,8 @@ main:focus, .pane-list:focus, .table-scroll:focus { outline: none; }
 
 /* Where the map goes while it loads, or if it cannot */
 .map-message { display: grid; place-items: center; height: 100%; min-height: 200px; padding: 1rem; text-align: center; background: var(--surface); color: var(--fg); }
+
+/* "Show more" under long lists */
+.show-more { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1rem; }
+.show-more p { margin: 0; }
+.show-more button { min-height: 44px; font-weight: 700; }

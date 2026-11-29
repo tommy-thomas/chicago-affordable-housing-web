@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router-dom'
 import { FilterPanel } from '../components/FilterPanel'
 import { BackToTop } from '../components/BackToTop'
@@ -16,6 +16,8 @@ import type { OpenedFrom } from '../components/PropertyLink'
 import { PHONE_WIDTH } from '../data/layout'
 import { boundsKey, formatArea, inBounds, parseArea, rankByDistance, type Bounds } from '../data/geo'
 import { parseSort, sortProperties, type SortKey } from '../data/sort'
+import { visibleCount } from '../data/paging'
+import { ShowMore } from '../components/ShowMore'
 import { csvFilename, downloadCsv, propertiesToCsv } from '../data/csv'
 import { parseTableSort, sortByColumn, tableSortFromList, tableSortToParam, type TableSort } from '../data/tableSort'
 import { applyFilters, filtersToParams, parseFilters, uniqueSorted } from '../data/filters'
@@ -93,6 +95,27 @@ export function ExplorePage() {
   const tableRows = useMemo(() => (table ? sortByColumn(shown, tableSort, distances) : shown), [table, shown, tableSort, distances])
   // Previous / Next follow whichever order is on screen.
   const ordered = table ? tableRows : shown
+  // Long lists show a batch at a time. A new search, filter, sort, area or view starts again from the first batch; the
+  // open property is always included, so its row is there when the details close.
+  const listKey = `${filtersToParams(filters).toString()}|${sortKey}|${area ? boundsKey(area) : ''}|${view}|${table ? tableSortToParam(tableSort) : ''}`
+  const [more, setMore] = useState({ key: listKey, extra: 0 })
+  // When the list changes, forget the batches revealed for the old one (React lets state be reset during render like this).
+  if (more.key !== listKey) setMore({ key: listKey, extra: 0 })
+  const extra = more.key === listKey ? more.extra : 0
+  const openIndex = openId === undefined ? -1 : ordered.findIndex((x) => x.id === openId)
+  const visible = visibleCount(extra, openIndex, ordered.length)
+  const focusAfterMore = useRef<string | null>(null)
+  const showMore = () => {
+    // Focus goes to the first new row, because the button it was on moves down with the end of the list.
+    focusAfterMore.current = ordered[visible]?.id ?? null
+    setMore({ key: listKey, extra: visible })
+  }
+  useEffect(() => {
+    const id = focusAfterMore.current
+    if (!id) return
+    focusAfterMore.current = null
+    document.querySelector<HTMLElement>(`[data-property-id="${id}"] a`)?.focus()
+  }, [visible])
   // The open property: the map goes to it, and Previous / Next step through the list as it is shown now.
   const focus = useMemo(() => {
     const p = openId === undefined ? undefined : properties.find((x) => x.id === openId)
@@ -240,7 +263,8 @@ export function ExplorePage() {
               )}
             </TableToolbar>
             <div className="table-scroll" id="results" ref={listRef} tabIndex={-1}>
-              <PropertyTable properties={tableRows} sort={tableSort} onSort={setTableSort} distances={distances} selectedId={openId} />
+              <PropertyTable properties={tableRows.slice(0, visible)} sort={tableSort} onSort={setTableSort} distances={distances} selectedId={openId} />
+              <ShowMore shown={visible} total={tableRows.length} onMore={showMore} />
             </div>
           </div>
         ) : (
@@ -276,7 +300,8 @@ export function ExplorePage() {
                   <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact />,
                 )}
             </ListHeader>
-            <PropertyList properties={shown} distances={distances} selectedId={openId} />
+            <PropertyList properties={shown.slice(0, visible)} distances={distances} selectedId={openId} />
+            <ShowMore shown={visible} total={shown.length} onMore={showMore} />
           </div>
           </>
         )}

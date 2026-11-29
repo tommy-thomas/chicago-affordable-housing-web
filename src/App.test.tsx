@@ -851,3 +851,83 @@ describe('progress on the Favorites page', () => {
     }
   })
 })
+
+describe('long lists show a batch at a time', () => {
+  const many = Array.from({ length: 250 }, (_, i) => ({ ...properties[0], id: `gen${i}`, name: `Gen ${String(i).padStart(3, '0')}`, propertyType: 'ARO' }))
+  const rows = () => document.querySelectorAll('.pane-list .property-item')
+  const more = () => screen.getByRole('button', { name: /^Show \d+ more/ })
+  const open = async (path = '/') => {
+    vi.mocked(fetchProperties).mockResolvedValue(many)
+    renderApp(path)
+    await screen.findByRole('heading', { name: '250 properties' })
+  }
+  const where = () => screen.getByTestId('where').textContent
+
+  it('starts with 100 rows, still counts all 250, and adds 100 at a time', async () => {
+    await open()
+    expect(rows()).toHaveLength(100)
+    expect(screen.getByRole('heading', { name: '250 properties' })).toBeInTheDocument()
+    await userEvent.click(more())
+    expect(rows()).toHaveLength(200)
+    await userEvent.click(more())
+    expect(rows()).toHaveLength(250)
+    expect(screen.queryByRole('button', { name: /^Show \d+ more/ })).toBeNull()
+    expect(screen.getByText('Showing 250 of 250 properties')).toBeInTheDocument()
+  })
+
+  it('moves focus to the first new row, because the button it was on moves down', async () => {
+    await open()
+    await userEvent.click(more())
+    const first = rows()[100].querySelector('a') as HTMLElement
+    expect(first).toHaveFocus()
+    expect(first).toHaveTextContent('Gen 100')
+  })
+
+  it('starts again from the first batch after a new search', async () => {
+    await open()
+    await userEvent.click(more())
+    expect(rows()).toHaveLength(200)
+    await userEvent.type(screen.getByRole('searchbox'), 'Gen 1')
+    expect(rows().length).toBeLessThanOrEqual(100)
+    await userEvent.clear(screen.getByRole('searchbox'))
+    expect(rows()).toHaveLength(100)
+  })
+
+  it('shows a property from a link even when it is far down, so its row is there', async () => {
+    await open('/property/gen180')
+    expect(rows()).toHaveLength(200)
+    expect(document.querySelector('[data-property-id="gen180"]')).not.toBeNull()
+  })
+
+  it('closing a far-down property puts focus back on its row', async () => {
+    await open()
+    await userEvent.click(more())
+    const link = document.querySelector('[data-property-id="gen150"] a') as HTMLElement
+    await userEvent.click(link)
+    expect(where()).toContain('/property/gen150')
+    await userEvent.click(within(screen.getByRole('region', { name: 'Gen 150' })).getByRole('button', { name: /Close/ }))
+    expect(document.querySelector('[data-property-id="gen150"] a')).toHaveFocus()
+  })
+
+  it('the table shows a batch at a time too, but its CSV has every row', async () => {
+    const created: Blob[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    URL.createObjectURL = vi.fn((b: Blob | MediaSource) => {
+      created.push(b as Blob)
+      return 'blob:x'
+    })
+    URL.revokeObjectURL = vi.fn()
+    try {
+      await open('/?view=table')
+      const table = await screen.findByRole('table')
+      expect(within(table).getAllByRole('row')).toHaveLength(101)
+      await userEvent.click(more())
+      expect(within(table).getAllByRole('row')).toHaveLength(201)
+      await userEvent.click(screen.getByRole('button', { name: 'Download CSV' }))
+      const text = await created[0].text()
+      expect(text.replace('﻿', '').trimEnd().split('\r\n')).toHaveLength(251)
+    } finally {
+      click.mockRestore()
+    }
+  })
+})
