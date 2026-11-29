@@ -7,20 +7,31 @@ const props = normalizeRows(fixture as RawRow[])
 
 describe('filters', () => {
   it('returns everything with empty filters', () => {
-    expect(applyFilters(props, { types: [], community: '' })).toHaveLength(props.length)
+    expect(applyFilters(props, { types: [], communities: [] })).toHaveLength(props.length)
   })
 
   it('filters by type and community together', () => {
     const type = props[0].propertyType
     const community = props[0].communityArea
-    const out = applyFilters(props, { types: [type], community })
+    const out = applyFilters(props, { types: [type], communities: [community] })
     expect(out.length).toBeGreaterThan(0)
     expect(out.every((p) => p.propertyType === type && p.communityArea === community)).toBe(true)
   })
 
+  it('matches any of several communities', () => {
+    const areas = [...new Set(props.map((p) => p.communityArea))].slice(0, 2)
+    const out = applyFilters(props, { types: [], communities: areas })
+    expect(out.length).toBeGreaterThan(0)
+    expect(out.every((p) => areas.includes(p.communityArea))).toBe(true)
+  })
+
   it('round-trips through URL params', () => {
-    const f = { types: ['ARO', 'Senior'], community: 'Loop' }
+    const f = { types: ['ARO', 'Senior'], communities: ['Loop', 'Avondale'] }
     expect(parseFilters(filtersToParams(f))).toEqual(f)
+  })
+
+  it('still reads a single legacy community param', () => {
+    expect(parseFilters(new URLSearchParams('community=Loop')).communities).toEqual(['Loop'])
   })
 
   it('uniqueSorted dedupes and sorts', () => {

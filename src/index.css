@@ -133,3 +133,24 @@ dt { font-weight: 700; } dd { margin: 0; }
 .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div {
   background-color: var(--flag-blue); color: var(--black); font-family: var(--font-body); font-weight: 700;
 }
+
+/* Community combobox */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.community-filter { min-width: 260px; max-width: 360px; flex: 1 1 260px; }
+.combo-label { display: block; font-weight: 700; margin-bottom: 0.2rem; }
+.combo-box { position: relative; }
+.combo-input { width: 100%; padding: 0.4rem 2.4rem 0.4rem 0.5rem; border: 1px solid var(--muted); border-radius: 4px; background: var(--bg); color: var(--fg); font: inherit; }
+.combo-toggle { position: absolute; top: 0; right: 0; bottom: 0; width: 2.4rem; border: 0; border-left: 1px solid var(--line); border-radius: 0 4px 4px 0; background: none; padding: 0; }
+.combo-options {
+  position: absolute; z-index: 2000; left: 0; right: 0; top: calc(100% + 4px); max-height: 18rem; overflow-y: auto;
+  margin: 0; padding: 0.25rem 0; background: var(--bg); color: var(--fg);
+  border: 1px solid var(--muted); border-radius: 4px; box-shadow: 0 4px 12px rgb(0 0 0 / 25%);
+}
+.combo-option { display: flex; gap: 0.5rem; align-items: center; padding: 0.4rem 0.6rem; cursor: pointer; }
+.combo-option[data-focus] { background: var(--strong-bg); color: var(--strong-fg); }
+.combo-option[data-selected] { font-weight: 700; }
+.combo-check { display: inline-block; width: 1.1em; text-align: center; }
+.combo-empty { padding: 0.5rem 0.75rem; color: var(--muted); }
+.selected-chips { list-style: none; margin: 0.4rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.chip-remove { border-radius: 999px; padding: 0.15rem 0.65rem; font-size: 0.9rem; background: var(--strong-bg); color: var(--strong-fg); border-color: var(--strong-bg); }
+.chip-remove:hover:not(:disabled) { background: var(--strong-bg); text-decoration: line-through; }

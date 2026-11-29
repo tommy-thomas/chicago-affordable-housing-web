@@ -1,4 +1,5 @@
 import type { Filters } from '../types'
+import { CommunityCombobox } from './CommunityCombobox'
 
 interface Props {
   filters: Filters
@@ -15,29 +16,20 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
       ...filters,
       types: filters.types.includes(t) ? filters.types.filter((x) => x !== t) : [...filters.types, t],
     })
-  const active = filters.types.length > 0 || filters.community !== ''
+  const active = filters.types.length > 0 || filters.communities.length > 0
 
   return (
     <section className="filters" aria-label="Filters">
       <div className="filter-row">
-        <label>
-          Community
-          <select
-            value={filters.community}
-            onChange={(e) => onChange({ ...filters, community: e.target.value })}
-          >
-            <option value="">All communities</option>
-            {communities.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </label>
+        <CommunityCombobox
+          communities={communities}
+          selected={filters.communities}
+          onChange={(next) => onChange({ ...filters, communities: next })}
+        />
         <span className="muted" role="status">
           {count} of {total} properties
         </span>
-        <button type="button" disabled={!active} onClick={() => onChange({ types: [], community: '' })}>
+        <button type="button" disabled={!active} onClick={() => onChange({ types: [], communities: [] })}>
           Reset
         </button>
       </div>

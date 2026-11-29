@@ -8,18 +8,16 @@ const base = { types: ['ARO', 'Senior'], communities: ['Loop', 'Avondale'], coun
 describe('FilterPanel', () => {
   it('toggles a property type', async () => {
     const onChange = vi.fn()
-    render(<FilterPanel {...base} filters={{ types: [], community: '' }} onChange={onChange} />)
+    render(<FilterPanel {...base} filters={{ types: [], communities: [] }} onChange={onChange} />)
     await userEvent.click(screen.getByLabelText('Senior'))
-    expect(onChange).toHaveBeenCalledWith({ types: ['Senior'], community: '' })
+    expect(onChange).toHaveBeenCalledWith({ types: ['Senior'], communities: [] })
   })
 
-  it('selects a community and resets', async () => {
+  it('resets all filters and shows the count', async () => {
     const onChange = vi.fn()
-    render(<FilterPanel {...base} filters={{ types: ['ARO'], community: '' }} onChange={onChange} />)
-    await userEvent.selectOptions(screen.getByLabelText('Community'), 'Loop')
-    expect(onChange).toHaveBeenLastCalledWith({ types: ['ARO'], community: 'Loop' })
+    render(<FilterPanel {...base} filters={{ types: ['ARO'], communities: ['Loop'] }} onChange={onChange} />)
     await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
-    expect(onChange).toHaveBeenLastCalledWith({ types: [], community: '' })
-    expect(screen.getByRole('status')).toHaveTextContent('5 of 10 properties')
+    expect(onChange).toHaveBeenLastCalledWith({ types: [], communities: [] })
+    expect(screen.getByText('5 of 10 properties')).toBeInTheDocument()
   })
 })
