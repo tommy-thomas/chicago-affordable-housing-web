@@ -4,7 +4,6 @@ What has been built, what comes next, and what is deliberately left out. Order w
 
 ## Next
 1. **Small polish**, one change at a time:
-   - A "Data last updated" date in the footer, if the City's dataset exposes one.
    - Split `src/hooks/useFavorites.tsx` (it exports both a hook and a component) to clear the last lint warning.
 2. **Screen reader and zoom pass.** A scripted run with VoiceOver (open a property, step Next and Previous, set a status, Show more, sort the table, Back to top, print), plus 200% and 400% zoom and high-contrast checks. Automated checks (axe) already pass; this is about how it sounds and feels.
 3. **Spanish.** The interface can be translated by structure, but the property-type explanations and "How to apply" text describe eligibility, so they need review by a fluent speaker before they ship.
@@ -36,4 +35,4 @@ What has been built, what comes next, and what is deliberately left out. Order w
 
 **Empty results:** when nothing matches, the map, list and table say so, with a button to reset; an empty map area says so with a button to show everything.
 
-**Site:** footer with a feedback link and a per-listing "Report a problem" link; a Back to top button on the phone list; the map loads on demand to keep the first download small.
+**Site:** the footer says when the City's data file last changed ("City data last updated June 2, 2025"); footer with a feedback link and a per-listing "Report a problem" link; a Back to top button on the phone list; the map loads on demand to keep the first download small.

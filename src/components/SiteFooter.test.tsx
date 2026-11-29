@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { resetDataDate, saveDataDate } from '../data/dataDate'
 import { SiteFooter } from './SiteFooter'
 import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -11,6 +12,22 @@ const show = (inert = false) =>
       <SiteFooter inert={inert} />
     </MemoryRouter>,
   )
+
+afterEach(() => act(() => resetDataDate()))
+
+describe('SiteFooter data date', () => {
+  it('says when the City data last changed, once known', () => {
+    show()
+    expect(screen.getByRole('contentinfo')).not.toHaveTextContent(/last updated/i)
+    act(() => saveDataDate('Mon, 02 Jun 2025 23:08:38 GMT'))
+    expect(screen.getByRole('contentinfo')).toHaveTextContent('City data last updated June 2, 2025.')
+    expect(screen.getByRole('contentinfo')).toHaveTextContent('Not affiliated with the City of Chicago.')
+  })
+  it('reads cleanly when no date is known', () => {
+    show()
+    expect(screen.getByRole('contentinfo')).toHaveTextContent('Data from the City of Chicago Data Portal. Not affiliated with the City of Chicago.')
+  })
+})
 
 describe('SiteFooter', () => {
   it('is the page footer landmark with a copyright line', () => {

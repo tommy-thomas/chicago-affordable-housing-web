@@ -1,4 +1,5 @@
 import type { Property } from '../types'
+import { saveDataDate } from './dataDate'
 
 export const DATA_URL =
   'https://data.cityofchicago.org/resource/uahe-iimk.json?$limit=5000'
@@ -83,5 +84,7 @@ export function normalizeRows(rows: RawRow[]): Property[] {
 export async function fetchProperties(signal?: AbortSignal): Promise<Property[]> {
   const res = await fetch(DATA_URL, { signal })
   if (!res.ok) throw new Error(`Chicago Data Portal returned ${res.status}`)
+  // The same response says when the City last changed this data; the footer shows it.
+  saveDataDate(res.headers.get('Last-Modified'))
   return normalizeRows((await res.json()) as RawRow[])
 }
