@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { FavoriteButton } from '../components/FavoriteButton'
 import { HowToApply } from '../components/HowToApply'
 import { Notes } from '../components/Notes'
+import { PhoneLink } from '../components/PhoneLink'
 import { PropertyMap } from '../components/PropertyMap'
 import { typeInfo } from '../data/propertyTypes'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
@@ -41,7 +42,9 @@ export function PropertyPage() {
         <dt>Management company</dt>
         <dd>{p.managementCompany || '—'}</dd>
         <dt>Phone number</dt>
-        <dd>{p.phone ? <a href={`tel:${p.phone}`}>{p.phone}</a> : '—'}</dd>
+        <dd>
+          <PhoneLink phone={p.phone} />
+        </dd>
       </dl>
       <div className="mini-map">
         <PropertyMap properties={[p]} label={`Map showing the location of ${p.name}`} />

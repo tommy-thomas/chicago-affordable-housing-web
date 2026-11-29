@@ -246,3 +246,32 @@ main:focus, .pane-list:focus { outline: none; }
 .area-control.area-active { cursor: default; padding-right: 0.4rem; }
 .area-control.area-active button { border-radius: 999px; padding: 0.15rem 0.7rem; }
 @media (pointer: coarse) { .sort select, .area-control, .area-control button, .list-head button { min-height: 44px; } }
+
+/* Property rows: type badge, bold units, Call button */
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.5rem; font-size: 0.9rem; margin-top: 0.1rem; }
+.units, .distance { color: var(--fg); }
+.badge { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 999px; font-size: 0.8rem; font-weight: 500; line-height: 1.5; }
+.badge-general { background: #edeff0; color: #3d4551; }
+.badge-senior { background: #e1f5ee; color: #085041; }
+.badge-supportive { background: #eeedfe; color: #3c3489; }
+.badge-veterans { background: #e6f1fb; color: #0c447c; }
+.badge-disability { background: #faeeda; color: #633806; }
+.badge-artist { background: #fbeaf0; color: #72243e; }
+.badge-sro { background: #f1efe8; color: #444441; }
+.badge-intergen { background: #eaf3de; color: #27500a; }
+@media (prefers-color-scheme: dark) {
+  .badge-general { background: #2a2d30; color: #d3d6d9; }
+  .badge-senior { background: #04342c; color: #9fe1cb; }
+  .badge-supportive { background: #26215c; color: #cecbf6; }
+  .badge-veterans { background: #042c53; color: #b5d4f4; }
+  .badge-disability { background: #412402; color: #fac775; }
+  .badge-artist { background: #4b1528; color: #f4c0d1; }
+  .badge-sro { background: #2c2c2a; color: #d3d1c7; }
+  .badge-intergen { background: #173404; color: #c0dd97; }
+}
+.call-link {
+  display: inline-flex; align-items: center; justify-content: center; align-self: center; flex: none; min-height: 40px; padding: 0 0.9rem;
+  border: 1px solid var(--muted); border-radius: 4px; background: var(--bg); color: var(--fg); font-weight: 500; text-decoration: none;
+}
+.call-link:hover { background: var(--surface); }
+@media (pointer: coarse) { .call-link { min-height: 44px; } }

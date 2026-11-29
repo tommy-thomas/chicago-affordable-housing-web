@@ -9,6 +9,7 @@ A web app for browsing affordable rental housing developments in Chicago. It is 
 - Search by name, address, zip code, community area or manager. Street words match either way ("South Michigan Avenue" finds "S. Michigan Ave.")
 - Sort by name, most units, fewest units, or nearest. "Search this area" limits the list to what is on the map after you move it, and the list keeps your place when you come back from a property
 - "Near me" sorts by distance and shows your position on the map. Your location is held in memory only while the app is open: it is never saved, put in the URL, or sent anywhere
+- Each row shows a colored type badge, the unit count in bold, and a Call button that dials the property (extensions are shown as text, since phone links cannot dial them)
 - Plain-language explanations of each property type and a "How to apply" section
 - Filter by property type and community area; filters live in the URL so views are shareable
 - List view, detail view, and an info/disclaimer page

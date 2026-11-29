@@ -53,6 +53,25 @@ export const TYPE_INFO: Record<string, TypeInfo> = {
   },
 }
 
+/** Which badge color a category gets. General-purpose types share a quiet gray so the special-population types stand out. */
+export type BadgeTone = 'general' | 'senior' | 'supportive' | 'veterans' | 'disability' | 'artist' | 'sro' | 'intergen'
+
+export const BADGE_TONE: Record<string, BadgeTone> = {
+  Multifamily: 'general',
+  ARO: 'general',
+  Senior: 'senior',
+  Supportive: 'supportive',
+  'Disabilities / Homeless': 'disability',
+  Veterans: 'veterans',
+  SRO: 'sro',
+  'Artist Housing': 'artist',
+  'Inter-generational': 'intergen',
+}
+
+export function badgeTone(type: string): BadgeTone {
+  return BADGE_TONE[type] ?? 'general'
+}
+
 export const FALLBACK_INFO: TypeInfo = {
   summary: "This property's type is not described further in the City's data.",
   whoFor: 'Call the property to ask who it serves and what the requirements are.',

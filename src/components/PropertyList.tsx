@@ -2,7 +2,9 @@ import { Link } from 'react-router-dom'
 import { pluralize } from '../data/format'
 import { formatMiles } from '../data/geo'
 import type { Property } from '../types'
+import { CallLink } from './CallLink'
 import { FavoriteButton } from './FavoriteButton'
+import { TypeBadge } from './TypeBadge'
 
 interface Props {
   properties: Property[]
@@ -19,11 +21,14 @@ export function PropertyList({ properties, distances }: Props) {
           <Link to={`/property/${p.id}`} className="property-link">
             <strong>{p.name}</strong>
             <span>{p.address}</span>
-            <span className="muted">
-              {distances?.has(p.id) && <strong className="distance">{formatMiles(distances.get(p.id) as number)} · </strong>}
-              {p.propertyType} · {pluralize(p.units, 'unit')} · {p.communityArea}
+            <span className="meta">
+              {distances?.has(p.id) && <strong className="distance">{formatMiles(distances.get(p.id) as number)}</strong>}
+              <TypeBadge type={p.propertyType} />
+              <strong className="units">{pluralize(p.units, 'unit')}</strong>
+              <span className="muted">{p.communityArea}</span>
             </span>
           </Link>
+          <CallLink name={p.name} phone={p.phone} />
           <FavoriteButton id={p.id} name={p.name} />
         </li>
       ))}

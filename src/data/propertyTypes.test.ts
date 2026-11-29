@@ -1,7 +1,10 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import fixture from '../test/fixture.json'
 import { CATEGORIES, normalizeRows, type RawRow } from './api'
-import { FALLBACK_INFO, HELPLINE, HOW_TO_APPLY_STEPS, TYPE_INFO, typeInfo } from './propertyTypes'
+import { BADGE_TONE, badgeTone, FALLBACK_INFO, HELPLINE, HOW_TO_APPLY_STEPS, TYPE_INFO, typeInfo } from './propertyTypes'
 
 describe('property type explainers', () => {
   it('describes every category the app can produce', () => {
@@ -30,6 +33,21 @@ describe('property type explainers', () => {
   it('never states dollar amounts, since income limits change every year', () => {
     const all = [...Object.values(TYPE_INFO).flatMap((i) => [i.summary, i.whoFor]), ...HOW_TO_APPLY_STEPS].join(' ')
     expect(all).not.toMatch(/\$\s?\d/)
+  })
+
+  it('gives every category a badge color, and every badge color a matching style', () => {
+    for (const category of CATEGORIES) expect(BADGE_TONE[category], `no badge tone for "${category}"`).toBeDefined()
+    // Vitest turns CSS imports into empty strings, so read the real stylesheet from disk.
+    const css = readFileSync(resolve(import.meta.dirname, '../index.css'), 'utf8')
+    expect(css.length).toBeGreaterThan(1000)
+    for (const tone of new Set(Object.values(BADGE_TONE))) {
+      // Defined once for light mode and once for dark mode.
+      expect(css.match(new RegExp(`\\.badge-${tone} \\{`, 'g'))?.length, `.badge-${tone} needs light and dark styles`).toBe(2)
+    }
+  })
+
+  it('falls back to the quiet tone for an unknown category', () => {
+    expect(badgeTone('Something New')).toBe('general')
   })
 
   it('points to the statewide helpline', () => {

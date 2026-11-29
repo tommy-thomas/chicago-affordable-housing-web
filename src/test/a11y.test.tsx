@@ -20,7 +20,7 @@ import { axeViolations } from './axe'
 
 const noop = () => {}
 const property = {
-  id: 'a', name: 'Alpha Court', address: '1 Main St', propertyType: 'Senior', units: 12, communityArea: 'Loop',
+  id: 'a', name: 'Alpha Court', address: '1 Main St', propertyType: 'Senior', units: 12, communityArea: 'Loop', phone: '773-292-6360',
 } as Property
 
 const cases: [string, () => React.ReactElement][] = [
