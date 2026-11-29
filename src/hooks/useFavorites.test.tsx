@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { FavoriteButton } from '../components/FavoriteButton'
 import { listFavoriteIds } from '../data/db'
-import { FavoritesProvider, useFavorites } from './useFavorites'
+import { FavoritesProvider } from './FavoritesProvider'
+import { useFavorites } from './useFavorites'
 
 vi.mock('../data/db', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../data/db')>()),

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { deleteTracking, listFavoriteIds, listTracking, setFavorite } from '../data/db'
 import { todayLocal } from '../data/tracking'
-import { FavoritesProvider } from '../hooks/useFavorites'
+import { FavoritesProvider } from '../hooks/FavoritesProvider'
 import { TrackingProvider } from '../hooks/TrackingProvider'
 import { ProgressControl } from './ProgressControl'
 

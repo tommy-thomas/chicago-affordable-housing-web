@@ -1,13 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { listFavoriteIds, setFavorite } from '../data/db'
-
-interface FavoritesValue {
-  ids: Set<string>
-  toggle: (id: string) => void
-  reload: () => Promise<void>
-}
-
-const FavoritesContext = createContext<FavoritesValue>({ ids: new Set(), toggle: () => {}, reload: async () => {} })
+import { FavoritesContext } from './favoritesContext'
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [ids, setIds] = useState<Set<string>>(new Set())
@@ -39,8 +32,4 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => ({ ids, toggle, reload }), [ids, toggle, reload])
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>
-}
-
-export function useFavorites() {
-  return useContext(FavoritesContext)
 }

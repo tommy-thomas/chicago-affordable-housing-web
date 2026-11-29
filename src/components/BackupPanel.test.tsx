@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { listFavoriteIds, listNotes } from '../data/db'
-import { FavoritesProvider } from '../hooks/useFavorites'
+import { FavoritesProvider } from '../hooks/FavoritesProvider'
 import { BackupPanel } from './BackupPanel'
 
 function setup() {

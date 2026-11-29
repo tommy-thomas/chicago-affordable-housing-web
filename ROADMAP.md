@@ -3,10 +3,8 @@
 What has been built, what comes next, and what is deliberately left out. Order within each section is the planned order.
 
 ## Next
-1. **Small polish**, one change at a time:
-   - Split `src/hooks/useFavorites.tsx` (it exports both a hook and a component) to clear the last lint warning.
-2. **Screen reader and zoom pass.** A scripted run with VoiceOver (open a property, step Next and Previous, set a status, Show more, sort the table, Back to top, print), plus 200% and 400% zoom and high-contrast checks. Automated checks (axe) already pass; this is about how it sounds and feels.
-3. **Spanish.** The interface can be translated by structure, but the property-type explanations and "How to apply" text describe eligibility, so they need review by a fluent speaker before they ship.
+1. **Screen reader and zoom pass.** A scripted run with VoiceOver (open a property, step Next and Previous, set a status, Show more, sort the table, Back to top, print), plus 200% and 400% zoom and high-contrast checks. Automated checks (axe) already pass; this is about how it sounds and feels.
+2. **Spanish.** The interface can be translated by structure, but the property-type explanations and "How to apply" text describe eligibility, so they need review by a fluent speaker before they ship.
 
 ## Later, if wanted
 - Installable app (PWA) so it opens like an app on a phone.
@@ -34,5 +32,7 @@ What has been built, what comes next, and what is deliberately left out. Order w
 **Keeping track:** "My progress" for each place (Interested, Called, Applied, On a waitlist, You were approved, You were denied, Not pursuing) with a date; badges, a filter and a sort on Favorites; a printable list with an option to include notes; progress is included in backups. Everything stays in the browser.
 
 **Empty results:** when nothing matches, the map, list and table say so, with a button to reset; an empty map area says so with a button to show everything.
+
+**Housekeeping:** lint is clean (0 warnings); favorites code is split into a context, a provider and a hook, like the progress tracker.
 
 **Site:** the footer says when the City's data file last changed ("City data last updated June 2, 2025"); footer with a feedback link and a per-listing "Report a problem" link; a Back to top button on the phone list; the map loads on demand to keep the first download small.
