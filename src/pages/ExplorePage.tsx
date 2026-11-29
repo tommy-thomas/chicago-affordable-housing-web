@@ -7,12 +7,17 @@ import { ListHeader } from '../components/ListHeader'
 import { ResultSummary } from '../components/ResultSummary'
 import { SearchBar } from '../components/SearchBar'
 import { PropertyList } from '../components/PropertyList'
+import { PropertyTable } from '../components/PropertyTable'
+import { TableToolbar } from '../components/TableToolbar'
+import { ViewSwitch } from '../components/ViewSwitch'
 import { PropertyMap } from '../components/PropertyMap'
 import { PropertyPanel } from '../components/PropertyPanel'
 import type { OpenedFrom } from '../components/PropertyLink'
 import { PHONE_WIDTH } from '../data/layout'
 import { boundsKey, inBounds, rankByDistance } from '../data/geo'
 import { parseSort, sortProperties, type SortKey } from '../data/sort'
+import { csvFilename, downloadCsv, propertiesToCsv } from '../data/csv'
+import { parseTableSort, sortByColumn, tableSortFromList, tableSortToParam, type TableSort } from '../data/tableSort'
 import { applyFilters, filtersToParams, parseFilters, uniqueSorted } from '../data/filters'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -44,7 +49,10 @@ export function ExplorePage() {
   // The panes only exist once the data has loaded, so wait for that: the effect has to run after they are on the page.
   useAbovePanes(exploreRef, panesRef, !phone && !isPending && !error)
   const [params, setParams] = useSearchParams()
-  const view = params.get('view') === 'list' ? 'list' : 'map'
+  // The table is for larger screens; a phone that opens a table link gets the map.
+  const wantsTable = params.get('view') === 'table'
+  const table = wantsTable && !phone
+  const view = table ? 'table' : params.get('view') === 'list' ? 'list' : 'map'
   const filters = useMemo(() => parseFilters(params), [params])
 
   const properties = useMemo(() => data ?? [], [data])
@@ -56,25 +64,33 @@ export function ExplorePage() {
     [filtered, nearMe.location],
   )
   const { area, canSearchArea, applyArea, clearArea, onUserMove } = useMapArea()
-  const inArea = useMemo(() => (area ? filtered.filter((p) => inBounds(p, area)) : filtered), [filtered, area])
+  // The table has no map to move, so a map area does not apply to it.
+  const inArea = useMemo(() => (area && !table ? filtered.filter((p) => inBounds(p, area)) : filtered), [filtered, area, table])
   // With a location, nearest first is the natural default; otherwise A-Z. Choosing a sort overrides it.
   const requestedSort = parseSort(params.get('sort'))
   const sortKey: SortKey = requestedSort && (requestedSort !== 'nearest' || distances) ? requestedSort : distances ? 'nearest' : 'name'
   const shown = useMemo(() => sortProperties(inArea, sortKey, distances), [inArea, sortKey, distances])
+  // The table's own order: clicking a column heading sorts by it; until then it follows the list's order.
+  const requestedTableSort = parseTableSort(params.get('tsort'))
+  const tableSort: TableSort =
+    requestedTableSort && (requestedTableSort.column !== 'distance' || distances) ? requestedTableSort : tableSortFromList(sortKey)
+  const tableRows = useMemo(() => (table ? sortByColumn(shown, tableSort, distances) : shown), [table, shown, tableSort, distances])
+  // Previous / Next follow whichever order is on screen.
+  const ordered = table ? tableRows : shown
   // The open property: the map goes to it, and Previous / Next step through the list as it is shown now.
   const focus = useMemo(() => {
     const p = openId === undefined ? undefined : properties.find((x) => x.id === openId)
     return p && p.lat !== null && p.lng !== null ? { id: p.id, lat: p.lat, lng: p.lng } : null
   }, [properties, openId])
   const neighbors = useMemo(() => {
-    const i = openId === undefined ? -1 : shown.findIndex((x) => x.id === openId)
-    return i < 0 ? {} : { previous: shown[i - 1], next: shown[i + 1] }
-  }, [shown, openId])
+    const i = openId === undefined ? -1 : ordered.findIndex((x) => x.id === openId)
+    return i < 0 ? {} : { previous: ordered[i - 1], next: ordered[i + 1] }
+  }, [ordered, openId])
   const types = useMemo(() => uniqueSorted(properties.map((p) => p.propertyType)), [properties])
   const communities = useMemo(() => uniqueSorted(properties.map((p) => p.communityArea)), [properties])
 
   // Back from a property returns to the same place in the list; a new search, filter or sort starts at the top.
-  useScrollMemory(listRef, `${filtersToParams(filters).toString()}|${sortKey}|${area ? boundsKey(area) : ''}`, !isPending && !error, {
+  useScrollMemory(listRef, `${filtersToParams(filters).toString()}|${sortKey}|${area ? boundsKey(area) : ''}|${view}`, !isPending && !error, {
     scrollsWithPage: phone && view === 'list',
     stickyOffset: () => toggleRef.current?.offsetHeight ?? 0,
   })
@@ -120,9 +136,11 @@ export function ExplorePage() {
   )
 
   const withKept = (p: URLSearchParams) => {
-    if (view === 'list') p.set('view', 'list')
+    if (view === 'list' || view === 'table') p.set('view', view)
     const sort = params.get('sort')
     if (sort) p.set('sort', sort)
+    const tsort = params.get('tsort')
+    if (tsort) p.set('tsort', tsort)
     return p
   }
   const update = (next: Filters) => {
@@ -132,6 +150,17 @@ export function ExplorePage() {
   const setSort = (sort: SortKey) => {
     const p = new URLSearchParams(params)
     p.set('sort', sort)
+    setParams(p, { replace: true })
+  }
+  const setTableSort = (next: TableSort) => {
+    const p = new URLSearchParams(params)
+    p.set('tsort', tableSortToParam(next))
+    setParams(p, { replace: true })
+  }
+  const setLayout = (layout: 'panes' | 'table') => {
+    const p = new URLSearchParams(params)
+    if (layout === 'table') p.set('view', 'table')
+    else p.delete('view')
     setParams(p, { replace: true })
   }
   const setView = (v: 'map' | 'list') => {
@@ -174,42 +203,59 @@ export function ExplorePage() {
           total={properties.length}
           onChange={update}
           showBar={phone}
+          aside={!phone && <ViewSwitch layout={table ? 'table' : 'panes'} onChange={setLayout} />}
         />
       </div>
       <div className="panes" ref={panesRef}>
-        {/* The map adds many keyboard stops; let keyboard users jump past it to the same results as a list. */}
-        <a
-          href="#results"
-          className="skip-link skip-map"
-          onClick={(e) => {
-            e.preventDefault()
-            listRef.current?.focus()
-          }}
-        >
-          Skip the map and go to the list
-        </a>
-        <div className="pane pane-map" inert={modal}>
-          <PropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} focus={focus} highlight />
-          <AreaControl canSearch={canSearchArea} active={area !== null} count={shown.length} onSearch={applyArea} onClear={clearArea} />
-        </div>
-        <div className="pane pane-list" id="results" ref={listRef} tabIndex={-1} inert={detailsOpen}>
-          <ListHeader
-            count={shown.length}
-            areaActive={area !== null}
-            sort={sortKey}
-            canSortByDistance={distances !== undefined}
-            onSort={setSort}
-            onShowAll={clearArea}
-          >
-            {/* Larger screens: the search, Near me, Reset and the count sit under the Sort by menu, pinned with it. */}
-            {!phone &&
-              searchBar(
+        {table ? (
+          <div className="pane pane-table" inert={detailsOpen}>
+            <TableToolbar count={shown.length} onDownload={() => downloadCsv(propertiesToCsv(tableRows), csvFilename())}>
+              {searchBar(
                 'list',
                 <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact />,
               )}
-          </ListHeader>
-          <PropertyList properties={shown} distances={distances} selectedId={openId} />
-        </div>
+            </TableToolbar>
+            <div className="table-scroll" id="results" ref={listRef} tabIndex={-1}>
+              <PropertyTable properties={tableRows} sort={tableSort} onSort={setTableSort} distances={distances} selectedId={openId} />
+            </div>
+          </div>
+        ) : (
+          <>
+          {/* The map adds many keyboard stops; let keyboard users jump past it to the same results as a list. */}
+          <a
+            href="#results"
+            className="skip-link skip-map"
+            onClick={(e) => {
+              e.preventDefault()
+              listRef.current?.focus()
+            }}
+          >
+            Skip the map and go to the list
+          </a>
+          <div className="pane pane-map" inert={modal}>
+            <PropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} focus={focus} highlight />
+            <AreaControl canSearch={canSearchArea} active={area !== null} count={shown.length} onSearch={applyArea} onClear={clearArea} />
+          </div>
+          <div className="pane pane-list" id="results" ref={listRef} tabIndex={-1} inert={detailsOpen}>
+            <ListHeader
+              count={shown.length}
+              areaActive={area !== null}
+              sort={sortKey}
+              canSortByDistance={distances !== undefined}
+              onSort={setSort}
+              onShowAll={clearArea}
+            >
+              {/* Larger screens: the search, Near me, Reset and the count sit under the Sort by menu, pinned with it. */}
+              {!phone &&
+                searchBar(
+                  'list',
+                  <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact />,
+                )}
+            </ListHeader>
+            <PropertyList properties={shown} distances={distances} selectedId={openId} />
+          </div>
+          </>
+        )}
         {openId !== undefined && <PropertyPanel properties={properties} id={openId} phone={phone} neighbors={neighbors} onClose={closeDetails} />}
       </div>
       {/* On a phone the list flows down the page, so getting back to the search and filters is a long scroll. */}

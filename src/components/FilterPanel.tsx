@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { AUDIENCES } from '../data/audiences'
 import type { Filters } from '../types'
 import { CommunityCombobox } from './CommunityCombobox'
@@ -17,9 +17,11 @@ interface Props {
    * on larger screens the count and Reset live under the search box instead.
    */
   showBar?: boolean
+  /** Extra controls at the right end of the first row on larger screens (the layout switch). */
+  aside?: ReactNode
 }
 
-export function FilterPanel({ filters, types, communities, count, total, onChange, showBar = true }: Props) {
+export function FilterPanel({ filters, types, communities, count, total, onChange, showBar = true, aside }: Props) {
   // On narrow screens the filters collapse behind a button; on wide screens CSS always shows them.
   const [open, setOpen] = useState(false)
   const bodyId = useId()
@@ -77,6 +79,7 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
             A property can fit more than one group, and the City's list does not say who qualifies. Always confirm with the property.
           </p>
         </fieldset>
+        {aside && <div className="filters-aside">{aside}</div>}
         <fieldset className="type-chips">
           <legend>Filter by property type</legend>
           {types.map((t) => (

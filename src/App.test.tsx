@@ -658,3 +658,84 @@ describe('housing for a group, in plain words', () => {
     await screen.findByRole('heading', { name: new RegExp(`^${veterans} propert`) })
   })
 })
+
+describe('the table view', () => {
+  const original = window.matchMedia
+  const phone = (on: boolean) => {
+    window.matchMedia = vi.fn(
+      () => ({ matches: on, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList,
+    ) as typeof window.matchMedia
+  }
+  afterEach(() => {
+    window.matchMedia = original
+  })
+  const where = () => screen.getByTestId('where').textContent
+  const loadedTable = () => screen.findByRole('table', { name: /affordable rental properties/i })
+
+  it('is a third view, chosen with the layout switch, with every property as a row and no map', async () => {
+    renderApp('/')
+    await screen.findByRole('heading', { name: new RegExp(`^${properties.length} propert`) })
+    expect(screen.queryByRole('table')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Table' }))
+    const table = await loadedTable()
+    expect(within(table).getAllByRole('row')).toHaveLength(properties.length + 1)
+    expect(where()).toContain('view=table')
+    expect(screen.queryByRole('region', { name: 'Map of affordable housing properties' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Map and list' }))
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.getByRole('region', { name: 'Map of affordable housing properties' })).toBeInTheDocument()
+  })
+
+  it('sorts by a column heading and keeps that in the address', async () => {
+    renderApp('/?view=table')
+    const table = await loadedTable()
+    await userEvent.click(within(table).getByRole('button', { name: /Units/ }))
+    expect(where()).toContain('tsort=units%3Adesc')
+    const units = within(table).getAllByRole('row').slice(1).map((r) => Number(r.querySelectorAll('td')[3]?.textContent))
+    expect(units).toEqual([...units].sort((x, y) => y - x))
+  })
+
+  it('shares the search and filters with the other views', async () => {
+    const seniors = properties.filter((p) => p.propertyType === 'Senior')
+    renderApp('/?view=table&for=seniors')
+    const table = await loadedTable()
+    expect(within(table).getAllByRole('row')).toHaveLength(seniors.length + 1)
+  })
+
+  it('downloads exactly the rows on screen as a CSV, with a header', async () => {
+    const created: Blob[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    URL.createObjectURL = vi.fn((b: Blob | MediaSource) => {
+      created.push(b as Blob)
+      return 'blob:x'
+    })
+    URL.revokeObjectURL = vi.fn()
+    try {
+      renderApp('/?view=table&for=seniors')
+      await loadedTable()
+      await userEvent.click(screen.getByRole('button', { name: 'Download CSV' }))
+      const seniors = properties.filter((p) => p.propertyType === 'Senior')
+      const text = await created[0].text()
+      expect(text.replace('﻿', '').trimEnd().split('\r\n')).toHaveLength(seniors.length + 1)
+      expect(click).toHaveBeenCalled()
+    } finally {
+      click.mockRestore()
+    }
+  })
+
+  it('is for larger screens: a phone gets the map, and no layout switch', async () => {
+    phone(true)
+    renderApp('/?view=table')
+    await screen.findByRole('heading', { name: /propert/ })
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Table' })).toBeNull()
+  })
+
+  it('opens a property over the table and steps through the table\'s order', async () => {
+    renderApp('/?view=table')
+    const table = await loadedTable()
+    await userEvent.click(within(table).getAllByRole('link', { name: /./ })[0])
+    expect(where()).toMatch(/^\/property\//)
+    expect(screen.getByRole('link', { name: /^Next/ })).toBeInTheDocument()
+  })
+})

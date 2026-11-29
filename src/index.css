@@ -231,7 +231,7 @@ dt { font-weight: 700; } dd { margin: 0; }
   /* The sort bar sticks just below the sticky Map/List toggle. */
   .view-list .list-head { top: var(--toggle-h); }
 }
-main:focus, .pane-list:focus { outline: none; }
+main:focus, .pane-list:focus, .table-scroll:focus { outline: none; }
 .glossary-scroll:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 
 /* Touch screens: make the main controls at least 44px tall so they are easy to hit with a thumb. */
@@ -370,9 +370,33 @@ main:focus, .pane-list:focus { outline: none; }
 
 /* Larger screens: the Community box and the "Housing for" groups share a row, to keep the filters short. */
 @media (min-width: 900px) {
-  .filters-body { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; column-gap: 1.5rem; align-items: start; }
+  .filters-body { display: grid; grid-template-columns: minmax(260px, 340px) 1fr auto; column-gap: 1.5rem; align-items: start; }
+  .filters-body .filters-aside { grid-column: 3; grid-row: 1; }
   .filters-body .filter-row { grid-column: 1; }
   .filters-body .audience-chips { grid-column: 2; margin-top: 0; }
   .filters-body .type-chips:not(.audience-chips), .filters-body .glossary { grid-column: 1 / -1; }
   .audience-note { font-size: 0.85rem; }
 }
+
+/* Layout switch and the table (larger screens) */
+.layout-switch { display: inline-flex; gap: 0.5rem; }
+.layout-switch button[aria-pressed='true'] { background: var(--strong-bg); color: var(--strong-fg); border-color: var(--strong-bg); font-weight: 700; }
+.view-table .panes { grid-template-columns: 1fr; }
+.pane-table { display: flex; flex-direction: column; overflow: hidden; }
+.pane-table .list-head { position: static; }
+.table-head .list-title { flex: 0 0 auto; }
+.table-head .list-head-extra { flex: 1 1 420px; }
+.table-head .search-list .search-row { flex-wrap: nowrap; }
+.table-head .search-list .search-input { flex: 1 1 260px; }
+.table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.property-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.property-table th, .property-table td { padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.property-table thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); padding: 0; border-bottom: 2px solid var(--muted); }
+.property-table tbody th { font-weight: 400; }
+.property-table thead .th-plain { padding: 0.6rem 0.75rem; }
+.property-table .col-name .property-link { display: inline; padding: 0; font-weight: 700; text-decoration: underline; color: var(--link); }
+.property-table .col-units, .property-table thead .col-units { text-align: right; }
+.property-table tbody tr:hover, .property-table tr.is-selected { background: var(--surface); }
+.property-table tr.is-selected { box-shadow: inset 4px 0 0 var(--strong-bg); }
+.th-sort { width: 100%; text-align: inherit; padding: 0.6rem 0.75rem; border: 0; border-radius: 0; background: none; font-weight: 700; cursor: pointer; }
+.th-sort:hover { background: var(--line); }
