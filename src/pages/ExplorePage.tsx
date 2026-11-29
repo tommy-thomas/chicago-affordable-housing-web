@@ -10,7 +10,7 @@ import { PropertyList } from '../components/PropertyList'
 import { PropertyTable } from '../components/PropertyTable'
 import { TableToolbar } from '../components/TableToolbar'
 import { ViewSwitch } from '../components/ViewSwitch'
-import { PropertyMap } from '../components/PropertyMap'
+import { LazyPropertyMap } from '../components/LazyPropertyMap'
 import { PropertyPanel } from '../components/PropertyPanel'
 import type { OpenedFrom } from '../components/PropertyLink'
 import { PHONE_WIDTH } from '../data/layout'
@@ -257,7 +257,7 @@ export function ExplorePage() {
             Skip the map and go to the list
           </a>
           <div className="pane pane-map" inert={modal}>
-            <PropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} focus={focus} highlight viewArea={area} />
+            <LazyPropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} focus={focus} highlight viewArea={area} />
             <AreaControl canSearch={canSearchArea} active={area !== null} count={shown.length} onSearch={applyArea} onClear={clearArea} />
           </div>
           <div className="pane pane-list" id="results" ref={listRef} tabIndex={-1} inert={detailsOpen}>

@@ -9,7 +9,7 @@ import { listingReportUrl } from '../data/feedback'
 import { PhoneLink } from './PhoneLink'
 import { ProgressControl } from './ProgressControl'
 import { PropertyLink } from './PropertyLink'
-import { PropertyMap } from './PropertyMap'
+import { LazyPropertyMap } from './LazyPropertyMap'
 
 interface Props {
   properties: Property[]
@@ -103,7 +103,7 @@ export function PropertyPanel({ properties, id, phone, neighbors = {}, onClose }
           </dl>
           <ProgressControl propertyId={p.id} name={p.name} />
           <div className="mini-map">
-            <PropertyMap properties={[p]} label={`Map showing the location of ${p.name}`} />
+            <LazyPropertyMap properties={[p]} label={`Map showing the location of ${p.name}`} />
           </div>
           <section className="callout" aria-label={`About ${p.propertyType} housing`}>
             <h3>About {p.propertyType}</h3>

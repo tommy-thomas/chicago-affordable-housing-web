@@ -430,3 +430,6 @@ main:focus, .pane-list:focus, .table-scroll:focus { outline: none; }
   .print-list p { margin: 0.2rem 0; }
   .print-foot { margin-top: 1.5rem; font-size: 0.85rem; }
 }
+
+/* Where the map goes while it loads, or if it cannot */
+.map-message { display: grid; place-items: center; height: 100%; min-height: 200px; padding: 1rem; text-align: center; background: var(--surface); color: var(--fg); }
