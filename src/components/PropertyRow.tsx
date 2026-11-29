@@ -5,7 +5,9 @@ import { setHovered, useIsHovered } from '../hooks/hoveredProperty'
 import type { Property } from '../types'
 import { CallLink } from './CallLink'
 import { FavoriteButton } from './FavoriteButton'
+import type { Tracking } from '../data/tracking'
 import { PropertyLink } from './PropertyLink'
+import { StatusBadge } from './StatusBadge'
 import { TypeBadge } from './TypeBadge'
 
 interface Props {
@@ -14,13 +16,15 @@ interface Props {
   miles?: number
   /** Whether this property's details are open. */
   selected: boolean
+  /** The person's progress with this place, shown as a badge (on the Favorites page). */
+  tracking?: Tracking
 }
 
 /**
  * One row of the list. It lights up when its pin on the map is pointed at, and the other way round. Memoized, so
  * pointing at one row does not redraw the other hundreds.
  */
-export const PropertyRow = memo(function PropertyRow({ property: p, miles, selected }: Props) {
+export const PropertyRow = memo(function PropertyRow({ property: p, miles, selected, tracking }: Props) {
   const hovered = useIsHovered(p.id)
   const classes = ['property-item', hovered && 'is-hovered', selected && 'is-selected'].filter(Boolean).join(' ')
   return (
@@ -40,6 +44,7 @@ export const PropertyRow = memo(function PropertyRow({ property: p, miles, selec
           <TypeBadge type={p.propertyType} />
           <strong className="units">{pluralize(p.units, 'unit')}</strong>
           <span className="muted">{p.communityArea}</span>
+          {tracking && <StatusBadge tracking={tracking} />}
         </span>
       </PropertyLink>
       <CallLink name={p.name} phone={p.phone} />

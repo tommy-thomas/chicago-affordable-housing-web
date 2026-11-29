@@ -7,6 +7,7 @@ import { Notes } from './Notes'
 import { ExternalLink } from './ExternalLink'
 import { listingReportUrl } from '../data/feedback'
 import { PhoneLink } from './PhoneLink'
+import { ProgressControl } from './ProgressControl'
 import { PropertyLink } from './PropertyLink'
 import { PropertyMap } from './PropertyMap'
 
@@ -100,6 +101,7 @@ export function PropertyPanel({ properties, id, phone, neighbors = {}, onClose }
               <PhoneLink phone={p.phone} />
             </dd>
           </dl>
+          <ProgressControl propertyId={p.id} name={p.name} />
           <div className="mini-map">
             <PropertyMap properties={[p]} label={`Map showing the location of ${p.name}`} />
           </div>

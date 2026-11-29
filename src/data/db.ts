@@ -1,6 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type { Backup } from './backup'
 import type { Note, Property } from '../types'
+import type { Tracking } from './tracking'
 
 interface CahDB extends DBSchema {
   cache: { key: string; value: { properties: Property[]; fetchedAt: number } }
@@ -10,17 +11,22 @@ interface CahDB extends DBSchema {
     value: Note
     indexes: { 'by-property': string }
   }
+  tracking: { key: string; value: Tracking }
 }
 
 let dbPromise: Promise<IDBPDatabase<CahDB>> | null = null
 
 export function getDb() {
-  dbPromise ??= openDB<CahDB>('chicago-affordable-housing', 1, {
-    upgrade(db) {
-      db.createObjectStore('cache')
-      db.createObjectStore('favorites', { keyPath: 'propertyId' })
-      const notes = db.createObjectStore('notes', { keyPath: 'id', autoIncrement: true })
-      notes.createIndex('by-property', 'propertyId')
+  dbPromise ??= openDB<CahDB>('chicago-affordable-housing', 2, {
+    upgrade(db, oldVersion) {
+      if (oldVersion < 1) {
+        db.createObjectStore('cache')
+        db.createObjectStore('favorites', { keyPath: 'propertyId' })
+        const notes = db.createObjectStore('notes', { keyPath: 'id', autoIncrement: true })
+        notes.createIndex('by-property', 'propertyId')
+      }
+      // Version 2 adds the person's progress with each place. Nothing already stored is touched.
+      if (oldVersion < 2) db.createObjectStore('tracking', { keyPath: 'propertyId' })
     },
   })
   return dbPromise
@@ -65,16 +71,30 @@ export async function listAllNotes(): Promise<Note[]> {
   return (await getDb()).getAll('notes')
 }
 
+export async function listTracking(): Promise<Tracking[]> {
+  return (await getDb()).getAll('tracking')
+}
+
+export async function saveTracking(t: Tracking) {
+  await (await getDb()).put('tracking', t)
+}
+
+export async function deleteTracking(propertyId: string) {
+  await (await getDb()).delete('tracking', propertyId)
+}
+
 export interface ImportResult {
   favoritesAdded: number
   notesAdded: number
   notesSkipped: number
+  trackingAdded: number
 }
 
 /** Merge a backup into local data. Nothing is overwritten or deleted; duplicates are skipped. */
 export async function importBackup(backup: Backup): Promise<ImportResult> {
   const db = await getDb()
-  const tx = db.transaction(['favorites', 'notes'], 'readwrite')
+  const tx = db.transaction(['favorites', 'notes', 'tracking'], 'readwrite')
+  const tracking = tx.objectStore('tracking')
   const favorites = tx.objectStore('favorites')
   const notes = tx.objectStore('notes')
 
@@ -83,7 +103,7 @@ export async function importBackup(backup: Backup): Promise<ImportResult> {
     JSON.stringify([n.propertyId, n.postedDate, n.text])
   const existingNotes = new Set((await notes.getAll()).map(noteKey))
 
-  const result: ImportResult = { favoritesAdded: 0, notesAdded: 0, notesSkipped: 0 }
+  const result: ImportResult = { favoritesAdded: 0, notesAdded: 0, notesSkipped: 0, trackingAdded: 0 }
   for (const f of backup.favorites) {
     if (existingFavorites.has(f.id)) continue
     await favorites.put({ propertyId: f.id })
@@ -99,6 +119,12 @@ export async function importBackup(backup: Backup): Promise<ImportResult> {
     await notes.add({ propertyId: n.propertyId, text: n.text, postedDate: n.postedDate } as Note)
     existingNotes.add(key)
     result.notesAdded++
+  }
+  // Progress already recorded here is kept as it is; the file only fills in places with none.
+  for (const t of backup.tracking) {
+    if (await tracking.get(t.propertyId)) continue
+    await tracking.put(t)
+    result.trackingAdded++
   }
   await tx.done
   return result

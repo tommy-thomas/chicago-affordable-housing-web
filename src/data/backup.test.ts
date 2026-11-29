@@ -7,7 +7,7 @@ const note: Note = { id: 7, propertyId: 'abc', text: 'call Monday', postedDate: 
 
 describe('backup format', () => {
   it('round-trips favorites and notes and drops local note ids', () => {
-    const backup = buildBackup(['abc'], [note], [property], new Date('2026-11-28T12:00:00Z'))
+    const backup = buildBackup(['abc'], [note], [property], [], new Date('2026-11-28T12:00:00Z'))
     expect(backup.favorites).toEqual([{ id: 'abc', name: 'Hairpin Lofts' }])
     const parsed = parseBackup(JSON.stringify(backup))
     expect(parsed.favorites).toEqual([{ id: 'abc' }])
@@ -41,5 +41,28 @@ describe('backup format', () => {
     const parsed = parseBackup(raw)
     expect(parsed).not.toHaveProperty('evil')
     expect(parsed.notes[0]).toEqual({ propertyId: 'a', text: 'x', postedDate: 1 })
+  })
+})
+
+describe('backup of progress', () => {
+  const base = { app: 'chicago-affordable-housing', version: 1, favorites: [], notes: [] }
+  const entry = { propertyId: 'abc', status: 'applied', date: '2026-11-20', updatedAt: 5 }
+
+  it('round-trips progress with each place', () => {
+    const backup = buildBackup(['abc'], [], [property], [entry], new Date('2026-11-28T12:00:00Z'))
+    expect(backup.tracking[0]).toMatchObject({ ...entry, propertyName: 'Hairpin Lofts' })
+    expect(parseBackup(JSON.stringify(backup)).tracking).toEqual([entry])
+  })
+  it('still reads a backup made before progress existed', () => {
+    expect(parseBackup(JSON.stringify(base)).tracking).toEqual([])
+  })
+  it('rejects an unknown status, a bad date, or a list that is not a list', () => {
+    expect(() => parseBackup(JSON.stringify({ ...base, tracking: [{ ...entry, status: 'bogus' }] }))).toThrow(/progress/)
+    expect(() => parseBackup(JSON.stringify({ ...base, tracking: [{ ...entry, date: 'soon' }] }))).toThrow(/date/)
+    expect(() => parseBackup(JSON.stringify({ ...base, tracking: 'nope' }))).toThrow(/progress/)
+  })
+  it('keeps only the known fields of an entry', () => {
+    const parsed = parseBackup(JSON.stringify({ ...base, tracking: [{ ...entry, evil: '<script>' }] }))
+    expect(parsed.tracking[0]).not.toHaveProperty('evil')
   })
 })

@@ -12,6 +12,7 @@ import type { Property } from './types'
 import { FavoritesProvider } from './hooks/useFavorites'
 import { setFavorite } from './data/db'
 import { NearMeProvider } from './hooks/NearMeProvider'
+import { TrackingProvider } from './hooks/TrackingProvider'
 
 vi.mock('./data/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./data/api')>()),
@@ -56,12 +57,14 @@ function renderApp(path: string) {
   return render(
     <QueryClientProvider client={client}>
       <FavoritesProvider>
-        <NearMeProvider>
-          <MemoryRouter initialEntries={[path]}>
-            <App />
-            <Where />
-          </MemoryRouter>
-        </NearMeProvider>
+        <TrackingProvider>
+          <NearMeProvider>
+            <MemoryRouter initialEntries={[path]}>
+              <App />
+              <Where />
+            </MemoryRouter>
+          </NearMeProvider>
+        </TrackingProvider>
       </FavoritesProvider>
     </QueryClientProvider>,
   )
@@ -784,5 +787,67 @@ describe('the map area in the address', () => {
     expect(screen.getByTestId('where').textContent).toContain('area=')
     await userEvent.type(screen.getByRole('searchbox'), 'a')
     expect(screen.getByTestId('where').textContent).not.toContain('area=')
+  })
+})
+
+describe('progress on the Favorites page', () => {
+  const [a, b, c] = properties
+  async function saved() {
+    const { setFavorite, saveTracking } = await import('./data/db')
+    for (const p of [a, b, c]) await setFavorite(p.id, true)
+    await saveTracking({ propertyId: b.id, status: 'applied', date: '2026-11-02', updatedAt: 100 })
+    await saveTracking({ propertyId: c.id, status: 'approved', date: '', updatedAt: 200 })
+  }
+  const names = () => Array.from(document.querySelectorAll('.favorites-screen .property-item strong:first-child')).map((e) => e.textContent)
+
+  it('shows a badge with the status and date on each row that has one', async () => {
+    await saved()
+    renderApp('/favorites')
+    await screen.findByText(/3 of 3 saved places/)
+    const badges = Array.from(document.querySelectorAll('.favorites-screen .status-badge')).map((e) => e.textContent)
+    expect(badges).toEqual(expect.arrayContaining(['Applied · Nov 2, 2026', 'You were approved']))
+    expect(badges).toHaveLength(2)
+  })
+
+  it('narrows to one status, and counts each in the menu', async () => {
+    await saved()
+    renderApp('/favorites')
+    await screen.findByText(/3 of 3 saved places/)
+    expect(screen.getByRole('option', { name: 'Applied (1)' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Interested (1)' })).toBeInTheDocument()
+    await userEvent.selectOptions(screen.getByLabelText('Show'), 'applied')
+    expect(names()).toEqual([b.name])
+    expect(screen.getByText(/1 of 3 saved places/)).toBeInTheDocument()
+    await userEvent.selectOptions(screen.getByLabelText('Show'), 'denied')
+    expect(screen.getByText('No saved places have that status.')).toBeInTheDocument()
+  })
+
+  it('sorts by most recently updated', async () => {
+    await saved()
+    renderApp('/favorites')
+    await screen.findByText(/3 of 3 saved places/)
+    await userEvent.selectOptions(screen.getByLabelText('Sort by'), 'updated')
+    expect(names()).toEqual([c.name, b.name, a.name])
+  })
+
+  it('prints what is shown, with notes unless the box is cleared', async () => {
+    await saved()
+    const { addNote } = await import('./data/db')
+    await addNote(b.id, 'asked about the waitlist')
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    try {
+      renderApp('/favorites')
+      await screen.findByText(/3 of 3 saved places/)
+      await screen.findByText(/asked about the waitlist/)
+      const sheet = document.querySelector('.print-only') as HTMLElement
+      expect(within(sheet).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toHaveLength(3)
+      expect(sheet).toHaveTextContent('My progress: Applied (Nov 2, 2026)')
+      await userEvent.click(screen.getByLabelText('Include my notes'))
+      expect(sheet).not.toHaveTextContent('asked about the waitlist')
+      await userEvent.click(screen.getByRole('button', { name: 'Print my list' }))
+      expect(print).toHaveBeenCalledTimes(1)
+    } finally {
+      print.mockRestore()
+    }
   })
 })

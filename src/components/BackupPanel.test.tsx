@@ -41,7 +41,24 @@ describe('BackupPanel', () => {
 
   it('has labeled export and import controls', () => {
     setup()
-    expect(screen.getByRole('button', { name: 'Export favorites and notes' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Export favorites, notes and progress' })).toBeInTheDocument()
     expect(screen.getByLabelText('Import from file')).toBeInTheDocument()
+  })
+})
+
+describe('BackupPanel and progress', () => {
+  it('imports progress from a file and says so', async () => {
+    setup()
+    const file = backupFile({
+      app: 'chicago-affordable-housing',
+      version: 1,
+      favorites: [],
+      notes: [],
+      tracking: [{ propertyId: 'zz1', status: 'called', date: '2026-11-01', updatedAt: 1 }],
+    })
+    await userEvent.upload(screen.getByLabelText('Import from file'), file)
+    expect(await screen.findByText(/progress for 1 place/)).toBeInTheDocument()
+    const { listTracking } = await import('../data/db')
+    expect((await listTracking()).map((t) => t.propertyId)).toContain('zz1')
   })
 })

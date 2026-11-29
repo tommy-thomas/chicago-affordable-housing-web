@@ -1,4 +1,5 @@
 import type { Property } from '../types'
+import type { Tracking } from '../data/tracking'
 import { PropertyRow } from './PropertyRow'
 
 interface Props {
@@ -7,14 +8,16 @@ interface Props {
   distances?: Map<string, number>
   /** The property whose details are open, if any. */
   selectedId?: string
+  /** The person's progress by property id; rows with a record show a badge. */
+  tracking?: Map<string, Tracking>
 }
 
-export function PropertyList({ properties, distances, selectedId }: Props) {
+export function PropertyList({ properties, distances, selectedId, tracking }: Props) {
   if (properties.length === 0) return <p className="empty">No results</p>
   return (
     <ul className="property-list">
       {properties.map((p) => (
-        <PropertyRow key={p.id} property={p} miles={distances?.get(p.id)} selected={p.id === selectedId} />
+        <PropertyRow key={p.id} property={p} miles={distances?.get(p.id)} selected={p.id === selectedId} tracking={tracking?.get(p.id)} />
       ))}
     </ul>
   )

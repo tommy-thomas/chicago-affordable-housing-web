@@ -19,7 +19,7 @@ describe('importBackup', () => {
         { propertyId: 'new', text: 'imported', postedDate: 1000 },
       ]),
     )
-    expect(first).toEqual({ favoritesAdded: 1, notesAdded: 1, notesSkipped: 1 })
+    expect(first).toEqual({ favoritesAdded: 1, notesAdded: 1, notesSkipped: 1, trackingAdded: 0 })
     expect((await listFavoriteIds()).sort()).toEqual(['keep', 'new'])
     expect((await listNotes('keep')).map((n) => n.text)).toEqual(['existing note'])
     expect((await listNotes('new')).map((n) => n.text)).toEqual(['imported'])
@@ -29,7 +29,26 @@ describe('importBackup', () => {
     const f = file(['x'], [{ propertyId: 'x', text: 'again', postedDate: 5 }])
     await importBackup(f)
     const second = await importBackup(f)
-    expect(second).toEqual({ favoritesAdded: 0, notesAdded: 0, notesSkipped: 1 })
+    expect(second).toEqual({ favoritesAdded: 0, notesAdded: 0, notesSkipped: 1, trackingAdded: 0 })
     expect(await listNotes('x')).toHaveLength(1)
+  })
+})
+
+describe('importing progress', () => {
+  const withProgress = (tracking: unknown[]) =>
+    parseBackup(JSON.stringify({ app: 'chicago-affordable-housing', version: 1, favorites: [], notes: [], tracking }))
+
+  it('fills in places with no record and never overwrites one that exists', async () => {
+    const { saveTracking, listTracking } = await import('./db')
+    await saveTracking({ propertyId: 'mine', status: 'denied', date: '2026-01-01', updatedAt: 1 })
+    const result = await importBackup(
+      withProgress([
+        { propertyId: 'mine', status: 'applied', date: '2026-02-02', updatedAt: 2 },
+        { propertyId: 'fresh', status: 'called', date: '2026-03-03', updatedAt: 3 },
+      ]),
+    )
+    expect(result.trackingAdded).toBe(1)
+    const all = Object.fromEntries((await listTracking()).map((t) => [t.propertyId, t.status]))
+    expect(all).toMatchObject({ mine: 'denied', fresh: 'called' })
   })
 })

@@ -1,4 +1,5 @@
 import type { Note, Property } from '../types'
+import { cleanDate, isStatusId, type Tracking } from './tracking'
 
 export const BACKUP_APP = 'chicago-affordable-housing'
 export const BACKUP_VERSION = 1
@@ -20,6 +21,12 @@ export interface Backup {
   exportedAt: string
   favorites: { id: string; name?: string }[]
   notes: BackupNote[]
+  /** Progress with each place. Optional in a file, so backups made before this existed still import. */
+  tracking: BackupTracking[]
+}
+
+export interface BackupTracking extends Tracking {
+  propertyName?: string
 }
 
 /** Build a backup. Property names are included only so the file is readable by a person. */
@@ -27,6 +34,7 @@ export function buildBackup(
   favoriteIds: string[],
   notes: Note[],
   properties: Property[],
+  tracking: Tracking[] = [],
   now: Date = new Date(),
 ): Backup {
   const names = new Map(properties.map((p) => [p.id, p.name]))
@@ -41,6 +49,7 @@ export function buildBackup(
       text: n.text,
       postedDate: n.postedDate,
     })),
+    tracking: tracking.map((t) => ({ ...t, propertyName: names.get(t.propertyId) })),
   }
 }
 
@@ -77,12 +86,23 @@ export function parseBackup(raw: string): Backup {
     return { propertyId: cleanId(n.propertyId), text: n.text, postedDate: n.postedDate }
   })
 
+  const rawTracking = data.tracking === undefined ? [] : data.tracking
+  if (!Array.isArray(rawTracking) || rawTracking.length > MAX_ITEMS) throw new Error('The backup file has an invalid progress list.')
+  const tracking = rawTracking.map((t): BackupTracking => {
+    if (!isRecord(t) || !isStatusId(t.status)) throw new Error('The file contains an invalid progress entry.')
+    const date = cleanDate(t.date ?? '')
+    if (date === null) throw new Error('The file contains an invalid progress date.')
+    const updatedAt = typeof t.updatedAt === 'number' && Number.isFinite(t.updatedAt) ? t.updatedAt : 0
+    return { propertyId: cleanId(t.propertyId), status: t.status, date, updatedAt }
+  })
+
   return {
     app: BACKUP_APP,
     version: BACKUP_VERSION,
     exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : '',
     favorites,
     notes,
+    tracking,
   }
 }
 

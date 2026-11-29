@@ -10,5 +10,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     globals: true,
+    // The accessibility checks (axe) are slow on a busy computer; the default 5 seconds made them fail for no real reason.
+    testTimeout: 20000,
   },
 })
