@@ -10,6 +10,7 @@ import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
 import { rankByDistance, type Bounds, type LatLng } from '../data/geo'
 import type { Property } from '../types'
+import { setHovered, useHoveredId } from '../hooks/hoveredProperty'
 import { PropertyLink } from './PropertyLink'
 
 const defaultIcon = L.icon({
@@ -21,9 +22,37 @@ const defaultIcon = L.icon({
   popupAnchor: [1, -34],
 })
 
+/** The pin for a property that is open or pointed at: bigger, dark blue, with a white edge, so it stands out. */
+const highlightIcon = L.divIcon({
+  className: 'pin-highlight',
+  html:
+    '<svg viewBox="0 0 34 52" width="34" height="52" aria-hidden="true" focusable="false">' +
+    '<path d="M17 50C17 50 3 31 3 18a14 14 0 0 1 28 0c0 13-14 32-14 32Z" fill="#0b2f63" stroke="#fff" stroke-width="3"/>' +
+    '<circle cx="17" cy="18" r="6" fill="#fff"/></svg>',
+  iconSize: [34, 52],
+  iconAnchor: [17, 50],
+})
+
+/** How close the map zooms when a property opens. It never zooms out from where the person already is. */
+const FOCUS_ZOOM = 16
+
+export interface FocusPoint {
+  id: string
+  lat: number
+  lng: number
+}
+
 const CHICAGO: [number, number] = [41.8781, -87.6298]
 
-function FitBounds({ points, quietUntil }: { points: [number, number][]; quietUntil: MutableRefObject<number> }) {
+function FitBounds({
+  points,
+  quietUntil,
+  focus,
+}: {
+  points: [number, number][]
+  quietUntil: MutableRefObject<number>
+  focus: MutableRefObject<FocusPoint | null>
+}) {
   const map = useMap()
   useEffect(() => {
     if (points.length === 0) return
@@ -40,6 +69,8 @@ function FitBounds({ points, quietUntil }: { points: [number, number][]; quietUn
         // The map moving itself is not the person moving it; keep the move watcher quiet for a moment.
         quietUntil.current = Date.now() + 800
         map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15, animate: false })
+        // Fitting to the results must not undo going to the property that is open (for example on a shared link).
+        if (focus.current) map.setView([focus.current.lat, focus.current.lng], Math.max(map.getZoom(), FOCUS_ZOOM), { animate: false })
         observer?.disconnect()
       })
       observer.observe(el)
@@ -48,8 +79,42 @@ function FitBounds({ points, quietUntil }: { points: [number, number][]; quietUn
       clearTimeout(timer)
       observer?.disconnect()
     }
-  }, [map, points, quietUntil])
+  }, [map, points, quietUntil, focus])
   return null
+}
+
+/**
+ * Goes to a property when its details open, and marks its pin. If the map is not on screen (a phone showing the
+ * list) it stays where it is, because moving a hidden map would surprise the person later.
+ */
+function FocusOn({ focus, quietRef }: { focus: FocusPoint | null; quietRef: MutableRefObject<number> }) {
+  const map = useMap()
+  const id = focus?.id
+  const lat = focus?.lat
+  const lng = focus?.lng
+  useEffect(() => {
+    if (id === undefined || lat === undefined || lng === undefined) return
+    const el = map.getContainer()
+    if (el.clientHeight === 0 || el.clientWidth === 0) return
+    quietRef.current = Date.now() + 800
+    // Not animated: Leaflet ignores a zoom asked for while another is still running.
+    map.setView([lat, lng], Math.max(map.getZoom(), FOCUS_ZOOM), { animate: false })
+  }, [map, id, lat, lng, quietRef])
+  return null
+}
+
+/** Draws the highlighted pin for the open property and for the one being pointed at in the list. */
+function Highlights({ focus, byId }: { focus: FocusPoint | null; byId: Map<string, FocusPoint> }) {
+  const hoveredId = useHoveredId()
+  const hovered = hoveredId ? byId.get(hoveredId) : undefined
+  const shown = [focus, hovered].filter((x, i, all): x is FocusPoint => !!x && all.findIndex((y) => y?.id === x.id) === i)
+  return (
+    <>
+      {shown.map((f) => (
+        <Marker key={f.id} position={[f.lat, f.lng]} icon={highlightIcon} interactive={false} keyboard={false} zIndexOffset={1000} />
+      ))}
+    </>
+  )
 }
 
 /**
@@ -112,10 +177,18 @@ interface Props {
   userLocation?: LatLng | null
   /** Called with the visible area after the person moves or zooms the map. */
   onUserMove?: (bounds: Bounds) => void
+  /** The property whose details are open: the map goes to it and marks its pin. */
+  focus?: FocusPoint | null
+  /** Mark the open and pointed-at properties with the bigger pin. Only the main map does; the small map in the details panel shows one property. */
+  highlight?: boolean
 }
 
-export function PropertyMap({ properties, userLocation = null, label = 'Map of affordable housing properties', onUserMove }: Props) {
+export function PropertyMap({ properties, userLocation = null, label = 'Map of affordable housing properties', onUserMove, focus = null, highlight = false }: Props) {
   const quietUntil = useRef(0)
+  const focusRef = useRef<FocusPoint | null>(null)
+  useEffect(() => {
+    focusRef.current = focus
+  }, [focus])
   useEffect(() => {
     // The map moves itself while it first loads and fits; ignore that so it is not mistaken for the person moving it.
     quietUntil.current = Date.now() + 1500
@@ -124,6 +197,7 @@ export function PropertyMap({ properties, userLocation = null, label = 'Map of a
     () => properties.filter((p): p is Property & { lat: number; lng: number } => p.lat !== null && p.lng !== null),
     [properties],
   )
+  const byId = useMemo(() => new Map(located.map((p) => [p.id, { id: p.id, lat: p.lat, lng: p.lng }])), [located])
   const points = useMemo(() => {
     const shown = userLocation
       ? rankByDistance(located, userLocation).slice(0, NEAREST_TO_SHOW).map((r) => r.property as (typeof located)[number])
@@ -150,7 +224,8 @@ export function PropertyMap({ properties, userLocation = null, label = 'Map of a
       </LayersControl>
       <MapLabel label={label} />
       <InvalidateOnResize />
-      <FitBounds points={points} quietUntil={quietUntil} />
+      <FitBounds points={points} quietUntil={quietUntil} focus={focusRef} />
+      <FocusOn focus={focus} quietRef={quietUntil} />
       {onUserMove && <ViewportWatcher onUserMove={onUserMove} quietUntil={quietUntil} />}
       {userLocation && (
         <CircleMarker
@@ -165,7 +240,14 @@ export function PropertyMap({ properties, userLocation = null, label = 'Map of a
       )}
       <MarkerClusterGroup chunkedLoading>
         {located.map((p) => (
-          <Marker key={p.id} position={[p.lat, p.lng]} icon={defaultIcon} alt={p.name} title={p.name}>
+          <Marker
+            key={p.id}
+            position={[p.lat, p.lng]}
+            icon={defaultIcon}
+            alt={p.name}
+            title={p.name}
+            eventHandlers={{ mouseover: () => setHovered(p.id), mouseout: () => setHovered(null) }}
+          >
             <Popup>
               <strong>{p.name}</strong>
               <br />
@@ -180,6 +262,7 @@ export function PropertyMap({ properties, userLocation = null, label = 'Map of a
           </Marker>
         ))}
       </MarkerClusterGroup>
+      {highlight && <Highlights focus={focus} byId={byId} />}
     </MapContainer>
   )
 }

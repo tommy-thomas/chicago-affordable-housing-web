@@ -7,6 +7,7 @@ import { Notes } from './Notes'
 import { ExternalLink } from './ExternalLink'
 import { listingReportUrl } from '../data/feedback'
 import { PhoneLink } from './PhoneLink'
+import { PropertyLink } from './PropertyLink'
 import { PropertyMap } from './PropertyMap'
 
 interface Props {
@@ -14,6 +15,8 @@ interface Props {
   id: string
   /** On a phone the panel is a full-screen sheet and behaves like a modal dialog. */
   phone: boolean
+  /** The properties before and after this one in the list as shown, for the Previous and Next links. */
+  neighbors?: { previous?: Property; next?: Property }
   onClose: () => void
 }
 
@@ -21,7 +24,7 @@ interface Props {
  * A property's details, shown beside the map on a computer and as a sheet over the list on a phone. The map and list
  * stay where they are underneath, so closing the panel puts the person right back where they were.
  */
-export function PropertyPanel({ properties, id, phone, onClose }: Props) {
+export function PropertyPanel({ properties, id, phone, neighbors = {}, onClose }: Props) {
   const p = properties.find((x) => x.id === id)
   const panelRef = useRef<HTMLElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -30,6 +33,8 @@ export function PropertyPanel({ properties, id, phone, onClose }: Props) {
   // Move focus into the panel when it opens or switches property, so keyboard and screen reader users land in it.
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true })
+    // A different property starts at the top of the panel, not wherever the last one was scrolled to.
+    panelRef.current?.scrollTo?.(0, 0)
   }, [id])
 
   // Escape closes the panel, but only when the keypress was meant for it, not for a menu open elsewhere.
@@ -57,6 +62,23 @@ export function PropertyPanel({ properties, id, phone, onClose }: Props) {
           <span aria-hidden="true"> ×</span>
         </button>
       </div>
+      {(neighbors.previous || neighbors.next) && (
+        <nav className="detail-steps" aria-label="Other properties in the list">
+          {neighbors.previous ? (
+            <PropertyLink id={neighbors.previous.id} className="step-link">
+              <span aria-hidden="true">‹ </span>Previous<span className="sr-only">: {neighbors.previous.name}</span>
+            </PropertyLink>
+          ) : (
+            <span />
+          )}
+          {neighbors.next && (
+            <PropertyLink id={neighbors.next.id} className="step-link">
+              Next<span className="sr-only">: {neighbors.next.name}</span>
+              <span aria-hidden="true"> ›</span>
+            </PropertyLink>
+          )}
+        </nav>
+      )}
       {p ? (
         <div className="detail-body" key={p.id}>
           <dl>

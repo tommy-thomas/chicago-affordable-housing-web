@@ -349,3 +349,12 @@ main:focus, .pane-list:focus { outline: none; }
   .site-footer .footer-note { flex-basis: auto; }
   .site-footer a { min-height: 0; }
 }
+
+/* Pins and rows light up together */
+.pin-highlight { background: none; border: 0; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 45%)); }
+.property-item.is-hovered { background: var(--surface); box-shadow: inset 4px 0 0 var(--flag-blue); }
+.property-item.is-selected { background: var(--surface); box-shadow: inset 4px 0 0 var(--strong-bg); }
+
+/* Previous / Next in the details panel */
+.detail-steps { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 1rem; border-bottom: 1px solid var(--line); }
+.step-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--link); }

@@ -1,0 +1,49 @@
+import { memo } from 'react'
+import { pluralize } from '../data/format'
+import { formatMiles } from '../data/geo'
+import { setHovered, useIsHovered } from '../hooks/hoveredProperty'
+import type { Property } from '../types'
+import { CallLink } from './CallLink'
+import { FavoriteButton } from './FavoriteButton'
+import { PropertyLink } from './PropertyLink'
+import { TypeBadge } from './TypeBadge'
+
+interface Props {
+  property: Property
+  /** Miles from the user, when "Near me" is on. */
+  miles?: number
+  /** Whether this property's details are open. */
+  selected: boolean
+}
+
+/**
+ * One row of the list. It lights up when its pin on the map is pointed at, and the other way round. Memoized, so
+ * pointing at one row does not redraw the other hundreds.
+ */
+export const PropertyRow = memo(function PropertyRow({ property: p, miles, selected }: Props) {
+  const hovered = useIsHovered(p.id)
+  const classes = ['property-item', hovered && 'is-hovered', selected && 'is-selected'].filter(Boolean).join(' ')
+  return (
+    <li
+      className={classes}
+      data-property-id={p.id}
+      onMouseEnter={() => setHovered(p.id)}
+      onMouseLeave={() => setHovered(null)}
+      onFocus={() => setHovered(p.id)}
+      onBlur={() => setHovered(null)}
+    >
+      <PropertyLink id={p.id} className="property-link">
+        <strong>{p.name}</strong>
+        <span>{p.address}</span>
+        <span className="meta">
+          {miles !== undefined && <strong className="distance">{formatMiles(miles)}</strong>}
+          <TypeBadge type={p.propertyType} />
+          <strong className="units">{pluralize(p.units, 'unit')}</strong>
+          <span className="muted">{p.communityArea}</span>
+        </span>
+      </PropertyLink>
+      <CallLink name={p.name} phone={p.phone} />
+      <FavoriteButton id={p.id} name={p.name} />
+    </li>
+  )
+})

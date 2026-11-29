@@ -60,6 +60,15 @@ export function ExplorePage() {
   const requestedSort = parseSort(params.get('sort'))
   const sortKey: SortKey = requestedSort && (requestedSort !== 'nearest' || distances) ? requestedSort : distances ? 'nearest' : 'name'
   const shown = useMemo(() => sortProperties(inArea, sortKey, distances), [inArea, sortKey, distances])
+  // The open property: the map goes to it, and Previous / Next step through the list as it is shown now.
+  const focus = useMemo(() => {
+    const p = openId === undefined ? undefined : properties.find((x) => x.id === openId)
+    return p && p.lat !== null && p.lng !== null ? { id: p.id, lat: p.lat, lng: p.lng } : null
+  }, [properties, openId])
+  const neighbors = useMemo(() => {
+    const i = openId === undefined ? -1 : shown.findIndex((x) => x.id === openId)
+    return i < 0 ? {} : { previous: shown[i - 1], next: shown[i + 1] }
+  }, [shown, openId])
   const types = useMemo(() => uniqueSorted(properties.map((p) => p.propertyType)), [properties])
   const communities = useMemo(() => uniqueSorted(properties.map((p) => p.communityArea)), [properties])
 
@@ -179,7 +188,7 @@ export function ExplorePage() {
           Skip the map and go to the list
         </a>
         <div className="pane pane-map" inert={modal}>
-          <PropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} />
+          <PropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} focus={focus} highlight />
           <AreaControl canSearch={canSearchArea} active={area !== null} count={shown.length} onSearch={applyArea} onClear={clearArea} />
         </div>
         <div className="pane pane-list" id="results" ref={listRef} tabIndex={-1} inert={detailsOpen}>
@@ -198,9 +207,9 @@ export function ExplorePage() {
                 <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact />,
               )}
           </ListHeader>
-          <PropertyList properties={shown} distances={distances} />
+          <PropertyList properties={shown} distances={distances} selectedId={openId} />
         </div>
-        {openId !== undefined && <PropertyPanel properties={properties} id={openId} phone={phone} onClose={closeDetails} />}
+        {openId !== undefined && <PropertyPanel properties={properties} id={openId} phone={phone} neighbors={neighbors} onClose={closeDetails} />}
       </div>
     </div>
   )

@@ -20,8 +20,8 @@ vi.mock('./data/api', async (importOriginal) => ({
 // The real map needs a browser layout engine; the map is checked in a real browser instead.
 vi.mock('./components/PropertyMap', () => ({
   // Stands in for the map. The button pretends the person dragged the map to a box around the first property.
-  PropertyMap: ({ label, properties, onUserMove }: { label?: string; properties: Property[]; onUserMove?: (b: Bounds) => void }) => (
-    <div role="region" aria-label={label ?? 'Map of affordable housing properties'}>
+  PropertyMap: ({ label, properties, onUserMove, focus }: { label?: string; properties: Property[]; onUserMove?: (b: Bounds) => void; focus?: { id: string } | null }) => (
+    <div role="region" aria-label={label ?? 'Map of affordable housing properties'} data-focus={focus?.id}>
       {onUserMove && properties[0] && (
         <button
           type="button"
@@ -360,6 +360,30 @@ describe("a property's details panel", () => {
     expect(panel()).toBeInTheDocument()
     expect(document.querySelectorAll('.property-item')).toHaveLength(properties.length)
     expect(document.title).toBe(`${target.name} | Chicago Affordable Housing`)
+  })
+
+  it('tells the map which property is open, and clears it on close', async () => {
+    renderApp(`/property/${target.id}`)
+    await loaded()
+    const map = () => screen.getByRole('region', { name: 'Map of affordable housing properties' })
+    expect(map()).toHaveAttribute('data-focus', target.id)
+    await userEvent.click(within(panel() as HTMLElement).getByRole('button', { name: /Close/ }))
+    expect(map()).not.toHaveAttribute('data-focus')
+  })
+
+  it('steps to the next and previous property in the list as shown, and the map follows', async () => {
+    renderApp(`/property/${target.id}`)
+    await loaded()
+    const names = Array.from(document.querySelectorAll('.property-item')).map((li) => li.getAttribute('data-property-id'))
+    const i = names.indexOf(target.id)
+    const map = () => screen.getByRole('region', { name: 'Map of affordable housing properties' })
+    await userEvent.click(within(panel() as HTMLElement).getByRole('link', { name: /^Next/ }))
+    expect(where()).toBe(`/property/${names[i + 1]}`)
+    expect(map()).toHaveAttribute('data-focus', names[i + 1] as string)
+    const second = properties.find((x) => x.id === names[i + 1]) as Property
+    await userEvent.click(within(screen.getByRole('region', { name: second.name })).getByRole('link', { name: /^Previous/ }))
+    expect(where()).toBe(`/property/${target.id}`)
+    expect(map()).toHaveAttribute('data-focus', target.id)
   })
 
   it('closes a shared link to the list rather than leaving the site', async () => {
