@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -590,5 +590,49 @@ describe('where the search and Reset live', () => {
       await loaded()
       expect((document.querySelector('.explore') as HTMLElement).style.getPropertyValue('--above-panes')).toBe('')
     })
+  })
+})
+
+describe('Back to top', () => {
+  const original = window.matchMedia
+  const phone = (on: boolean) => {
+    window.matchMedia = vi.fn(
+      () => ({ matches: on, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList,
+    ) as typeof window.matchMedia
+  }
+  const scrollFar = () => {
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 5000 })
+    act(() => {
+      fireEvent.scroll(window)
+    })
+  }
+  afterEach(() => {
+    window.matchMedia = original
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
+  })
+  const button = () => screen.queryByRole('button', { name: /back to top/i })
+
+  it('appears on a phone in the list view after scrolling far, and moves focus to the top when used', async () => {
+    phone(true)
+    renderApp('/?view=list')
+    await screen.findByRole('heading', { name: /propert/ })
+    expect(button()).toBeNull()
+    scrollFar()
+    await userEvent.click(button() as HTMLElement)
+    expect(document.getElementById('main')).toHaveFocus()
+  })
+
+  it('does not appear on the map view, or on a larger screen', async () => {
+    phone(true)
+    const { unmount } = renderApp('/')
+    await screen.findByRole('heading', { name: /propert/ })
+    scrollFar()
+    expect(button()).toBeNull()
+    unmount()
+    phone(false)
+    renderApp('/?view=list')
+    await screen.findByRole('heading', { name: /propert/ })
+    scrollFar()
+    expect(button()).toBeNull()
   })
 })

@@ -358,3 +358,10 @@ main:focus, .pane-list:focus { outline: none; }
 /* Previous / Next in the details panel */
 .detail-steps { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 1rem; border-bottom: 1px solid var(--line); }
 .step-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--link); }
+
+/* Back to top (phones, long list) */
+.back-to-top {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 20; min-height: 44px; padding: 0.5rem 1rem;
+  background: var(--strong-bg); color: var(--strong-fg); border-color: var(--strong-bg); font-weight: 700;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router-dom'
 import { FilterPanel } from '../components/FilterPanel'
+import { BackToTop } from '../components/BackToTop'
 import { AreaControl } from '../components/AreaControl'
 import { ListHeader } from '../components/ListHeader'
 import { ResultSummary } from '../components/ResultSummary'
@@ -211,6 +212,11 @@ export function ExplorePage() {
         </div>
         {openId !== undefined && <PropertyPanel properties={properties} id={openId} phone={phone} neighbors={neighbors} onClose={closeDetails} />}
       </div>
+      {/* On a phone the list flows down the page, so getting back to the search and filters is a long scroll. */}
+      <BackToTop
+        enabled={phone && view === 'list' && !modal}
+        onTop={() => document.getElementById('main')?.focus({ preventScroll: true })}
+      />
     </div>
   )
 }
