@@ -1,3 +1,4 @@
+import { useId, useState } from 'react'
 import type { Filters } from '../types'
 import { CommunityCombobox } from './CommunityCombobox'
 
@@ -11,41 +12,58 @@ interface Props {
 }
 
 export function FilterPanel({ filters, types, communities, count, total, onChange }: Props) {
+  // On narrow screens the filters collapse behind a button; on wide screens CSS always shows them.
+  const [open, setOpen] = useState(false)
+  const bodyId = useId()
+
   const toggleType = (t: string) =>
     onChange({
       ...filters,
       types: filters.types.includes(t) ? filters.types.filter((x) => x !== t) : [...filters.types, t],
     })
-  const active = filters.types.length > 0 || filters.communities.length > 0
+  const activeCount = filters.types.length + filters.communities.length
 
   return (
-    <section className="filters" aria-label="Filters">
-      <div className="filter-row">
-        <CommunityCombobox
-          communities={communities}
-          selected={filters.communities}
-          onChange={(next) => onChange({ ...filters, communities: next })}
-        />
+    <section className={`filters${open ? ' open' : ''}`} aria-label="Filters">
+      <div className="filters-bar">
+        <button
+          type="button"
+          className="filters-toggle"
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {activeCount > 0 ? `Filters (${activeCount})` : 'Filters'} <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+        </button>
         <span className="muted" role="status">
           {count} of {total} properties
         </span>
-        <button type="button" disabled={!active} onClick={() => onChange({ types: [], communities: [] })}>
+        <button
+          type="button"
+          disabled={activeCount === 0}
+          onClick={() => onChange({ types: [], communities: [] })}
+        >
           Reset
         </button>
       </div>
-      <fieldset className="type-chips">
-        <legend>Filter by property type</legend>
-        {types.map((t) => (
-          <label key={t} className={`chip${filters.types.includes(t) ? ' on' : ''}`}>
-            <input
-              type="checkbox"
-              checked={filters.types.includes(t)}
-              onChange={() => toggleType(t)}
-            />
-            {t}
-          </label>
-        ))}
-      </fieldset>
+      <div id={bodyId} className="filters-body">
+        <div className="filter-row">
+          <CommunityCombobox
+            communities={communities}
+            selected={filters.communities}
+            onChange={(next) => onChange({ ...filters, communities: next })}
+          />
+        </div>
+        <fieldset className="type-chips">
+          <legend>Filter by property type</legend>
+          {types.map((t) => (
+            <label key={t} className={`chip${filters.types.includes(t) ? ' on' : ''}`}>
+              <input type="checkbox" checked={filters.types.includes(t)} onChange={() => toggleType(t)} />
+              {t}
+            </label>
+          ))}
+        </fieldset>
+      </div>
     </section>
   )
 }
