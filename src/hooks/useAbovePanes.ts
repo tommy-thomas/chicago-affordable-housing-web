@@ -29,6 +29,11 @@ export function useAbovePanes(
     // at once because the measured value no longer changes).
     const observer = new ResizeObserver(measure)
     observer.observe(document.body)
+    // The body alone is not enough: it is at least a window tall, so when something above the panes shrinks (closing
+    // the glossary) the body keeps its size and nothing would be measured again. Watch everything above the panes.
+    for (let node: Element | null = target; node && node !== document.body; node = node.parentElement) {
+      for (let sib = node.previousElementSibling; sib; sib = sib.previousElementSibling) observer.observe(sib)
+    }
     const footer = document.querySelector('[data-page-footer]')
     if (footer) observer.observe(footer)
     window.addEventListener('resize', measure)

@@ -44,6 +44,19 @@ function Layout({ enabled, top }: { enabled: boolean; top: { value: number } }) 
 
 const above = (el: HTMLElement) => el.style.getPropertyValue('--above-panes')
 
+describe('useAbovePanes watches what is above the panes', () => {
+  it('observes earlier siblings, so closing the glossary re-measures even when the body stays a window tall', () => {
+    const above = document.createElement('div')
+    document.body.prepend(above)
+    try {
+      render(<Layout enabled top={{ value: 240 }} />)
+      expect(observed).toContain(above)
+    } finally {
+      above.remove()
+    }
+  })
+})
+
 describe('useAbovePanes and the footer', () => {
   it('measures the page footer so the panes leave room for it', () => {
     const footer = document.createElement('footer')
