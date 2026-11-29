@@ -26,6 +26,11 @@ npm run build    # production build in dist/ (static files)
 
 The build uses relative paths and hash routing, so `dist/` can be hosted on any static host (GitHub Pages, Netlify, etc.).
 
+## Deployment
+The site is hosted on Firebase Hosting. Pushes to `main` deploy to the live site and pull requests get a preview URL
+(`.github/workflows/firebase-hosting-*.yml`). Each workflow builds the app, then deploys `dist/` using the settings in
+`firebase.json` and `.firebaserc`. The deploy credentials are stored as a GitHub Actions secret, not in the repo.
+
 ## Data notes
 The portal's `property_type` values are inconsistent (for example "Multfamily", "Mutifamily"). `src/data/api.ts`
 groups them into a smaller set of categories; the original value is kept as `propertyTypeRaw`.
