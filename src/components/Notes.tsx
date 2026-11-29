@@ -42,7 +42,7 @@ export function Notes({ propertyId }: { propertyId: string }) {
 
   return (
     <section aria-label="Notes">
-      <h2>Notes</h2>
+      <h3>Notes</h3>
       <p className="muted">Notes are saved only in this browser.</p>
       <label>
         {editing ? 'Edit note' : 'Add a note'}

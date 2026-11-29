@@ -12,7 +12,7 @@ A web app for browsing affordable rental housing developments in Chicago. It is 
 - Each row shows a colored type badge, the unit count in bold, and a Call button that dials the property (extensions are shown as text, since phone links cannot dial them)
 - Plain-language explanations of each property type and a "How to apply" section
 - Filter by property type and community area; filters live in the URL so views are shareable
-- List view, detail view, and an info/disclaimer page
+- A property's details open beside the map on a computer (a full-screen sheet on a phone), so the map, list, filters and your place stay exactly as they were. Closing returns focus to where you were; links to a property still work
 - Favorites and personal notes, saved in your browser (IndexedDB). Nothing is sent to a server.
 - Data is cached locally, so the app still loads if the portal is unreachable
 

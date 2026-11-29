@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
 import L from 'leaflet'
 import { CircleMarker, LayersControl, MapContainer, Marker, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import MarkerClusterGroup from 'react-leaflet-cluster'
-import { Link } from 'react-router-dom'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
@@ -11,6 +10,7 @@ import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
 import { rankByDistance, type Bounds, type LatLng } from '../data/geo'
 import type { Property } from '../types'
+import { PropertyLink } from './PropertyLink'
 
 const defaultIcon = L.icon({
   iconUrl,
@@ -175,7 +175,7 @@ export function PropertyMap({ properties, userLocation = null, label = 'Map of a
               <br />
               Units: {p.units}
               <br />
-              <Link to={`/property/${p.id}`}>Details</Link>
+              <PropertyLink id={p.id}>Details</PropertyLink>
             </Popup>
           </Marker>
         ))}

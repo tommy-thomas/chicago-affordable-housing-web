@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import fixture from './test/fixture.json'
 import { axeViolations } from './test/axe'
@@ -10,6 +10,7 @@ import { normalizeRows, type RawRow } from './data/api'
 import type { Bounds } from './data/geo'
 import type { Property } from './types'
 import { FavoritesProvider } from './hooks/useFavorites'
+import { setFavorite } from './data/db'
 import { NearMeProvider } from './hooks/NearMeProvider'
 
 vi.mock('./data/api', async (importOriginal) => ({
@@ -44,6 +45,12 @@ import { fetchProperties } from './data/api'
 
 const properties = normalizeRows(fixture as RawRow[])
 
+/** Shows the current address, so tests can check where the app is. */
+function Where() {
+  const { pathname, search } = useLocation()
+  return <output data-testid="where">{pathname + search}</output>
+}
+
 function renderApp(path: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
@@ -52,6 +59,7 @@ function renderApp(path: string) {
         <NearMeProvider>
           <MemoryRouter initialEntries={[path]}>
             <App />
+            <Where />
           </MemoryRouter>
         </NearMeProvider>
       </FavoritesProvider>
@@ -258,5 +266,192 @@ describe('changing screens', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Favorites' }))
     await waitFor(() => expect(focus).toHaveBeenCalledWith({ preventScroll: true }))
     focus.mockRestore()
+  })
+})
+
+
+describe("a property's details panel", () => {
+  const target = properties[0]
+  const where = () => screen.getByTestId('where').textContent
+  const rowLink = (name = target.name) =>
+    Array.from(document.querySelectorAll<HTMLAnchorElement>('.property-link')).find((a) => a.textContent?.startsWith(name)) as HTMLAnchorElement
+  const panel = () => screen.queryByRole('region', { name: target.name })
+  const loaded = () => screen.findByRole('heading', { name: new RegExp(`^${properties.length} propert`) })
+
+  async function openFromList(path = '/') {
+    renderApp(path)
+    await loaded()
+    await userEvent.click(rowLink())
+  }
+
+  it('opens over the map and list instead of replacing the screen', async () => {
+    await openFromList()
+    expect(where()).toBe(`/property/${target.id}`)
+    expect(panel()).toBeInTheDocument()
+    expect(within(panel() as HTMLElement).getByText(new RegExp(target.address.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))).toBeInTheDocument()
+    // The list and map are still there underneath, with every row.
+    expect(document.querySelectorAll('.property-item')).toHaveLength(properties.length)
+    expect(screen.getByRole('region', { name: 'Map of affordable housing properties' })).toBeInTheDocument()
+    expect(document.title).toBe(`${target.name} | Chicago Affordable Housing`)
+  })
+
+  it('keeps the same list on screen, and the same page, rather than loading a new one', async () => {
+    renderApp('/')
+    await loaded()
+    const list = document.querySelector('.pane-list')
+    await userEvent.click(rowLink())
+    expect(document.querySelector('.pane-list')).toBe(list)
+  })
+
+  it('puts the list out of reach while the panel covers it', async () => {
+    await openFromList()
+    expect(document.querySelector('.pane-list')).toHaveAttribute('inert')
+    // On a computer the map beside it stays usable.
+    expect(document.querySelector('.pane-map')).not.toHaveAttribute('inert')
+    expect(document.getElementById('main')?.previousElementSibling).not.toHaveAttribute('inert')
+  })
+
+  it('moves focus into the panel when it opens', async () => {
+    await openFromList()
+    expect(screen.getByRole('heading', { level: 2, name: target.name })).toHaveFocus()
+  })
+
+  it('closes from the Close button and gives the list back its place and focus', async () => {
+    renderApp('/')
+    await loaded()
+    const link = rowLink()
+    await userEvent.click(link)
+    await userEvent.click(within(panel() as HTMLElement).getByRole('button', { name: /Close/ }))
+    expect(panel()).not.toBeInTheDocument()
+    expect(where()).toBe('/')
+    expect(document.querySelector('.pane-list')).not.toHaveAttribute('inert')
+    expect(rowLink()).toHaveFocus()
+    expect(document.title).toBe('Find affordable housing | Chicago Affordable Housing')
+  })
+
+  it('closes with Escape', async () => {
+    await openFromList()
+    await userEvent.keyboard('{Escape}')
+    expect(panel()).not.toBeInTheDocument()
+    expect(where()).toBe('/')
+  })
+
+  it('does not close when Escape is pressed somewhere else on the page', async () => {
+    await openFromList()
+    screen.getByRole('searchbox').focus()
+    await userEvent.keyboard('{Escape}')
+    expect(panel()).toBeInTheDocument()
+  })
+
+  it('keeps the search, filters and sort in the address while open and after closing', async () => {
+    renderApp(`/?q=${encodeURIComponent(target.name.slice(0, 5))}&sort=units`)
+    await screen.findByRole('heading', { name: /propert/ })
+    await userEvent.click(rowLink())
+    expect(where()).toBe(`/property/${target.id}?q=${encodeURIComponent(target.name.slice(0, 5))}&sort=units`)
+    expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('units')
+    await userEvent.keyboard('{Escape}')
+    expect(where()).toBe(`/?q=${encodeURIComponent(target.name.slice(0, 5))}&sort=units`)
+  })
+
+  it('opens straight from a shared link, over the map and list', async () => {
+    renderApp(`/property/${target.id}`)
+    await loaded()
+    expect(panel()).toBeInTheDocument()
+    expect(document.querySelectorAll('.property-item')).toHaveLength(properties.length)
+    expect(document.title).toBe(`${target.name} | Chicago Affordable Housing`)
+  })
+
+  it('closes a shared link to the list rather than leaving the site', async () => {
+    renderApp(`/property/${target.id}`)
+    await loaded()
+    await userEvent.click(within(panel() as HTMLElement).getByRole('button', { name: /Close/ }))
+    expect(where()).toBe('/')
+  })
+
+  it('says so for a link to a property that is not in the list', async () => {
+    renderApp('/property/does-not-exist')
+    await loaded()
+    expect(screen.getByRole('region', { name: 'Property not found' })).toBeInTheDocument()
+    expect(document.title).toBe('Property not found | Chicago Affordable Housing')
+    await userEvent.keyboard('{Escape}')
+    expect(where()).toBe('/')
+  })
+
+  it('returns to Favorites, not the list, when opened from there', async () => {
+    await setFavorite(target.id, true)
+    renderApp('/favorites')
+    await screen.findByRole('heading', { level: 1, name: 'Location Favorites' })
+    const link = await waitFor(() => {
+      const found = rowLink()
+      expect(found).toBeTruthy()
+      return found
+    })
+    await userEvent.click(link)
+    await screen.findByRole('region', { name: target.name })
+    await userEvent.click(within(panel() as HTMLElement).getByRole('button', { name: /Close/ }))
+    expect(where()).toBe('/favorites')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Location Favorites' })).toBeInTheDocument()
+    await setFavorite(target.id, false)
+  })
+
+  it('does not scroll the page or move focus away from the panel when it opens', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo')
+    renderApp('/')
+    await loaded()
+    scrollTo.mockClear()
+    await userEvent.click(rowLink())
+    expect(scrollTo).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { level: 2, name: target.name })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(scrollTo).not.toHaveBeenCalled()
+    scrollTo.mockRestore()
+  })
+})
+
+describe("a property's details sheet on a phone", () => {
+  const target = properties[0]
+  const original = window.matchMedia
+  beforeEach(() => {
+    window.matchMedia = vi.fn(
+      () => ({ matches: true, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList,
+    ) as typeof window.matchMedia
+  })
+  afterEach(() => {
+    window.matchMedia = original
+  })
+
+  async function open() {
+    renderApp('/')
+    await screen.findByRole('heading', { name: /propert/ })
+    await userEvent.click(
+      Array.from(document.querySelectorAll<HTMLAnchorElement>('.property-link')).find((a) => a.textContent?.startsWith(target.name)) as HTMLAnchorElement,
+    )
+  }
+
+  it('is a modal dialog', async () => {
+    await open()
+    const dialog = await screen.findByRole('dialog', { name: target.name })
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
+  })
+
+  it('puts everything behind it out of reach, including the header', async () => {
+    await open()
+    await screen.findByRole('dialog', { name: target.name })
+    expect(document.querySelector('header.app-header')).toHaveAttribute('inert')
+    expect(document.querySelector('.view-toggle')).toHaveAttribute('inert')
+    expect(document.querySelector('.pane-map')).toHaveAttribute('inert')
+    expect(document.querySelector('.pane-list')).toHaveAttribute('inert')
+    expect(screen.getByRole('searchbox').closest('[inert]')).not.toBeNull()
+  })
+
+  it('gives everything back when it closes', async () => {
+    await open()
+    await screen.findByRole('dialog', { name: target.name })
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(document.querySelector('header.app-header')).not.toHaveAttribute('inert')
+    expect(document.querySelector('.view-toggle')).not.toHaveAttribute('inert')
+    expect(document.querySelector('.pane-list')).not.toHaveAttribute('inert')
+    expect(screen.getByRole('searchbox').closest('[inert]')).toBeNull()
   })
 })

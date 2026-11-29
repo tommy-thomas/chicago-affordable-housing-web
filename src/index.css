@@ -286,3 +286,25 @@ main:focus, .pane-list:focus { outline: none; }
 }
 .call-link:hover { background: var(--surface); }
 @media (pointer: coarse) { .call-link { min-height: 44px; } }
+
+/* Property details panel: beside the map on a computer, a full-screen sheet on a phone */
+.detail-panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: max(33.333%, 340px); z-index: 1200; overflow-y: auto;
+  background: var(--bg); color: var(--fg); border-left: 1px solid var(--line); overscroll-behavior: contain;
+}
+.detail-head {
+  position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem 0.4rem 1rem;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.detail-title { flex: 1 1 auto; margin: 0; font-size: 1.5rem; }
+.detail-title:focus { outline: none; }
+.detail-close { flex: none; min-height: 40px; white-space: nowrap; font-weight: 700; }
+.detail-body { padding: 0.75rem 1rem 1.5rem; }
+.detail-body h3, .callout h3 {
+  font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; font-weight: 700; line-height: 1.1; font-size: 1.3rem; margin: 1rem 0 0.4rem;
+}
+.callout h3 { margin-top: 0; }
+@media (pointer: coarse) { .detail-close { min-height: 44px; } }
+@media (max-width: 899.98px) {
+  .detail-panel { position: fixed; inset: 0; width: auto; z-index: 2500; border-left: 0; }
+}

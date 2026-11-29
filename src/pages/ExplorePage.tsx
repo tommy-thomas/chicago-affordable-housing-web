@@ -1,32 +1,40 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router-dom'
 import { FilterPanel } from '../components/FilterPanel'
 import { AreaControl } from '../components/AreaControl'
 import { ListHeader } from '../components/ListHeader'
 import { SearchBar } from '../components/SearchBar'
 import { PropertyList } from '../components/PropertyList'
 import { PropertyMap } from '../components/PropertyMap'
+import { PropertyPanel } from '../components/PropertyPanel'
+import type { OpenedFrom } from '../components/PropertyLink'
+import { PHONE_WIDTH } from '../data/layout'
 import { boundsKey, inBounds, rankByDistance } from '../data/geo'
 import { parseSort, sortProperties, type SortKey } from '../data/sort'
 import { applyFilters, filtersToParams, parseFilters, uniqueSorted } from '../data/filters'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useMapArea } from '../hooks/useMapArea'
+import { takeOpener } from '../hooks/propertyOpener'
 import { useNearMe } from '../hooks/useNearMe'
 import { useScrollMemory } from '../hooks/useScrollMemory'
 import { useProperties } from '../hooks/useProperties'
 import type { Filters } from '../types'
 
-/** Matches the width below which the CSS stacks the map and list instead of showing them side by side. */
-const PHONE_WIDTH = '(max-width: 899.98px)'
-
 export function ExplorePage() {
   const { data, isPending, error, refetch } = useProperties()
-  useDocumentTitle('Find affordable housing')
+  const openId = useMatch('/property/:id')?.params.id
+  const openName = data?.find((x) => x.id === openId)?.name
+  useDocumentTitle(openId !== undefined ? (openName ?? 'Property not found') : 'Find affordable housing')
+  const navigate = useNavigate()
+  const location = useLocation()
   const listRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLDivElement>(null)
   // On phones the list is not boxed in: it flows down the page, so the page is what scrolls.
   const phone = useMediaQuery(PHONE_WIDTH)
+  const detailsOpen = openId !== undefined
+  // On a phone the details cover everything, so the page behind them must not be reachable.
+  const modal = detailsOpen && phone
   const [params, setParams] = useSearchParams()
   const view = params.get('view') === 'list' ? 'list' : 'map'
   const filters = useMemo(() => parseFilters(params), [params])
@@ -58,6 +66,25 @@ export function ExplorePage() {
   useEffect(() => {
     clearArea()
   }, [nearMe.location, clearArea])
+
+  // Closing: go back to wherever the details were opened from (such as Favorites); otherwise to the list, with the
+  // same search and filters, replacing the entry so Back does not step through closed details.
+  const closeDetails = useCallback(() => {
+    const origin = (location.state as OpenedFrom | null)?.origin
+    if (origin && origin !== '/') navigate(-1)
+    else navigate({ pathname: '/', search: location.search }, { replace: true })
+  }, [location.state, location.search, navigate])
+
+  // When the details close, put focus back on the link that opened them, without moving the page.
+  const wasOpen = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    const previous = wasOpen.current
+    wasOpen.current = openId
+    if (previous !== undefined && openId === undefined) {
+      const row = document.querySelector<HTMLElement>(`[data-property-id="${previous}"] .property-link`)
+      ;(takeOpener(previous) ?? row)?.focus({ preventScroll: true })
+    }
+  }, [openId])
 
   const withKept = (p: URLSearchParams) => {
     if (view === 'list') p.set('view', 'list')
@@ -95,7 +122,7 @@ export function ExplorePage() {
   return (
     <div className={`explore view-${view}`}>
       <h1 className="sr-only">Find affordable rental housing in Chicago</h1>
-      <div className="view-toggle" role="group" aria-label="View" ref={toggleRef}>
+      <div className="view-toggle" role="group" aria-label="View" ref={toggleRef} inert={modal}>
         <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>
           Map
         </button>
@@ -103,6 +130,7 @@ export function ExplorePage() {
           List
         </button>
       </div>
+      <div inert={modal}>
       <SearchBar
         query={filters.query}
         onQuery={(query) => update({ ...filters, query })}
@@ -119,6 +147,7 @@ export function ExplorePage() {
         total={properties.length}
         onChange={update}
       />
+      </div>
       <div className="panes">
         {/* The map adds many keyboard stops; let keyboard users jump past it to the same results as a list. */}
         <a
@@ -131,11 +160,11 @@ export function ExplorePage() {
         >
           Skip the map and go to the list
         </a>
-        <div className="pane pane-map">
+        <div className="pane pane-map" inert={modal}>
           <PropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} />
           <AreaControl canSearch={canSearchArea} active={area !== null} count={shown.length} onSearch={applyArea} onClear={clearArea} />
         </div>
-        <div className="pane pane-list" id="results" ref={listRef} tabIndex={-1}>
+        <div className="pane pane-list" id="results" ref={listRef} tabIndex={-1} inert={detailsOpen}>
           <ListHeader
             count={shown.length}
             areaActive={area !== null}
@@ -146,6 +175,7 @@ export function ExplorePage() {
           />
           <PropertyList properties={shown} distances={distances} />
         </div>
+        {openId !== undefined && <PropertyPanel properties={properties} id={openId} phone={phone} onClose={closeDetails} />}
       </div>
     </div>
   )

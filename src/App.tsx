@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
-import { NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { NavLink, Route, Routes, useLocation, useMatch, useNavigationType } from 'react-router-dom'
 import { ExplorePage } from './pages/ExplorePage'
 import { FavoritesPage } from './pages/FavoritesPage'
 import { InfoPage } from './pages/InfoPage'
-import { PropertyPage } from './pages/PropertyPage'
-import { shouldScrollToTop } from './data/navigation'
+import { PHONE_WIDTH } from './data/layout'
+import { screenOf, shouldScrollToTop } from './data/navigation'
+import { useMediaQuery } from './hooks/useMediaQuery'
 import { useDocumentTitle } from './hooks/useDocumentTitle'
 
 function NotFound() {
@@ -21,6 +22,11 @@ export default function App() {
   const mainRef = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const navigationType = useNavigationType()
+  // Opening or closing a property's details is not a change of screen: the map and list stay put underneath.
+  const screen = screenOf(pathname)
+  const detailsOpen = useMatch('/property/:id') !== null
+  const phone = useMediaQuery(PHONE_WIDTH)
+  const behindPhoneSheet = detailsOpen && phone
   const firstRender = useRef(true)
 
   // In a single-page app the browser does not move focus when the screen changes, so a keyboard or screen reader
@@ -35,7 +41,7 @@ export default function App() {
     if (shouldScrollToTop(navigationType, pathname)) window.scrollTo(0, 0)
     // Only a change of screen matters here, not the navigation type changing on its own.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname])
+  }, [screen])
 
   return (
     <>
@@ -50,7 +56,7 @@ export default function App() {
       >
         Skip to main content
       </a>
-      <header className="app-header">
+      <header className="app-header" inert={behindPhoneSheet}>
         <NavLink to="/" className="brand">
           Chicago Affordable Housing
         </NavLink>
@@ -62,9 +68,11 @@ export default function App() {
       </header>
       <main id="main" ref={mainRef} tabIndex={-1}>
         <Routes>
-          <Route path="/" element={<ExplorePage />} />
+          <Route path="/" element={<ExplorePage />}>
+            {/* Details open over the map and list inside ExplorePage, so this child route renders nothing itself. */}
+            <Route path="property/:id" element={null} />
+          </Route>
           <Route path="/favorites" element={<FavoritesPage />} />
-          <Route path="/property/:id" element={<PropertyPage />} />
           <Route path="/info" element={<InfoPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

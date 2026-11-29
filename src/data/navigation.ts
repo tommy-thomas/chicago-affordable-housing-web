@@ -8,5 +8,13 @@ import type { NavigationType } from 'react-router-dom'
  * position the person left it at.
  */
 export function shouldScrollToTop(navigationType: NavigationType, pathname: string): boolean {
-  return !(navigationType === 'POP' && pathname === '/')
+  return !(navigationType === 'POP' && screenOf(pathname) === '/')
+}
+
+/**
+ * Which screen a path belongs to. A property's details open over the map and list, so they are part of the same
+ * screen: opening or closing them must not scroll the page or move focus away.
+ */
+export function screenOf(pathname: string): string {
+  return pathname.startsWith('/property/') ? '/' : pathname
 }
