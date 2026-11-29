@@ -18,7 +18,7 @@
   --link: #005a8c;
   --strong-bg: var(--black);
   --strong-fg: var(--white);
-  --star: #996f00;
+  --star: #dd5b48;
 
   --font-display: 'Big Shoulders Variable', 'Arial Narrow', sans-serif;
   --font-body: 'Roboto Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -39,7 +39,6 @@
     --link: var(--flag-blue);
     --strong-bg: var(--flag-blue);
     --strong-fg: var(--black);
-    --star: #ffbe2e;
   }
 }
 * { box-sizing: border-box; }
@@ -122,8 +121,9 @@ dt { font-weight: 700; } dd { margin: 0; }
 .property-link { flex: 1; display: grid; gap: 0.1rem; padding: 0.7rem 1rem; text-decoration: none; color: var(--fg); }
 .property-link strong { font-size: 1.05rem; }
 .fav-btn, .fav-btn[aria-pressed='true'], .fav-btn:hover:not(:disabled) {
-  background: none; border: 0; font-size: 1.5rem; line-height: 1; color: var(--muted); padding: 0.5rem 0.8rem;
+  background: none; border: 0; line-height: 0; color: var(--muted); padding: 0.5rem 0.8rem;
 }
+.fav-btn svg { display: block; }
 .fav-btn.on, .fav-btn.on[aria-pressed='true'] { color: var(--star); }
 .notes li { border-top: 1px solid var(--line); padding: 0.6rem 0; }
 .notes p { margin: 0 0 0.3rem; white-space: pre-wrap; }
@@ -154,3 +154,12 @@ dt { font-weight: 700; } dd { margin: 0; }
 .selected-chips { list-style: none; margin: 0.4rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .chip-remove { border-radius: 999px; padding: 0.15rem 0.65rem; font-size: 0.9rem; background: var(--strong-bg); color: var(--strong-fg); border-color: var(--strong-bg); }
 .chip-remove:hover:not(:disabled) { background: var(--strong-bg); text-decoration: line-through; }
+
+/* Backup panel */
+.backup { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.file-button { display: inline-block; padding: 0.4rem 0.8rem; border: 1px solid var(--muted); border-radius: 4px; background: var(--bg); color: var(--fg); cursor: pointer; font-weight: 500; position: relative; }
+.file-button:hover { background: var(--surface); }
+.file-button input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.file-button:focus-within { outline: 3px solid var(--link); outline-offset: 2px; }
+.error-text { color: #b50909; font-weight: 500; }
+@media (prefers-color-scheme: dark) { .error-text { color: #ff8a80; } }

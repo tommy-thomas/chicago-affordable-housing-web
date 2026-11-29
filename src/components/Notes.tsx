@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { addNote, deleteNote, listNotes, updateNote } from '../data/db'
+import { readDraft, writeDraft } from '../data/drafts'
 import type { Note } from '../types'
 
 export function Notes({ propertyId }: { propertyId: string }) {
   const [notes, setNotes] = useState<Note[]>([])
-  const [draft, setDraft] = useState('')
+  const [initialDraft] = useState(() => readDraft(propertyId))
+  const [draft, setDraft] = useState(initialDraft)
   const [editing, setEditing] = useState<Note | null>(null)
 
   const refresh = useCallback(() => listNotes(propertyId).then(setNotes).catch(() => {}), [propertyId])
@@ -12,13 +14,29 @@ export function Notes({ propertyId }: { propertyId: string }) {
     void refresh()
   }, [refresh])
 
+  // Only new-note text is stored as a draft; edits of an existing note are not.
+  const changeDraft = (text: string) => {
+    setDraft(text)
+    if (!editing) writeDraft(propertyId, text)
+  }
+
+  const finish = () => {
+    setEditing(null)
+    setDraft(readDraft(propertyId))
+  }
+
   const save = async () => {
     const text = draft.trim()
     if (!text) return
-    if (editing) await updateNote(editing, text)
-    else await addNote(propertyId, text)
-    setDraft('')
+    if (editing) {
+      await updateNote(editing, text)
+    } else {
+      await addNote(propertyId, text)
+      writeDraft(propertyId, '')
+      setDraft('')
+    }
     setEditing(null)
+    if (editing) setDraft(readDraft(propertyId))
     await refresh()
   }
 
@@ -28,20 +46,19 @@ export function Notes({ propertyId }: { propertyId: string }) {
       <p className="muted">Notes are saved only in this browser.</p>
       <label>
         {editing ? 'Edit note' : 'Add a note'}
-        <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} />
+        <textarea value={draft} onChange={(e) => changeDraft(e.target.value)} rows={3} />
       </label>
+      {!editing && initialDraft !== '' && draft === initialDraft && (
+        <p className="muted" role="status">
+          Unsaved draft restored. Press Save to keep it.
+        </p>
+      )}
       <div className="row">
         <button type="button" onClick={save} disabled={!draft.trim()}>
           Save
         </button>
         {editing && (
-          <button
-            type="button"
-            onClick={() => {
-              setEditing(null)
-              setDraft('')
-            }}
-          >
+          <button type="button" onClick={finish}>
             Cancel
           </button>
         )}
@@ -65,10 +82,7 @@ export function Notes({ propertyId }: { propertyId: string }) {
                 type="button"
                 onClick={async () => {
                   await deleteNote(n.id)
-                  if (editing?.id === n.id) {
-                    setEditing(null)
-                    setDraft('')
-                  }
+                  if (editing?.id === n.id) finish()
                   await refresh()
                 }}
               >

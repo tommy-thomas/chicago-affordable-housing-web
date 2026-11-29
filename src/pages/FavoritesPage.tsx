@@ -1,3 +1,4 @@
+import { BackupPanel } from '../components/BackupPanel'
 import { PropertyList } from '../components/PropertyList'
 import { useFavorites } from '../hooks/useFavorites'
 import { useProperties } from '../hooks/useProperties'
@@ -11,7 +12,8 @@ export function FavoritesPage() {
   return (
     <main className="page">
       <h1>Location Favorites</h1>
-      {favorites.length === 0 ? <p className="empty">No favorites yet. Tap ☆ on a property to save it.</p> : <PropertyList properties={favorites} />}
+      {favorites.length === 0 ? <p className="empty">No favorites yet. Tap the star on a property to save it.</p> : <PropertyList properties={favorites} />}
+      <BackupPanel properties={data ?? []} />
     </main>
   )
 }

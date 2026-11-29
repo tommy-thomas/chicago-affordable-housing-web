@@ -42,7 +42,7 @@ export function PropertyPage() {
       <div className="mini-map">
         <PropertyMap properties={[p]} />
       </div>
-      <Notes propertyId={p.id} />
+      <Notes key={p.id} propertyId={p.id} />
     </main>
   )
 }
