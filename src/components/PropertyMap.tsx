@@ -1,6 +1,6 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
 import L from 'leaflet'
-import { CircleMarker, LayersControl, MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet'
+import { CircleMarker, LayersControl, MapContainer, Marker, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import MarkerClusterGroup from 'react-leaflet-cluster'
 import { Link } from 'react-router-dom'
 import 'leaflet/dist/leaflet.css'
@@ -9,7 +9,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import iconUrl from 'leaflet/dist/images/marker-icon.png'
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
-import type { LatLng } from '../data/geo'
+import { rankByDistance, type Bounds, type LatLng } from '../data/geo'
 import type { Property } from '../types'
 
 const defaultIcon = L.icon({
@@ -23,7 +23,7 @@ const defaultIcon = L.icon({
 
 const CHICAGO: [number, number] = [41.8781, -87.6298]
 
-function FitBounds({ points }: { points: [number, number][] }) {
+function FitBounds({ points, quietUntil }: { points: [number, number][]; quietUntil: MutableRefObject<number> }) {
   const map = useMap()
   useEffect(() => {
     if (points.length === 0) return
@@ -37,6 +37,8 @@ function FitBounds({ points }: { points: [number, number][] }) {
       observer = new ResizeObserver(() => {
         if (el.clientHeight === 0 || el.clientWidth === 0) return
         map.invalidateSize()
+        // The map moving itself is not the person moving it; keep the move watcher quiet for a moment.
+        quietUntil.current = Date.now() + 800
         map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15, animate: false })
         observer?.disconnect()
       })
@@ -46,7 +48,35 @@ function FitBounds({ points }: { points: [number, number][] }) {
       clearTimeout(timer)
       observer?.disconnect()
     }
-  }, [map, points])
+  }, [map, points, quietUntil])
+  return null
+}
+
+/**
+ * Reports where the map is after the person moved it (dragged, zoomed, used the keyboard or the zoom buttons).
+ * Moves the map makes itself, such as fitting to results or resizing, are ignored, so the "Search this area"
+ * offer only appears when the person actually moved the map.
+ */
+function ViewportWatcher({ onUserMove, quietUntil }: { onUserMove: (bounds: Bounds) => void; quietUntil: MutableRefObject<number> }) {
+  const map = useMap()
+  const lastInput = useRef(0)
+  useEffect(() => {
+    const el = map.getContainer()
+    const mark = () => {
+      lastInput.current = Date.now()
+    }
+    const events = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'wheel', 'keydown', 'keyup'] as const
+    events.forEach((name) => el.addEventListener(name, mark, { passive: true }))
+    return () => events.forEach((name) => el.removeEventListener(name, mark))
+  }, [map])
+  useMapEvents({
+    moveend: () => {
+      const now = Date.now()
+      if (now < quietUntil.current || now - lastInput.current > 2500) return
+      const b = map.getBounds()
+      onUserMove({ south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() })
+    },
+  })
   return null
 }
 
@@ -79,17 +109,21 @@ interface Props {
   properties: Property[]
   /** Accessible name for the map region. */
   label?: string
-  /** Properties must already be sorted nearest-first when this is set. */
   userLocation?: LatLng | null
+  /** Called with the visible area after the person moves or zooms the map. */
+  onUserMove?: (bounds: Bounds) => void
 }
 
-export function PropertyMap({ properties, userLocation = null, label = 'Map of affordable housing properties' }: Props) {
+export function PropertyMap({ properties, userLocation = null, label = 'Map of affordable housing properties', onUserMove }: Props) {
+  const quietUntil = useRef(Date.now() + 1500)
   const located = useMemo(
     () => properties.filter((p): p is Property & { lat: number; lng: number } => p.lat !== null && p.lng !== null),
     [properties],
   )
   const points = useMemo(() => {
-    const shown = userLocation ? located.slice(0, NEAREST_TO_SHOW) : located
+    const shown = userLocation
+      ? rankByDistance(located, userLocation).slice(0, NEAREST_TO_SHOW).map((r) => r.property as (typeof located)[number])
+      : located
     const list = shown.map((p) => [p.lat, p.lng] as [number, number])
     return userLocation ? [[userLocation.lat, userLocation.lng] as [number, number], ...list] : list
   }, [located, userLocation])
@@ -112,7 +146,8 @@ export function PropertyMap({ properties, userLocation = null, label = 'Map of a
       </LayersControl>
       <MapLabel label={label} />
       <InvalidateOnResize />
-      <FitBounds points={points} />
+      <FitBounds points={points} quietUntil={quietUntil} />
+      {onUserMove && <ViewportWatcher onUserMove={onUserMove} quietUntil={quietUntil} />}
       {userLocation && (
         <CircleMarker
           center={[userLocation.lat, userLocation.lng]}

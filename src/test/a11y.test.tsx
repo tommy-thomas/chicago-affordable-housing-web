@@ -2,11 +2,13 @@ import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { AreaControl } from '../components/AreaControl'
 import { BackupPanel } from '../components/BackupPanel'
 import { CommunityCombobox } from '../components/CommunityCombobox'
 import { FavoriteButton } from '../components/FavoriteButton'
 import { FilterPanel } from '../components/FilterPanel'
 import { HowToApply } from '../components/HowToApply'
+import { ListHeader } from '../components/ListHeader'
 import { Notes } from '../components/Notes'
 import { PropertyList } from '../components/PropertyList'
 import { SearchBar } from '../components/SearchBar'
@@ -32,6 +34,10 @@ const cases: [string, () => React.ReactElement][] = [
   ['TypeGlossary open', () => <TypeGlossary types={Object.keys(TYPE_INFO)} defaultOpen />],
   ['HowToApply', () => <HowToApply />],
   ['PropertyList with distances', () => <MemoryRouter><PropertyList properties={[property]} distances={new Map([['a', 0.5]])} /></MemoryRouter>],
+  ['ListHeader', () => <ListHeader count={34} areaActive={false} sort="name" canSortByDistance={false} onSort={noop} onShowAll={noop} />],
+  ['ListHeader limited to the map area, with Nearest', () => <ListHeader count={5} areaActive sort="nearest" canSortByDistance onSort={noop} onShowAll={noop} />],
+  ['AreaControl offering a search', () => <AreaControl canSearch active={false} count={0} onSearch={noop} onClear={noop} />],
+  ['AreaControl with an active area', () => <AreaControl canSearch={false} active count={5} onSearch={noop} onClear={noop} />],
   ['Notes', () => <Notes propertyId="a11y" />],
   ['FavoriteButton', () => <FavoritesProvider><FavoriteButton id="a" name="Alpha Court" /></FavoritesProvider>],
   ['BackupPanel', () => <FavoritesProvider><BackupPanel properties={[]} /></FavoritesProvider>],

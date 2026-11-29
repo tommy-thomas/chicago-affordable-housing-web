@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { pluralize } from '../data/format'
 import { formatMiles } from '../data/geo'
 import type { Property } from '../types'
 import { FavoriteButton } from './FavoriteButton'
@@ -20,7 +21,7 @@ export function PropertyList({ properties, distances }: Props) {
             <span>{p.address}</span>
             <span className="muted">
               {distances?.has(p.id) && <strong className="distance">{formatMiles(distances.get(p.id) as number)} · </strong>}
-              {p.propertyType} · {p.units} units · {p.communityArea}
+              {p.propertyType} · {pluralize(p.units, 'unit')} · {p.communityArea}
             </span>
           </Link>
           <FavoriteButton id={p.id} name={p.name} />

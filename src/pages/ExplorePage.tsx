@@ -1,13 +1,18 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { FilterPanel } from '../components/FilterPanel'
+import { AreaControl } from '../components/AreaControl'
+import { ListHeader } from '../components/ListHeader'
 import { SearchBar } from '../components/SearchBar'
 import { PropertyList } from '../components/PropertyList'
 import { PropertyMap } from '../components/PropertyMap'
-import { rankByDistance } from '../data/geo'
+import { boundsKey, inBounds, rankByDistance } from '../data/geo'
+import { parseSort, sortProperties, type SortKey } from '../data/sort'
 import { applyFilters, filtersToParams, parseFilters, uniqueSorted } from '../data/filters'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useMapArea } from '../hooks/useMapArea'
 import { useNearMe } from '../hooks/useNearMe'
+import { useScrollMemory } from '../hooks/useScrollMemory'
 import { useProperties } from '../hooks/useProperties'
 import type { Filters } from '../types'
 
@@ -22,16 +27,41 @@ export function ExplorePage() {
   const properties = useMemo(() => data ?? [], [data])
   const filtered = useMemo(() => applyFilters(properties, filters), [properties, filters])
   const nearMe = useNearMe()
-  // With a location, show the nearest first. The location itself is never stored or put in the URL.
-  const ranked = useMemo(() => (nearMe.location ? rankByDistance(filtered, nearMe.location) : null), [filtered, nearMe.location])
-  const shown = useMemo(() => (ranked ? ranked.map((r) => r.property) : filtered), [ranked, filtered])
-  const distances = useMemo(() => (ranked ? new Map(ranked.map((r) => [r.property.id, r.miles])) : undefined), [ranked])
+  // The location itself is never stored or put in the URL.
+  const distances = useMemo(
+    () => (nearMe.location ? new Map(rankByDistance(filtered, nearMe.location).map((r) => [r.property.id, r.miles])) : undefined),
+    [filtered, nearMe.location],
+  )
+  const { area, canSearchArea, applyArea, clearArea, onUserMove } = useMapArea()
+  const inArea = useMemo(() => (area ? filtered.filter((p) => inBounds(p, area)) : filtered), [filtered, area])
+  // With a location, nearest first is the natural default; otherwise A-Z. Choosing a sort overrides it.
+  const requestedSort = parseSort(params.get('sort'))
+  const sortKey: SortKey = requestedSort && (requestedSort !== 'nearest' || distances) ? requestedSort : distances ? 'nearest' : 'name'
+  const shown = useMemo(() => sortProperties(inArea, sortKey, distances), [inArea, sortKey, distances])
   const types = useMemo(() => uniqueSorted(properties.map((p) => p.propertyType)), [properties])
   const communities = useMemo(() => uniqueSorted(properties.map((p) => p.communityArea)), [properties])
 
-  const update = (next: Filters) => {
-    const p = filtersToParams(next)
+  // Back from a property returns to the same place in the list; a new search, filter or sort starts at the top.
+  useScrollMemory(listRef, `${filtersToParams(filters).toString()}|${sortKey}|${area ? boundsKey(area) : ''}`, !isPending && !error)
+
+  // Moving to a new location starts a new search, so drop any map-area limit.
+  useEffect(() => {
+    clearArea()
+  }, [nearMe.location, clearArea])
+
+  const withKept = (p: URLSearchParams) => {
     if (view === 'list') p.set('view', 'list')
+    const sort = params.get('sort')
+    if (sort) p.set('sort', sort)
+    return p
+  }
+  const update = (next: Filters) => {
+    clearArea()
+    setParams(withKept(filtersToParams(next)), { replace: true })
+  }
+  const setSort = (sort: SortKey) => {
+    const p = new URLSearchParams(params)
+    p.set('sort', sort)
     setParams(p, { replace: true })
   }
   const setView = (v: 'map' | 'list') => {
@@ -92,9 +122,18 @@ export function ExplorePage() {
           Skip the map and go to the list
         </a>
         <div className="pane pane-map">
-          <PropertyMap properties={shown} userLocation={nearMe.location} />
+          <PropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} />
+          <AreaControl canSearch={canSearchArea} active={area !== null} count={shown.length} onSearch={applyArea} onClear={clearArea} />
         </div>
         <div className="pane pane-list" id="results" ref={listRef} tabIndex={-1}>
+          <ListHeader
+            count={shown.length}
+            areaActive={area !== null}
+            sort={sortKey}
+            canSortByDistance={distances !== undefined}
+            onSort={setSort}
+            onShowAll={clearArea}
+          />
           <PropertyList properties={shown} distances={distances} />
         </div>
       </div>

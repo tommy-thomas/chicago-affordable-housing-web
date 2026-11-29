@@ -42,3 +42,29 @@ export function formatMiles(miles: number): string {
   if (miles < 10) return `${miles.toFixed(1)} mi`
   return `${Math.round(miles)} mi`
 }
+
+export interface Bounds {
+  south: number
+  west: number
+  north: number
+  east: number
+}
+
+/** Whether a property's location falls inside the box. Properties without coordinates are never inside. */
+export function inBounds(p: Property, b: Bounds): boolean {
+  return p.lat !== null && p.lng !== null && p.lat >= b.south && p.lat <= b.north && p.lng >= b.west && p.lng <= b.east
+}
+
+export function sameBounds(a: Bounds, b: Bounds, tolerance = 1e-6): boolean {
+  return (
+    Math.abs(a.south - b.south) < tolerance &&
+    Math.abs(a.west - b.west) < tolerance &&
+    Math.abs(a.north - b.north) < tolerance &&
+    Math.abs(a.east - b.east) < tolerance
+  )
+}
+
+/** A short stable string for a box, for use in keys. */
+export function boundsKey(b: Bounds): string {
+  return [b.south, b.west, b.north, b.east].map((n) => n.toFixed(4)).join(',')
+}

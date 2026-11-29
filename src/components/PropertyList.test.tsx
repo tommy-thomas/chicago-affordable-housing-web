@@ -19,6 +19,13 @@ describe('PropertyList', () => {
     expect(screen.queryByText(/mi\b/)).not.toBeInTheDocument()
   })
 
+  it('says "1 unit" for a single unit and "units" otherwise', () => {
+    renderList(<PropertyList properties={[{ ...p, id: 'one', units: 1 }, { ...p, id: 'many', units: 25 }]} />)
+    expect(screen.getByText(/· 1 unit ·/)).toBeInTheDocument()
+    expect(screen.queryByText(/1 units/)).not.toBeInTheDocument()
+    expect(screen.getByText(/· 25 units ·/)).toBeInTheDocument()
+  })
+
   it('shows the distance from the user when provided', () => {
     renderList(<PropertyList properties={[p]} distances={new Map([['a', 0.46]])} />)
     expect(screen.getByText(/0\.5 mi/)).toBeInTheDocument()

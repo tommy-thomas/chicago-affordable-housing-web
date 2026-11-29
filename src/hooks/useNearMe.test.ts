@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useNearMe } from './useNearMe'
+import { useNearMeState as useNearMe } from './useNearMe'
 
 type Success = (pos: { coords: { latitude: number; longitude: number } }) => void
 type Failure = (err: { code: number }) => void

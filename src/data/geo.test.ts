@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { distanceMiles, formatMiles, rankByDistance } from './geo'
+import { boundsKey, distanceMiles, formatMiles, inBounds, rankByDistance, sameBounds } from './geo'
 import type { Property } from '../types'
 
 const at = (id: string, lat: number | null, lng: number | null) => ({ id, lat, lng }) as Property
@@ -46,4 +46,30 @@ describe('formatMiles', () => {
     [12.4, '12 mi'],
     [Number.POSITIVE_INFINITY, ''],
   ])('%s -> "%s"', (miles, text) => expect(formatMiles(miles)).toBe(text))
+})
+
+describe('map area helpers', () => {
+  const box = { south: 41.8, west: -87.7, north: 41.9, east: -87.6 }
+
+  it('says whether a property is inside the box, including on its edges', () => {
+    expect(inBounds(at('in', 41.85, -87.65), box)).toBe(true)
+    expect(inBounds(at('edge', 41.8, -87.7), box)).toBe(true)
+    expect(inBounds(at('north', 41.95, -87.65), box)).toBe(false)
+    expect(inBounds(at('west', 41.85, -87.8), box)).toBe(false)
+  })
+
+  it('never puts a property without coordinates inside', () => {
+    expect(inBounds(at('none', null, null), box)).toBe(false)
+  })
+
+  it('compares boxes with a tolerance', () => {
+    expect(sameBounds(box, { ...box })).toBe(true)
+    expect(sameBounds(box, { ...box, north: box.north + 1e-9 })).toBe(true)
+    expect(sameBounds(box, { ...box, north: box.north + 0.01 })).toBe(false)
+  })
+
+  it('gives equal boxes the same key and different boxes different keys', () => {
+    expect(boundsKey(box)).toBe(boundsKey({ ...box }))
+    expect(boundsKey(box)).not.toBe(boundsKey({ ...box, east: -87.5 }))
+  })
 })

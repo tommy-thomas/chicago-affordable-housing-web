@@ -227,3 +227,22 @@ main:focus, .pane-list:focus { outline: none; }
   .glossary summary { display: flex; align-items: center; min-height: 44px; }
   .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
 }
+
+/* List header, sort menu, and the "Search this area" control */
+.pane-map { position: relative; }
+.list-head {
+  position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+  padding: 0.5rem 1rem; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.list-title { margin: 0; font-size: 1.25rem; flex: 1 1 auto; }
+.sort { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; }
+.sort label { font-weight: 700; }
+.sort select { width: auto; padding: 0.3rem 0.4rem; }
+.area-control {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 1100; display: inline-flex; align-items: center;
+  gap: 0.6rem; padding: 0.45rem 1rem; border: 1px solid var(--muted); border-radius: 999px; background: var(--bg); color: var(--fg);
+  font-weight: 700; box-shadow: 0 2px 8px rgb(0 0 0 / 30%); cursor: pointer;
+}
+.area-control.area-active { cursor: default; padding-right: 0.4rem; }
+.area-control.area-active button { border-radius: 999px; padding: 0.15rem 0.7rem; }
+@media (pointer: coarse) { .sort select, .area-control, .area-control button, .list-head button { min-height: 44px; } }
