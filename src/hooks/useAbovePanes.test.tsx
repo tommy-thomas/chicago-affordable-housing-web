@@ -44,6 +44,22 @@ function Layout({ enabled, top }: { enabled: boolean; top: { value: number } }) 
 
 const above = (el: HTMLElement) => el.style.getPropertyValue('--above-panes')
 
+describe('useAbovePanes and the footer', () => {
+  it('measures the page footer so the panes leave room for it', () => {
+    const footer = document.createElement('footer')
+    footer.setAttribute('data-page-footer', '')
+    footer.getBoundingClientRect = () => ({ height: 52.6 }) as DOMRect
+    document.body.append(footer)
+    try {
+      const { getByTestId } = render(<Layout enabled top={{ value: 240 }} />)
+      expect(getByTestId('box').style.getPropertyValue('--below-panes')).toBe('53px')
+      expect(observed).toContain(footer)
+    } finally {
+      footer.remove()
+    }
+  })
+})
+
 describe('useAbovePanes', () => {
   it('sets the space above the panes as measured, rounded to whole pixels', () => {
     const { getByTestId } = render(<Layout enabled top={{ value: 240.4 }} />)

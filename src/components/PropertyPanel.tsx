@@ -4,6 +4,8 @@ import type { Property } from '../types'
 import { FavoriteButton } from './FavoriteButton'
 import { HowToApply } from './HowToApply'
 import { Notes } from './Notes'
+import { ExternalLink } from './ExternalLink'
+import { listingReportUrl } from '../data/feedback'
 import { PhoneLink } from './PhoneLink'
 import { PropertyMap } from './PropertyMap'
 
@@ -86,6 +88,11 @@ export function PropertyPanel({ properties, id, phone, onClose }: Props) {
           </section>
           <HowToApply headingLevel={3} />
           <Notes propertyId={p.id} />
+          <p className="report-link">
+            <ExternalLink href={listingReportUrl(p)} title="Opens a public GitHub page, with this listing's name and address filled in">
+              Report a problem with this listing
+            </ExternalLink>
+          </p>
         </div>
       ) : (
         <div className="detail-body">

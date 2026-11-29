@@ -5,6 +5,7 @@ import { FavoritesPage } from './pages/FavoritesPage'
 import { InfoPage } from './pages/InfoPage'
 import { PHONE_WIDTH } from './data/layout'
 import { screenOf, shouldScrollToTop } from './data/navigation'
+import { SiteFooter } from './components/SiteFooter'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useDocumentTitle } from './hooks/useDocumentTitle'
 
@@ -77,6 +78,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      <SiteFooter inert={behindPhoneSheet} />
     </>
   )
 }

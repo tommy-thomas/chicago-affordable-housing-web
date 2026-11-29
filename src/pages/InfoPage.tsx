@@ -1,6 +1,8 @@
 import { HowToApply } from '../components/HowToApply'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { TypeGlossary } from '../components/TypeGlossary'
+import { ExternalLink } from '../components/ExternalLink'
+import { feedbackUrl } from '../data/feedback'
 import { TYPE_INFO } from '../data/propertyTypes'
 
 export function InfoPage() {
@@ -26,6 +28,12 @@ export function InfoPage() {
       <h2>Property types explained</h2>
       <TypeGlossary types={Object.keys(TYPE_INFO)} defaultOpen />
       <HowToApply />
+      <h2>Feedback</h2>
+      <p>
+        Found a mistake or have an idea?{' '}
+        <ExternalLink href={feedbackUrl()}>Tell us on GitHub</ExternalLink>. What you write there is public, so please leave out
+        personal details. This site is not run by the City of Chicago.
+      </p>
       <p className="muted">Map data &copy; OpenStreetMap contributors.</p>
     </div>
   )

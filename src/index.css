@@ -42,7 +42,8 @@
   }
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1 0 auto; }
 a { color: var(--link); }
 h1, h2 {
   font-family: var(--font-display);
@@ -119,7 +120,8 @@ dt { font-weight: 700; } dd { margin: 0; }
   border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10;
 }
 :root { --above-panes: 260px; }
-.panes { display: grid; height: calc(100vh - var(--above-panes)); min-height: 420px; }
+:root { --below-panes: 0px; }
+.panes { display: grid; height: calc(100vh - var(--above-panes) - var(--below-panes)); min-height: 340px; }
 .pane { min-height: 0; }
 .pane-list { overflow-y: auto; }
 /* Leaflet uses z-index 400-1000 internally; isolate it so it can never paint over page UI. */
@@ -326,4 +328,20 @@ main:focus, .pane-list:focus { outline: none; }
   /* The filters are always open here and the bar is gone, so they start at the top of the area. */
   .filters-body { margin-top: 0; }
   :root { --above-panes: 175px; }
+}
+
+/* Footer */
+.site-footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1.5rem;
+  padding: 0.5rem 1rem; border-top: 1px solid var(--muted); background: var(--bg); color: var(--fg); font-size: 0.9rem;
+}
+.site-footer p { margin: 0; }
+.site-footer .footer-note { color: var(--muted); flex-basis: 100%; }
+.site-footer ul { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.report-link { margin: 1rem 0 0; }
+.report-link a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (min-width: 900px) {
+  .site-footer .footer-note { flex-basis: auto; }
+  .site-footer a { min-height: 0; }
 }
