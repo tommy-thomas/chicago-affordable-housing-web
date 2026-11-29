@@ -931,3 +931,35 @@ describe('long lists show a batch at a time', () => {
     }
   })
 })
+
+describe('when nothing matches', () => {
+  const gibberish = 'zzzzqqqq'
+  const mapMessage = () => screen.queryByText(/No properties match your search and filters\. Change or reset/)
+
+  it('says so on the map and in the list, and Reset brings everything back', async () => {
+    renderApp('/')
+    await screen.findByRole('heading', { name: `${properties.length} properties` })
+    expect(mapMessage()).toBeNull()
+    await userEvent.type(screen.getByRole('searchbox'), gibberish)
+    expect(await screen.findByRole('heading', { name: '0 properties' })).toBeInTheDocument()
+    expect(mapMessage()).toBeInTheDocument()
+    expect(screen.getByText('No properties match your search and filters.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Reset search and filters' }))
+    expect(await screen.findByRole('heading', { name: `${properties.length} properties` })).toBeInTheDocument()
+    expect(mapMessage()).toBeNull()
+  })
+
+  it('says it in the table view too', async () => {
+    renderApp(`/?view=table&q=${gibberish}`)
+    expect(await screen.findByText('No properties match your search and filters.')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).toBeNull()
+  })
+
+  it('says the map area is empty, when other places do match, and Show all clears it', async () => {
+    renderApp('/?area=10,10,11,11')
+    expect(await screen.findByText('No properties in this map area.')).toBeInTheDocument()
+    expect(mapMessage()).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Show all properties' }))
+    expect(await screen.findByRole('heading', { name: `${properties.length} properties` })).toBeInTheDocument()
+  })
+})

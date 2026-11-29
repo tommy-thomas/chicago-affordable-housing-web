@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Property } from '../types'
 import type { Tracking } from '../data/tracking'
 import { PropertyRow } from './PropertyRow'
@@ -10,10 +11,12 @@ interface Props {
   selectedId?: string
   /** The person's progress by property id; rows with a record show a badge. */
   tracking?: Map<string, Tracking>
+  /** What to show when there are no rows. */
+  empty?: ReactNode
 }
 
-export function PropertyList({ properties, distances, selectedId, tracking }: Props) {
-  if (properties.length === 0) return <p className="empty">No results</p>
+export function PropertyList({ properties, distances, selectedId, tracking, empty }: Props) {
+  if (properties.length === 0) return <>{empty ?? <p className="empty">No results</p>}</>
   return (
     <ul className="property-list">
       {properties.map((p) => (

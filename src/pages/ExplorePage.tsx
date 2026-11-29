@@ -18,6 +18,7 @@ import { boundsKey, formatArea, inBounds, parseArea, rankByDistance, type Bounds
 import { parseSort, sortProperties, type SortKey } from '../data/sort'
 import { visibleCount } from '../data/paging'
 import { ShowMore } from '../components/ShowMore'
+import { EmptyResults } from '../components/EmptyResults'
 import { csvFilename, downloadCsv, propertiesToCsv } from '../data/csv'
 import { parseTableSort, sortByColumn, tableSortFromList, tableSortToParam, type TableSort } from '../data/tableSort'
 import { applyFilters, filtersToParams, parseFilters, uniqueSorted } from '../data/filters'
@@ -217,6 +218,16 @@ export function ExplorePage() {
     setParams(p, { replace: true })
   }
 
+  const empty = (
+    <EmptyResults
+      nothingMatches={filtered.length === 0}
+      canReset={canReset}
+      onReset={reset}
+      areaActive={area !== null && !table}
+      onShowAll={clearArea}
+    />
+  )
+
   if (isPending) return <p className="status" role="status">Loading locations…</p>
   if (error)
     return (
@@ -263,7 +274,7 @@ export function ExplorePage() {
               )}
             </TableToolbar>
             <div className="table-scroll" id="results" ref={listRef} tabIndex={-1}>
-              <PropertyTable properties={tableRows.slice(0, visible)} sort={tableSort} onSort={setTableSort} distances={distances} selectedId={openId} />
+              <PropertyTable properties={tableRows.slice(0, visible)} sort={tableSort} onSort={setTableSort} distances={distances} selectedId={openId} empty={empty} />
               <ShowMore shown={visible} total={tableRows.length} onMore={showMore} />
             </div>
           </div>
@@ -281,7 +292,10 @@ export function ExplorePage() {
             Skip the map and go to the list
           </a>
           <div className="pane pane-map" inert={modal}>
-            <LazyPropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} focus={focus} highlight viewArea={area} />
+            {filtered.length === 0 && (
+            <p className="map-empty">No properties match your search and filters. Change or reset them to see pins.</p>
+          )}
+          <LazyPropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} focus={focus} highlight viewArea={area} />
             <AreaControl canSearch={canSearchArea} active={area !== null} count={shown.length} onSearch={applyArea} onClear={clearArea} />
           </div>
           <div className="pane pane-list" id="results" ref={listRef} tabIndex={-1} inert={detailsOpen}>
@@ -300,7 +314,7 @@ export function ExplorePage() {
                   <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact />,
                 )}
             </ListHeader>
-            <PropertyList properties={shown.slice(0, visible)} distances={distances} selectedId={openId} />
+            <PropertyList properties={shown.slice(0, visible)} distances={distances} selectedId={openId} empty={empty} />
             <ShowMore shown={visible} total={shown.length} onMore={showMore} />
           </div>
           </>

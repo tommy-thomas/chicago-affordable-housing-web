@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { formatMiles } from '../data/geo'
 import { nextTableSort, type Column, type TableSort } from '../data/tableSort'
 import type { Property } from '../types'
@@ -13,6 +14,8 @@ interface Props {
   distances?: Map<string, number>
   /** The property whose details are open. */
   selectedId?: string
+  /** What to show when there are no rows. */
+  empty?: ReactNode
 }
 
 const COLUMN_LABELS: Record<Column, string> = {
@@ -20,7 +23,7 @@ const COLUMN_LABELS: Record<Column, string> = {
 }
 
 /** A real table for comparing properties side by side. Column headings sort it, and say so to screen readers. */
-export function PropertyTable({ properties, sort, onSort, distances, selectedId }: Props) {
+export function PropertyTable({ properties, sort, onSort, distances, selectedId, empty }: Props) {
   const columns: Column[] = distances ? ['distance', 'name', 'address', 'community', 'type', 'units'] : ['name', 'address', 'community', 'type', 'units']
   const heading = (column: Column) => {
     const active = sort.column === column
@@ -33,7 +36,7 @@ export function PropertyTable({ properties, sort, onSort, distances, selectedId 
       </th>
     )
   }
-  if (properties.length === 0) return <p className="empty">No results</p>
+  if (properties.length === 0) return <>{empty ?? <p className="empty">No results</p>}</>
   return (
     <table className="property-table">
       <caption className="sr-only">Affordable rental properties. Use the column headings to sort.</caption>
