@@ -3,7 +3,7 @@
 What has been built, what comes next, and what is deliberately left out. Order within each section is the planned order.
 
 ## Next
-1. **Screen reader and zoom pass.** A scripted run with VoiceOver (open a property, step Next and Previous, set a status, Show more, sort the table, Back to top, print), plus 200% and 400% zoom and high-contrast checks. Automated checks (axe) already pass; this is about how it sounds and feels.
+1. **Run the VoiceOver check** in [docs/voiceover-check.md](docs/voiceover-check.md) (Safari on a Mac, about 20 minutes: 30 steps covering the page, list, property panel, table, narrow window, zoom and contrast), then fix what it finds. The 320-pixel reflow check and text-spacing check are already done by script; automated checks (axe) already pass. This is about how it sounds and feels.
 2. **Spanish.** The interface can be translated by structure, but the property-type explanations and "How to apply" text describe eligibility, so they need review by a fluent speaker before they ship.
 
 ## Later, if wanted
