@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { pluralize } from '../data/format'
 import { SORT_LABELS, type SortKey } from '../data/sort'
 
@@ -10,9 +10,11 @@ interface Props {
   canSortByDistance: boolean
   onSort: (sort: SortKey) => void
   onShowAll: () => void
+  /** Shown under the title and sort menu, pinned with them (the search box on larger screens). */
+  children?: ReactNode
 }
 
-export function ListHeader({ count, areaActive, sort, canSortByDistance, onSort, onShowAll }: Props) {
+export function ListHeader({ count, areaActive, sort, canSortByDistance, onSort, onShowAll, children }: Props) {
   const selectId = useId()
   const options = (Object.keys(SORT_LABELS) as SortKey[]).filter((k) => k !== 'nearest' || canSortByDistance)
 
@@ -34,6 +36,7 @@ export function ListHeader({ count, areaActive, sort, canSortByDistance, onSort,
           ))}
         </select>
       </div>
+      {children && <div className="list-head-extra">{children}</div>}
     </div>
   )
 }

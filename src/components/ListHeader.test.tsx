@@ -44,4 +44,23 @@ describe('ListHeader', () => {
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'Most units')
     expect(onSort).toHaveBeenCalledWith('units')
   })
+
+  it('shows nothing extra unless something is passed in', () => {
+    const { container } = render(<ListHeader {...base} />)
+    expect(container.querySelector('.list-head-extra')).toBeNull()
+  })
+
+  it('holds anything passed in under the title and sort menu, inside the pinned header', () => {
+    const { container } = render(
+      <ListHeader {...base}>
+        <input aria-label="extra search" />
+      </ListHeader>,
+    )
+    const head = container.querySelector('.list-head') as HTMLElement
+    const extra = head.querySelector('.list-head-extra') as HTMLElement
+    expect(extra).toContainElement(screen.getByLabelText('extra search'))
+    // After the title and the sort menu in the page order.
+    const order = Array.from(head.querySelectorAll('h2, select, input')).map((e) => e.tagName)
+    expect(order).toEqual(['H2', 'SELECT', 'INPUT'])
+  })
 })

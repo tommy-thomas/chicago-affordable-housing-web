@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import type { NearMeStatus } from '../hooks/useNearMe'
 
 interface Props {
@@ -8,15 +8,18 @@ interface Props {
   nearMeError: string | null
   onNearMe: () => void
   onClearNearMe: () => void
+  /** "list" sits under the Sort by menu: the box takes a full line, then Near me and anything in `children`. */
+  variant?: 'top' | 'list'
+  children?: ReactNode
 }
 
-export function SearchBar({ query, onQuery, nearMeStatus, nearMeError, onNearMe, onClearNearMe }: Props) {
+export function SearchBar({ query, onQuery, nearMeStatus, nearMeError, onNearMe, onClearNearMe, variant = 'top', children }: Props) {
   const inputId = useId()
   const active = nearMeStatus === 'ready'
   const locating = nearMeStatus === 'locating'
 
   return (
-    <div className="search">
+    <div className={`search${variant === 'list' ? ' search-list' : ''}`}>
       <div className="search-row" role="search">
         <label htmlFor={inputId} className="sr-only">
           Search by name, address or zip code
@@ -39,6 +42,7 @@ export function SearchBar({ query, onQuery, nearMeStatus, nearMeError, onNearMe,
         >
           {locating ? 'Locating…' : active ? 'Near me ✓' : 'Near me'}
         </button>
+        {children}
       </div>
       {active && (
         <p className="muted" role="status">

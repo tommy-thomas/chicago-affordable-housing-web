@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import type { Filters } from '../types'
 import { CommunityCombobox } from './CommunityCombobox'
+import { ResultSummary } from './ResultSummary'
 import { TypeGlossary } from './TypeGlossary'
 
 interface Props {
@@ -10,9 +11,14 @@ interface Props {
   count: number
   total: number
   onChange: (next: Filters) => void
+  /**
+   * Show the bar with the Filters button, the count and Reset. Phones need it (the filters collapse behind the button);
+   * on larger screens the count and Reset live under the search box instead.
+   */
+  showBar?: boolean
 }
 
-export function FilterPanel({ filters, types, communities, count, total, onChange }: Props) {
+export function FilterPanel({ filters, types, communities, count, total, onChange, showBar = true }: Props) {
   // On narrow screens the filters collapse behind a button; on wide screens CSS always shows them.
   const [open, setOpen] = useState(false)
   const bodyId = useId()
@@ -26,27 +32,25 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
 
   return (
     <section className={`filters${open ? ' open' : ''}`} aria-label="Filters">
-      <div className="filters-bar">
-        <button
-          type="button"
-          className="filters-toggle"
-          aria-expanded={open}
-          aria-controls={bodyId}
-          onClick={() => setOpen((o) => !o)}
-        >
-          {activeCount > 0 ? `Filters (${activeCount})` : 'Filters'} <span aria-hidden="true">{open ? '▴' : '▾'}</span>
-        </button>
-        <span className="muted" role="status">
-          {count} of {total} properties
-        </span>
-        <button
-          type="button"
-          disabled={activeCount === 0 && filters.query === ''}
-          onClick={() => onChange({ types: [], communities: [], query: '' })}
-        >
-          Reset
-        </button>
-      </div>
+      {showBar && (
+        <div className="filters-bar">
+          <button
+            type="button"
+            className="filters-toggle"
+            aria-expanded={open}
+            aria-controls={bodyId}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {activeCount > 0 ? `Filters (${activeCount})` : 'Filters'} <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+          </button>
+          <ResultSummary
+            count={count}
+            total={total}
+            canReset={activeCount > 0 || filters.query !== ''}
+            onReset={() => onChange({ types: [], communities: [], query: '' })}
+          />
+        </div>
+      )}
       <div id={bodyId} className="filters-body">
         <div className="filter-row">
           <CommunityCombobox

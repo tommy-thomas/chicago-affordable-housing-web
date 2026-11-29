@@ -338,7 +338,8 @@ describe("a property's details panel", () => {
 
   it('does not close when Escape is pressed somewhere else on the page', async () => {
     await openFromList()
-    screen.getByRole('searchbox').focus()
+    // The search box sits in the list, which the panel covers; the Community box stays reachable beside it.
+    screen.getByRole('combobox', { name: 'Community' }).focus()
     await userEvent.keyboard('{Escape}')
     expect(panel()).toBeInTheDocument()
   })
@@ -453,5 +454,117 @@ describe("a property's details sheet on a phone", () => {
     expect(document.querySelector('.view-toggle')).not.toHaveAttribute('inert')
     expect(document.querySelector('.pane-list')).not.toHaveAttribute('inert')
     expect(screen.getByRole('searchbox').closest('[inert]')).toBeNull()
+  })
+})
+
+
+describe('where the search and Reset live', () => {
+  const total = properties.length
+  /** The text of every "N of M properties" status on the page (the visible and the spoken words together). */
+  const counts = () => screen.getAllByRole('status').map((e) => e.textContent ?? '').filter((t) => /of \d+ properties/.test(t))
+  const loaded = () => screen.findByRole('heading', { name: new RegExp(`^${total} propert`) })
+
+  describe('on a larger screen', () => {
+    it('puts the search, Near me and Reset in the list header, under the Sort by menu', async () => {
+      renderApp('/')
+      await loaded()
+      const head = document.querySelector('.list-head') as HTMLElement
+      expect(within(head).getByRole('searchbox')).toBeInTheDocument()
+      expect(within(head).getByRole('button', { name: 'Near me' })).toBeInTheDocument()
+      expect(within(head).getByRole('button', { name: 'Reset' })).toBeInTheDocument()
+      expect(within(head).getByRole('status', { name: '' }).textContent).toBe(`${total} of ${total} properties`)
+    })
+
+    it('puts them after the title and Sort by menu, in that order, so the tab order matches what you see', async () => {
+      renderApp('/')
+      await loaded()
+      const head = document.querySelector('.list-head') as HTMLElement
+      const order = Array.from(head.querySelectorAll('h2, select, input, button')).map((e) => e.tagName + ':' + (e.textContent || e.getAttribute('type') || ''))
+      expect(order[0]).toMatch(/^H2:/)
+      expect(order[1]).toMatch(/^SELECT:/)
+      expect(order[2]).toBe('INPUT:search')
+      expect(order[3]).toBe('BUTTON:Near me')
+      expect(order[4]).toBe('BUTTON:Reset')
+    })
+
+    it('has no second search box or count at the top of the page', async () => {
+      renderApp('/')
+      await loaded()
+      expect(screen.getAllByRole('searchbox')).toHaveLength(1)
+      expect(document.querySelector('.filters-bar')).toBeNull()
+      expect(counts()).toEqual([`${total} of ${total} properties`])
+      expect(screen.queryByRole('button', { name: /^Filters/ })).not.toBeInTheDocument()
+    })
+
+    it('keeps Community and the property-type chips at the top', async () => {
+      renderApp('/')
+      await loaded()
+      const filters = screen.getByRole('region', { name: 'Filters' })
+      expect(within(filters).getByRole('combobox', { name: 'Community' })).toBeInTheDocument()
+      expect(within(filters).getByRole('group', { name: 'Filter by property type' })).toBeInTheDocument()
+    })
+
+    it('searches, then Reset clears the search and the filters', async () => {
+      renderApp('/')
+      await loaded()
+      const box = screen.getByRole('searchbox')
+      await userEvent.type(box, properties[0].name.slice(0, 6))
+      expect(listNames().length).toBeLessThan(total)
+      const reset = within(document.querySelector('.list-head') as HTMLElement).getByRole('button', { name: 'Reset' })
+      expect(reset).toBeEnabled()
+      await userEvent.click(reset)
+      expect(box).toHaveValue('')
+      expect(listNames()).toHaveLength(total)
+      expect(reset).toBeDisabled()
+    })
+
+    it('keeps Reset out of use when there is nothing to reset', async () => {
+      renderApp('/')
+      await loaded()
+      expect(within(document.querySelector('.list-head') as HTMLElement).getByRole('button', { name: 'Reset' })).toBeDisabled()
+    })
+
+    it('sizes the map and list to the rest of the window by measuring what is above them', async () => {
+      renderApp('/')
+      await loaded()
+      const explore = document.querySelector('.explore') as HTMLElement
+      expect(explore.style.getPropertyValue('--above-panes')).toMatch(/^\d+px$/)
+    })
+  })
+
+  describe('on a phone', () => {
+    const original = window.matchMedia
+    beforeEach(() => {
+      window.matchMedia = vi.fn(
+        () => ({ matches: true, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList,
+      ) as typeof window.matchMedia
+    })
+    afterEach(() => {
+      window.matchMedia = original
+    })
+
+    it('keeps the search at the top, outside the list header, because the list is hidden on the Map view', async () => {
+      renderApp('/')
+      await loaded()
+      expect(screen.getAllByRole('searchbox')).toHaveLength(1)
+      expect(screen.getByRole('searchbox').closest('.list-head')).toBeNull()
+      expect(document.querySelector('.list-head-extra')).toBeNull()
+    })
+
+    it('keeps the Filters button, the count and Reset together in the filter bar', async () => {
+      renderApp('/')
+      await loaded()
+      const bar = document.querySelector('.filters-bar') as HTMLElement
+      expect(within(bar).getByRole('button', { name: /^Filters/ })).toBeInTheDocument()
+      expect(within(bar).getByRole('status').textContent).toBe(`${total} of ${total} properties`)
+      expect(within(bar).getByRole('button', { name: 'Reset' })).toBeInTheDocument()
+      expect(counts()).toHaveLength(1)
+    })
+
+    it('does not measure the space above the panes, which phones size on their own', async () => {
+      renderApp('/')
+      await loaded()
+      expect((document.querySelector('.explore') as HTMLElement).style.getPropertyValue('--above-panes')).toBe('')
+    })
   })
 })

@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router-dom'
 import { FilterPanel } from '../components/FilterPanel'
 import { AreaControl } from '../components/AreaControl'
 import { ListHeader } from '../components/ListHeader'
+import { ResultSummary } from '../components/ResultSummary'
 import { SearchBar } from '../components/SearchBar'
 import { PropertyList } from '../components/PropertyList'
 import { PropertyMap } from '../components/PropertyMap'
@@ -14,6 +15,7 @@ import { parseSort, sortProperties, type SortKey } from '../data/sort'
 import { applyFilters, filtersToParams, parseFilters, uniqueSorted } from '../data/filters'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useAbovePanes } from '../hooks/useAbovePanes'
 import { useMapArea } from '../hooks/useMapArea'
 import { takeOpener } from '../hooks/propertyOpener'
 import { useNearMe } from '../hooks/useNearMe'
@@ -30,11 +32,16 @@ export function ExplorePage() {
   const location = useLocation()
   const listRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLDivElement>(null)
+  const exploreRef = useRef<HTMLDivElement>(null)
+  const panesRef = useRef<HTMLDivElement>(null)
   // On phones the list is not boxed in: it flows down the page, so the page is what scrolls.
   const phone = useMediaQuery(PHONE_WIDTH)
   const detailsOpen = openId !== undefined
   // On a phone the details cover everything, so the page behind them must not be reachable.
   const modal = detailsOpen && phone
+  // Larger screens: the map and list fill the rest of the window exactly, however tall the filters above them are.
+  // The panes only exist once the data has loaded, so wait for that: the effect has to run after they are on the page.
+  useAbovePanes(exploreRef, panesRef, !phone && !isPending && !error)
   const [params, setParams] = useSearchParams()
   const view = params.get('view') === 'list' ? 'list' : 'map'
   const filters = useMemo(() => parseFilters(params), [params])
@@ -86,6 +93,22 @@ export function ExplorePage() {
     }
   }, [openId])
 
+  const canReset = filters.types.length > 0 || filters.communities.length > 0 || filters.query !== ''
+  const reset = () => update({ types: [], communities: [], query: '' })
+  const searchBar = (variant: 'top' | 'list', children?: ReactNode) => (
+    <SearchBar
+      variant={variant}
+      query={filters.query}
+      onQuery={(query) => update({ ...filters, query })}
+      nearMeStatus={nearMe.status}
+      nearMeError={nearMe.error}
+      onNearMe={nearMe.request}
+      onClearNearMe={nearMe.clear}
+    >
+      {children}
+    </SearchBar>
+  )
+
   const withKept = (p: URLSearchParams) => {
     if (view === 'list') p.set('view', 'list')
     const sort = params.get('sort')
@@ -120,7 +143,7 @@ export function ExplorePage() {
     )
 
   return (
-    <div className={`explore view-${view}`}>
+    <div className={`explore view-${view}`} ref={exploreRef}>
       <h1 className="sr-only">Find affordable rental housing in Chicago</h1>
       <div className="view-toggle" role="group" aria-label="View" ref={toggleRef} inert={modal}>
         <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>
@@ -131,24 +154,19 @@ export function ExplorePage() {
         </button>
       </div>
       <div inert={modal}>
-      <SearchBar
-        query={filters.query}
-        onQuery={(query) => update({ ...filters, query })}
-        nearMeStatus={nearMe.status}
-        nearMeError={nearMe.error}
-        onNearMe={nearMe.request}
-        onClearNearMe={nearMe.clear}
-      />
-      <FilterPanel
-        filters={filters}
-        types={types}
-        communities={communities}
-        count={shown.length}
-        total={properties.length}
-        onChange={update}
-      />
+        {/* Phones keep the search at the top, because the list is hidden while the Map view is showing. */}
+        {phone && searchBar('top')}
+        <FilterPanel
+          filters={filters}
+          types={types}
+          communities={communities}
+          count={shown.length}
+          total={properties.length}
+          onChange={update}
+          showBar={phone}
+        />
       </div>
-      <div className="panes">
+      <div className="panes" ref={panesRef}>
         {/* The map adds many keyboard stops; let keyboard users jump past it to the same results as a list. */}
         <a
           href="#results"
@@ -172,7 +190,14 @@ export function ExplorePage() {
             canSortByDistance={distances !== undefined}
             onSort={setSort}
             onShowAll={clearArea}
-          />
+          >
+            {/* Larger screens: the search, Near me, Reset and the count sit under the Sort by menu, pinned with it. */}
+            {!phone &&
+              searchBar(
+                'list',
+                <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact />,
+              )}
+          </ListHeader>
           <PropertyList properties={shown} distances={distances} />
         </div>
         {openId !== undefined && <PropertyPanel properties={properties} id={openId} phone={phone} onClose={closeDetails} />}

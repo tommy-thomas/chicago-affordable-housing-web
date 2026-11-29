@@ -52,4 +52,21 @@ describe('SearchBar', () => {
     setup({ nearMeStatus: 'error', nearMeError: 'Location access was blocked.' })
     expect(screen.getByRole('alert')).toHaveTextContent('Location access was blocked.')
   })
+
+  it('is the top variant by default', () => {
+    const { container } = render(<SearchBar {...base} onQuery={vi.fn()} onNearMe={vi.fn()} onClearNearMe={vi.fn()} />)
+    expect(container.querySelector('.search')).not.toHaveClass('search-list')
+  })
+
+  it('has a list variant that puts anything passed in after the Near me button, inside the search area', () => {
+    const { container } = render(
+      <SearchBar {...base} variant="list" onQuery={vi.fn()} onNearMe={vi.fn()} onClearNearMe={vi.fn()}>
+        <button type="button">Reset</button>
+      </SearchBar>,
+    )
+    expect(container.querySelector('.search')).toHaveClass('search-list')
+    const order = Array.from(container.querySelectorAll('input, button')).map((e) => e.textContent || e.tagName)
+    expect(order).toEqual(['INPUT', 'Near me', 'Reset'])
+    expect(screen.getByRole('search')).toContainElement(screen.getByRole('button', { name: 'Reset' }))
+  })
 })

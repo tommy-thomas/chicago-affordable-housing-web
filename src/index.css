@@ -118,7 +118,8 @@ dt { font-weight: 700; } dd { margin: 0; }
   display: flex; align-items: center; gap: 0.5rem; height: var(--toggle-h); padding: 0 1rem; background: var(--bg);
   border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10;
 }
-.panes { display: grid; height: calc(100vh - 260px); min-height: 420px; }
+:root { --above-panes: 260px; }
+.panes { display: grid; height: calc(100vh - var(--above-panes)); min-height: 420px; }
 .pane { min-height: 0; }
 .pane-list { overflow-y: auto; }
 /* Leaflet uses z-index 400-1000 internally; isolate it so it can never paint over page UI. */
@@ -307,4 +308,22 @@ main:focus, .pane-list:focus { outline: none; }
 @media (pointer: coarse) { .detail-close { min-height: 44px; } }
 @media (max-width: 899.98px) {
   .detail-panel { position: fixed; inset: 0; width: auto; z-index: 2500; border-left: 0; }
+}
+
+/* Search, Near me, Reset and the count: the same pieces in two places.
+   Phones: the search is at the top and Reset and the count are in the Filters bar.
+   Larger screens: they sit under the Sort by menu in the list column, pinned with it. */
+.result-summary { display: flex; align-items: center; gap: 0.6rem; }
+.filters-bar .result-summary { display: contents; }
+.list-head-extra { flex: 1 1 100%; }
+.search-list { padding: 0; background: none; }
+.search-list .search-row { flex-wrap: wrap; align-items: center; }
+.search-list .search-input { flex: 1 1 100%; }
+.search-list .muted { margin: 0.4rem 0 0; }
+.search-list .result-summary .muted { margin: 0; font-size: 0.9rem; }
+@media (pointer: coarse) { .result-summary button { min-height: 44px; } }
+@media (min-width: 900px) {
+  /* The filters are always open here and the bar is gone, so they start at the top of the area. */
+  .filters-body { margin-top: 0; }
+  :root { --above-panes: 175px; }
 }

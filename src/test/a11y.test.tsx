@@ -11,6 +11,7 @@ import { HowToApply } from '../components/HowToApply'
 import { ListHeader } from '../components/ListHeader'
 import { Notes } from '../components/Notes'
 import { PropertyList } from '../components/PropertyList'
+import { ResultSummary } from '../components/ResultSummary'
 import { SearchBar } from '../components/SearchBar'
 import { TypeGlossary } from '../components/TypeGlossary'
 import { FavoritesProvider } from '../hooks/useFavorites'
@@ -36,6 +37,14 @@ const cases: [string, () => React.ReactElement][] = [
   ['PropertyList with distances', () => <MemoryRouter><PropertyList properties={[property]} distances={new Map([['a', 0.5]])} /></MemoryRouter>],
   ['ListHeader', () => <ListHeader count={34} areaActive={false} sort="name" canSortByDistance={false} onSort={noop} onShowAll={noop} />],
   ['ListHeader limited to the map area, with Nearest', () => <ListHeader count={5} areaActive sort="nearest" canSortByDistance onSort={noop} onShowAll={noop} />],
+  ['ResultSummary', () => <ResultSummary count={5} total={10} canReset onReset={noop} />],
+  ['ResultSummary, compact with Reset first', () => <ResultSummary count={5} total={10} canReset={false} onReset={noop} resetFirst compact />],
+  ['SearchBar in the list header with Reset and the count', () => (
+    <SearchBar variant="list" query="" onQuery={noop} nearMeStatus="idle" nearMeError={null} onNearMe={noop} onClearNearMe={noop}>
+      <ResultSummary count={5} total={10} canReset onReset={noop} resetFirst compact />
+    </SearchBar>
+  )],
+  ['FilterPanel without its bar', () => <FilterPanel filters={{ types: [], communities: [], query: '' }} types={['ARO']} communities={['Loop']} count={5} total={10} onChange={noop} showBar={false} />],
   ['AreaControl offering a search', () => <AreaControl canSearch active={false} count={0} onSearch={noop} onClear={noop} />],
   ['AreaControl with an active area', () => <AreaControl canSearch={false} active count={5} onSearch={noop} onClear={noop} />],
   ['Notes', () => <Notes propertyId="a11y" />],

@@ -19,7 +19,8 @@ describe('FilterPanel', () => {
     render(<FilterPanel {...base} filters={{ types: ['ARO'], communities: ['Loop'], query: '' }} onChange={onChange} />)
     await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
     expect(onChange).toHaveBeenLastCalledWith({ types: [], communities: [], query: '' })
-    expect(screen.getByText('5 of 10 properties')).toBeInTheDocument()
+    // The community box has its own (empty) status message for screen readers, so pick out the count.
+    expect(screen.getAllByRole('status').map((e) => e.textContent).filter((t) => /of \d+ properties/.test(t ?? ''))).toEqual(['5 of 10 properties'])
   })
 
   it('has a collapsible Filters button that controls the filter body', async () => {
@@ -43,5 +44,20 @@ describe('FilterPanel', () => {
   it('shows plain "Filters" when nothing is selected', () => {
     render(<FilterPanel {...base} filters={none} onChange={() => {}} />)
     expect(screen.getByRole('button', { name: /^Filters/ })).not.toHaveTextContent('(')
+  })
+
+  it('leaves out the bar (Filters button, count and Reset) when told to, keeping the filters themselves', () => {
+    render(<FilterPanel {...base} filters={{ types: ['ARO'], communities: [], query: '' }} onChange={() => {}} showBar={false} />)
+    expect(screen.queryByRole('button', { name: /^Filters/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Reset' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('status').some((e) => /of \d+ properties/.test(e.textContent ?? ''))).toBe(false)
+    expect(screen.getByRole('combobox', { name: 'Community' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Senior')).toBeInTheDocument()
+  })
+
+  it('shows the bar by default, so phones still get it', () => {
+    render(<FilterPanel {...base} filters={none} onChange={() => {}} />)
+    expect(screen.getByRole('button', { name: /^Filters/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument()
   })
 })
