@@ -16,6 +16,8 @@ A web app for browsing affordable rental housing developments in Chicago. It is 
 - Favorites and personal notes, saved in your browser (IndexedDB). Nothing is sent to a server.
 - Data is cached locally, so the app still loads if the portal is unreachable
 
+See [ROADMAP.md](ROADMAP.md) for what has been built and what is planned next.
+
 ## Stack
 React, TypeScript, Vite, React Router, TanStack Query, react-leaflet, `idb`, Vitest.
 No API keys are needed.
