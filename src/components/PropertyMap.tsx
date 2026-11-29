@@ -115,7 +115,11 @@ interface Props {
 }
 
 export function PropertyMap({ properties, userLocation = null, label = 'Map of affordable housing properties', onUserMove }: Props) {
-  const quietUntil = useRef(Date.now() + 1500)
+  const quietUntil = useRef(0)
+  useEffect(() => {
+    // The map moves itself while it first loads and fits; ignore that so it is not mistaken for the person moving it.
+    quietUntil.current = Date.now() + 1500
+  }, [])
   const located = useMemo(
     () => properties.filter((p): p is Property & { lat: number; lng: number } => p.lat !== null && p.lng !== null),
     [properties],

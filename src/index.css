@@ -113,9 +113,10 @@ dt { font-weight: 700; } dd { margin: 0; }
 .chip input { position: absolute; opacity: 0; pointer-events: none; }
 .chip:focus-within { outline: 3px solid var(--link); outline-offset: 2px; }
 
+:root { --toggle-h: 3.5rem; }
 .view-toggle {
-  display: flex; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg); border-bottom: 1px solid var(--line);
-  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 0.5rem; height: var(--toggle-h); padding: 0 1rem; background: var(--bg);
+  border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10;
 }
 .panes { display: grid; height: calc(100vh - 260px); min-height: 420px; }
 .pane { min-height: 0; }
@@ -214,7 +215,15 @@ dt { font-weight: 700; } dd { margin: 0; }
 }
 .skip-link:focus { width: auto; height: auto; overflow: visible; clip-path: none; padding: 0.6rem 1rem; }
 .panes { position: relative; }
-@media (max-width: 899.98px) { .view-map .skip-map { display: none; } }
+@media (max-width: 899.98px) {
+  /* Phones: the map and list are never both on screen, so there is nothing to skip past. */
+  .skip-map { display: none; }
+  /* In list view the list flows down the page (the page scrolls) instead of scrolling in a small box of its own. */
+  .view-list .panes { height: auto; min-height: 0; }
+  .view-list .pane-list { overflow: visible; }
+  /* The sort bar sticks just below the sticky Map/List toggle. */
+  .view-list .list-head { top: var(--toggle-h); }
+}
 main:focus, .pane-list:focus { outline: none; }
 .glossary-scroll:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 

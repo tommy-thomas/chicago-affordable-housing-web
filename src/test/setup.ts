@@ -9,3 +9,5 @@ class ResizeObserverStub {
 }
 globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver
 Element.prototype.scrollIntoView ??= () => {}
+// jsdom does not implement scrolling the window; individual tests that care replace this with a spy.
+window.scrollTo = (() => {}) as typeof window.scrollTo

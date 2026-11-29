@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { ExplorePage } from './pages/ExplorePage'
 import { FavoritesPage } from './pages/FavoritesPage'
 import { InfoPage } from './pages/InfoPage'
 import { PropertyPage } from './pages/PropertyPage'
+import { shouldScrollToTop } from './data/navigation'
 import { useDocumentTitle } from './hooks/useDocumentTitle'
 
 function NotFound() {
@@ -19,6 +20,7 @@ function NotFound() {
 export default function App() {
   const mainRef = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
+  const navigationType = useNavigationType()
   const firstRender = useRef(true)
 
   // In a single-page app the browser does not move focus when the screen changes, so a keyboard or screen reader
@@ -28,7 +30,11 @@ export default function App() {
       firstRender.current = false
       return
     }
-    mainRef.current?.focus()
+    // Focusing must not scroll by itself: Back to the list restores its own position, and everything else starts at the top.
+    mainRef.current?.focus({ preventScroll: true })
+    if (shouldScrollToTop(navigationType, pathname)) window.scrollTo(0, 0)
+    // Only a change of screen matters here, not the navigation type changing on its own.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 
   return (

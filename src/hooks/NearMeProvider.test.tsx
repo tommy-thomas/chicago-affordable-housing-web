@@ -1,4 +1,5 @@
 import { act, render, renderHook, screen } from '@testing-library/react'
+import { useEffect } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NearMeProvider } from './NearMeProvider'
 import { useNearMe } from './useNearMe'
@@ -38,7 +39,10 @@ describe('NearMeProvider', () => {
     stubGeolocation()
     const shared = { request: () => {} }
     function Requester() {
-      shared.request = useNearMe().request
+      const { request } = useNearMe()
+      useEffect(() => {
+        shared.request = request
+      })
       return null
     }
     function Page({ show }: { show: boolean }) {

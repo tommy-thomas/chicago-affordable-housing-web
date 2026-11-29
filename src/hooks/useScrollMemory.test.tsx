@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import { useRef } from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useScrollMemory } from './useScrollMemory'
 
 function List({ listKey }: { listKey: string }) {
@@ -104,5 +104,95 @@ describe('useScrollMemory', () => {
     view.unmount()
 
     expect(render(page('two')).getByTestId('list').scrollTop).toBe(150)
+  })
+})
+
+
+// When the page itself scrolls (phones), the list is remembered by the window's position instead of its own.
+describe('useScrollMemory when the page scrolls', () => {
+  let pageY = 0
+  const originalScrollTo = window.scrollTo
+
+  beforeEach(() => {
+    pageY = 0
+    Object.defineProperty(window, 'scrollY', { configurable: true, get: () => pageY })
+    window.scrollTo = vi.fn((_x: number, y: number) => {
+      pageY = y
+    }) as unknown as typeof window.scrollTo
+  })
+  afterEach(() => {
+    window.scrollTo = originalScrollTo
+    delete (window as { scrollY?: number }).scrollY
+  })
+
+  function PageList({ listKey, top = 0 }: { listKey: string; top?: number }) {
+    const ref = useRef<HTMLDivElement | null>(null)
+    useScrollMemory(ref, listKey, true, { scrollsWithPage: true, stickyOffset: () => 56 })
+    return (
+      <div
+        data-testid="list"
+        ref={(el) => {
+          ref.current = el
+          // jsdom has no layout; say where the list sits relative to the current viewport.
+          if (el) el.getBoundingClientRect = () => ({ top }) as DOMRect
+        }}
+      />
+    )
+  }
+  const pageView = (listKey: string, top?: number) => (
+    <MemoryRouter>
+      <PageList listKey={listKey} top={top} />
+    </MemoryRouter>
+  )
+  const scrollPage = (y: number) => {
+    pageY = y
+    window.dispatchEvent(new Event('scroll'))
+  }
+
+  it('puts the page back where it was after leaving and coming back', () => {
+    const first = render(pageView('page-a'))
+    scrollPage(1800)
+    first.unmount()
+    pageY = 0 // the next screen starts at the top
+    render(pageView('page-a'))
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 1800)
+    expect(pageY).toBe(1800)
+  })
+
+  it('saves the real page position when the list goes away, even if no scroll event was delivered', () => {
+    const first = render(pageView('page-b'))
+    pageY = 950 // moved without a scroll event
+    first.unmount()
+    pageY = 0
+    render(pageView('page-b'))
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 950)
+  })
+
+  it('does not restore anything for a list that was never scrolled', () => {
+    render(pageView('page-never-scrolled'))
+    expect(window.scrollTo).not.toHaveBeenCalled()
+  })
+
+  it('keeps a scrolling box and a scrolling page separate', () => {
+    const box = render(page('shared-key'))
+    scrollTo(box.getByTestId('list'), 500)
+    box.unmount()
+    render(pageView('shared-key'))
+    expect(window.scrollTo).not.toHaveBeenCalled()
+  })
+
+  it('goes back up to the start of the list, just under the sticky controls, when the key changes below it', () => {
+    const view = render(pageView('before-change', -1000))
+    pageY = 1500 // list starts at document position 500 (viewport top -1000 plus 1500 scrolled)
+    view.rerender(pageView('after-change', -1000))
+    expect(window.scrollTo).toHaveBeenLastCalledWith(0, 444) // 500 minus the 56px sticky toggle
+  })
+
+  it('stays put when the key changes and the person is still above the list (using the filters)', () => {
+    const view = render(pageView('above-1', 400))
+    pageY = 100 // list starts at document position 500; the person is at 100
+    view.rerender(pageView('above-2', 400))
+    expect(window.scrollTo).not.toHaveBeenCalled()
+    expect(pageY).toBe(100)
   })
 })

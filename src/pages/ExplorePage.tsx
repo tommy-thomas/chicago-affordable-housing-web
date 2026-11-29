@@ -10,16 +10,23 @@ import { boundsKey, inBounds, rankByDistance } from '../data/geo'
 import { parseSort, sortProperties, type SortKey } from '../data/sort'
 import { applyFilters, filtersToParams, parseFilters, uniqueSorted } from '../data/filters'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useMapArea } from '../hooks/useMapArea'
 import { useNearMe } from '../hooks/useNearMe'
 import { useScrollMemory } from '../hooks/useScrollMemory'
 import { useProperties } from '../hooks/useProperties'
 import type { Filters } from '../types'
 
+/** Matches the width below which the CSS stacks the map and list instead of showing them side by side. */
+const PHONE_WIDTH = '(max-width: 899.98px)'
+
 export function ExplorePage() {
   const { data, isPending, error, refetch } = useProperties()
   useDocumentTitle('Find affordable housing')
   const listRef = useRef<HTMLDivElement>(null)
+  const toggleRef = useRef<HTMLDivElement>(null)
+  // On phones the list is not boxed in: it flows down the page, so the page is what scrolls.
+  const phone = useMediaQuery(PHONE_WIDTH)
   const [params, setParams] = useSearchParams()
   const view = params.get('view') === 'list' ? 'list' : 'map'
   const filters = useMemo(() => parseFilters(params), [params])
@@ -42,7 +49,10 @@ export function ExplorePage() {
   const communities = useMemo(() => uniqueSorted(properties.map((p) => p.communityArea)), [properties])
 
   // Back from a property returns to the same place in the list; a new search, filter or sort starts at the top.
-  useScrollMemory(listRef, `${filtersToParams(filters).toString()}|${sortKey}|${area ? boundsKey(area) : ''}`, !isPending && !error)
+  useScrollMemory(listRef, `${filtersToParams(filters).toString()}|${sortKey}|${area ? boundsKey(area) : ''}`, !isPending && !error, {
+    scrollsWithPage: phone && view === 'list',
+    stickyOffset: () => toggleRef.current?.offsetHeight ?? 0,
+  })
 
   // Moving to a new location starts a new search, so drop any map-area limit.
   useEffect(() => {
@@ -85,7 +95,7 @@ export function ExplorePage() {
   return (
     <div className={`explore view-${view}`}>
       <h1 className="sr-only">Find affordable rental housing in Chicago</h1>
-      <div className="view-toggle" role="group" aria-label="View">
+      <div className="view-toggle" role="group" aria-label="View" ref={toggleRef}>
         <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>
           Map
         </button>

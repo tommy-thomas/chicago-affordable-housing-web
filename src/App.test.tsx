@@ -236,3 +236,27 @@ describe('Near me with sorting', () => {
     expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('name')
   })
 })
+
+
+describe('changing screens', () => {
+  it('starts the new screen at the top of the page', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo')
+    renderApp('/info')
+    await screen.findByRole('heading', { level: 1, name: 'Information' })
+    scrollTo.mockClear()
+    await userEvent.click(screen.getByRole('link', { name: 'Favorites' }))
+    await screen.findByRole('heading', { level: 1, name: 'Location Favorites' })
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
+    scrollTo.mockRestore()
+  })
+
+  it('moves focus to the new content without letting that scroll the page', async () => {
+    renderApp('/info')
+    await screen.findByRole('heading', { level: 1, name: 'Information' })
+    const main = document.getElementById('main') as HTMLElement
+    const focus = vi.spyOn(main, 'focus')
+    await userEvent.click(screen.getByRole('link', { name: 'Favorites' }))
+    await waitFor(() => expect(focus).toHaveBeenCalledWith({ preventScroll: true }))
+    focus.mockRestore()
+  })
+})
