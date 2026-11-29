@@ -103,8 +103,8 @@ export function ExplorePage() {
     }
   }, [openId])
 
-  const canReset = filters.types.length > 0 || filters.communities.length > 0 || filters.query !== ''
-  const reset = () => update({ types: [], communities: [], query: '' })
+  const canReset = filters.audiences.length > 0 || filters.types.length > 0 || filters.communities.length > 0 || filters.query !== ''
+  const reset = () => update({ audiences: [], types: [], communities: [], query: '' })
   const searchBar = (variant: 'top' | 'list', children?: ReactNode) => (
     <SearchBar
       variant={variant}

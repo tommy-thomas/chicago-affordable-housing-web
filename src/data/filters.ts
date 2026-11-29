@@ -1,4 +1,5 @@
 import type { Filters, Property } from '../types'
+import { AUDIENCE_IDS, inAudiences } from './audiences'
 
 // Street words are shortened the same way on both sides, so "South Michigan Avenue" finds "S. Michigan Ave."
 const ABBREVIATIONS: Record<string, string> = {
@@ -27,6 +28,7 @@ export function matchesQuery(p: Property, query: string): boolean {
 export function applyFilters(properties: Property[], f: Filters): Property[] {
   return properties.filter(
     (p) =>
+      inAudiences(p.propertyType, f.audiences) &&
       (f.types.length === 0 || f.types.includes(p.propertyType)) &&
       (f.communities.length === 0 || f.communities.includes(p.communityArea)) &&
       matchesQuery(p, f.query),
@@ -39,6 +41,8 @@ export function uniqueSorted(values: string[]): string[] {
 
 export function parseFilters(params: URLSearchParams): Filters {
   return {
+    // Only known groups count, so a stale or mistyped link cannot filter everything away.
+    audiences: params.getAll('for').filter((id) => AUDIENCE_IDS.includes(id)),
     types: params.getAll('type'),
     communities: params.getAll('community'),
     query: params.get('q') ?? '',
@@ -47,6 +51,7 @@ export function parseFilters(params: URLSearchParams): Filters {
 
 export function filtersToParams(f: Filters): URLSearchParams {
   const params = new URLSearchParams()
+  f.audiences.forEach((a) => params.append('for', a))
   f.types.forEach((t) => params.append('type', t))
   f.communities.forEach((c) => params.append('community', c))
   if (f.query.trim()) params.set('q', f.query)

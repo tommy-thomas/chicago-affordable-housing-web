@@ -22,6 +22,8 @@ export interface Note {
 }
 
 export interface Filters {
+  /** Plain-words groups, such as "seniors"; see data/audiences.ts. */
+  audiences: string[]
   types: string[]
   communities: string[]
   query: string

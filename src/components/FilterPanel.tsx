@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { AUDIENCES } from '../data/audiences'
 import type { Filters } from '../types'
 import { CommunityCombobox } from './CommunityCombobox'
 import { ResultSummary } from './ResultSummary'
@@ -28,7 +29,12 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
       ...filters,
       types: filters.types.includes(t) ? filters.types.filter((x) => x !== t) : [...filters.types, t],
     })
-  const activeCount = filters.types.length + filters.communities.length
+  const toggleAudience = (id: string) =>
+    onChange({
+      ...filters,
+      audiences: filters.audiences.includes(id) ? filters.audiences.filter((x) => x !== id) : [...filters.audiences, id],
+    })
+  const activeCount = filters.audiences.length + filters.types.length + filters.communities.length
 
   return (
     <section className={`filters${open ? ' open' : ''}`} aria-label="Filters">
@@ -47,7 +53,7 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
             count={count}
             total={total}
             canReset={activeCount > 0 || filters.query !== ''}
-            onReset={() => onChange({ types: [], communities: [], query: '' })}
+            onReset={() => onChange({ audiences: [], types: [], communities: [], query: '' })}
           />
         </div>
       )}
@@ -59,6 +65,18 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
             onChange={(next) => onChange({ ...filters, communities: next })}
           />
         </div>
+        <fieldset className="type-chips audience-chips">
+          <legend>Housing for</legend>
+          {AUDIENCES.map((a) => (
+            <label key={a.id} className={`chip${filters.audiences.includes(a.id) ? ' on' : ''}`}>
+              <input type="checkbox" checked={filters.audiences.includes(a.id)} onChange={() => toggleAudience(a.id)} />
+              {a.label}
+            </label>
+          ))}
+          <p className="muted audience-note">
+            A property can fit more than one group, and the City's list does not say who qualifies. Always confirm with the property.
+          </p>
+        </fieldset>
         <fieldset className="type-chips">
           <legend>Filter by property type</legend>
           {types.map((t) => (

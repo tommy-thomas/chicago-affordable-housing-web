@@ -636,3 +636,25 @@ describe('Back to top', () => {
     expect(button()).toBeNull()
   })
 })
+
+describe('housing for a group, in plain words', () => {
+  it('a link with a group shows only that group, ticks it, and Reset clears it', async () => {
+    const seniors = properties.filter((p) => p.propertyType === 'Senior')
+    expect(seniors.length).toBeGreaterThan(0)
+    renderApp('/?for=seniors')
+    await screen.findByRole('heading', { name: new RegExp(`^${seniors.length} propert`) })
+    expect(screen.getByLabelText('Seniors')).toBeChecked()
+    expect(document.querySelectorAll('.property-item')).toHaveLength(seniors.length)
+    await userEvent.click(screen.getAllByRole('button', { name: 'Reset' })[0])
+    await screen.findByRole('heading', { name: new RegExp(`^${properties.length} propert`) })
+    expect(screen.getByLabelText('Seniors')).not.toBeChecked()
+  })
+
+  it('choosing a group changes the list and the address', async () => {
+    renderApp('/')
+    await screen.findByRole('heading', { name: new RegExp(`^${properties.length} propert`) })
+    await userEvent.click(screen.getByLabelText('Veterans'))
+    const veterans = properties.filter((p) => p.propertyType === 'Veterans').length
+    await screen.findByRole('heading', { name: new RegExp(`^${veterans} propert`) })
+  })
+})

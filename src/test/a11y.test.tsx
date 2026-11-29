@@ -26,7 +26,7 @@ const property = {
 
 const cases: [string, () => React.ReactElement][] = [
   ['FilterPanel with active filters', () => (
-    <FilterPanel filters={{ types: ['ARO'], communities: ['Loop'], query: '' }} types={['ARO', 'Senior']} communities={['Loop', 'Avondale']} count={5} total={10} onChange={noop} />
+    <FilterPanel filters={{ audiences: [], types: ['ARO'], communities: ['Loop'], query: '' }} types={['ARO', 'Senior']} communities={['Loop', 'Avondale']} count={5} total={10} onChange={noop} />
   )],
   ['SearchBar (idle)', () => <SearchBar query="" onQuery={noop} nearMeStatus="idle" nearMeError={null} onNearMe={noop} onClearNearMe={noop} />],
   ['SearchBar (active)', () => <SearchBar query="main" onQuery={noop} nearMeStatus="ready" nearMeError={null} onNearMe={noop} onClearNearMe={noop} />],
@@ -44,7 +44,7 @@ const cases: [string, () => React.ReactElement][] = [
       <ResultSummary count={5} total={10} canReset onReset={noop} resetFirst compact />
     </SearchBar>
   )],
-  ['FilterPanel without its bar', () => <FilterPanel filters={{ types: [], communities: [], query: '' }} types={['ARO']} communities={['Loop']} count={5} total={10} onChange={noop} showBar={false} />],
+  ['FilterPanel without its bar', () => <FilterPanel filters={{ audiences: [], types: [], communities: [], query: '' }} types={['ARO']} communities={['Loop']} count={5} total={10} onChange={noop} showBar={false} />],
   ['AreaControl offering a search', () => <AreaControl canSearch active={false} count={0} onSearch={noop} onClear={noop} />],
   ['AreaControl with an active area', () => <AreaControl canSearch={false} active count={5} onSearch={noop} onClear={noop} />],
   ['Notes', () => <Notes propertyId="a11y" />],

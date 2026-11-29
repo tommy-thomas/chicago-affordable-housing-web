@@ -47,13 +47,13 @@ describe('search in filters', () => {
   ]
 
   it('combines the query with the other filters', () => {
-    expect(applyFilters(list, { types: [], communities: [], query: 'beta' }).map((x) => x.id)).toEqual(['2'])
-    expect(applyFilters(list, { types: ['Senior'], communities: [], query: 'beta' })).toEqual([])
-    expect(applyFilters(list, { types: [], communities: [], query: '6064' }).map((x) => x.id)).toEqual(['2'])
+    expect(applyFilters(list, { audiences: [], types: [], communities: [], query: 'beta' }).map((x) => x.id)).toEqual(['2'])
+    expect(applyFilters(list, { audiences: [], types: ['Senior'], communities: [], query: 'beta' })).toEqual([])
+    expect(applyFilters(list, { audiences: [], types: [], communities: [], query: '6064' }).map((x) => x.id)).toEqual(['2'])
   })
 
   it('round-trips the query through the URL and omits a blank one', () => {
-    const f = { types: [], communities: [], query: 'main st' }
+    const f = { audiences: [], types: [], communities: [], query: 'main st' }
     expect(parseFilters(filtersToParams(f)).query).toBe('main st')
     expect(filtersToParams({ ...f, query: '   ' }).has('q')).toBe(false)
   })

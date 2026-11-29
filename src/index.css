@@ -365,3 +365,14 @@ main:focus, .pane-list:focus { outline: none; }
   background: var(--strong-bg); color: var(--strong-fg); border-color: var(--strong-bg); font-weight: 700;
   box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
 }
+
+.audience-note { flex-basis: 100%; margin: 0; }
+
+/* Larger screens: the Community box and the "Housing for" groups share a row, to keep the filters short. */
+@media (min-width: 900px) {
+  .filters-body { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; column-gap: 1.5rem; align-items: start; }
+  .filters-body .filter-row { grid-column: 1; }
+  .filters-body .audience-chips { grid-column: 2; margin-top: 0; }
+  .filters-body .type-chips:not(.audience-chips), .filters-body .glossary { grid-column: 1 / -1; }
+  .audience-note { font-size: 0.85rem; }
+}
