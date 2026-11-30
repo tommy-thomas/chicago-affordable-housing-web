@@ -70,7 +70,7 @@ export function parseBackup(raw: string): Backup {
     throw new Error('This file is not valid JSON.')
   }
   if (!isRecord(data) || data.app !== BACKUP_APP) throw new Error('This is not a Chicago Affordable Housing backup file.')
-  if (data.version !== BACKUP_VERSION) throw new Error('This backup was made by a newer version of the app and cannot be read.')
+  if (data.version !== BACKUP_VERSION) throw new Error('This backup was made by a newer version of this website and cannot be read.')
   if (!Array.isArray(data.favorites) || !Array.isArray(data.notes)) throw new Error('The backup file is missing its favorites or notes.')
   if (data.favorites.length > MAX_ITEMS || data.notes.length > MAX_ITEMS) throw new Error('The backup file is too large.')
 

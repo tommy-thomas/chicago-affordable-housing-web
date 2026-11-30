@@ -12,12 +12,12 @@ export function InfoPage() {
       <h1>Information</h1>
       <h2>Chicago Data Portal</h2>
       <p>
-        This application is not affiliated with or endorsed by the City of Chicago or any government entity. It is an
-        independent tool that uses data from www.cityofchicago.org for informational purposes. Users should refer to
+        This website is not affiliated with or endorsed by the City of Chicago or any government entity. It is an
+        independent website that uses data from www.cityofchicago.org for informational purposes. Users should refer to
         official government sources for authoritative information regarding affordable housing in Chicago.
       </p>
       <p>
-        The data displayed in this app is derived from the{' '}
+        The data displayed on this website is derived from the{' '}
         <a href="https://data.cityofchicago.org/Community-Economic-Development/Affordable-Rental-Housing-Developments/s6ha-ppgi/about_data">
           Chicago Data Portal
         </a>
@@ -28,11 +28,18 @@ export function InfoPage() {
       <h2>Property types explained</h2>
       <TypeGlossary types={Object.keys(TYPE_INFO)} defaultOpen />
       <HowToApply />
+      <h2>Add it to your home screen</h2>
+      <p>
+        You can add this website to your phone's home screen or your computer so it opens like an app. On an iPhone, open it in
+        Safari, tap Share, then Add to Home Screen. In Chrome or Edge, use the install icon in the address bar or the browser
+        menu. After your first visit it keeps working with a poor connection. On an iPhone, the home-screen version keeps its
+        own saved favorites and notes, separate from Safari, so use Export and Import on the Favorites page to move them.
+      </p>
       <h2>Feedback</h2>
       <p>
         Found a mistake or have an idea?{' '}
         <ExternalLink href={feedbackUrl()}>Tell us on GitHub</ExternalLink>. What you write there is public, so please leave out
-        personal details. This site is not run by the City of Chicago.
+        personal details. This website is not run by the City of Chicago.
       </p>
       <p className="muted">Map data &copy; OpenStreetMap contributors.</p>
     </div>

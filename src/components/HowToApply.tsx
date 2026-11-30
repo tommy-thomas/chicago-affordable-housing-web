@@ -16,7 +16,7 @@ export function HowToApply({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
         For statewide listings and help finding affordable housing, visit{' '}
         <a href={HELPLINE.site}>{HELPLINE.siteName}</a> or call <a href={`tel:${HELPLINE.tel}`}>{HELPLINE.phone}</a>.
       </p>
-      <p className="muted">Availability and eligibility rules change. This app is not affiliated with the City of Chicago.</p>
+      <p className="muted">Availability and eligibility rules change. This website is not affiliated with the City of Chicago.</p>
     </section>
   )
 }
