@@ -23,6 +23,7 @@ export function FavoritesPage() {
   const orphans = useOrphans()
   const statusId = useId()
   const sortId = useId()
+  const notesId = useId()
   useDocumentTitle('Favorites')
 
   // Notes are only needed for the printout.
@@ -67,9 +68,10 @@ export function FavoritesPage() {
             <section className="print-controls" aria-labelledby="print-heading">
               <h2 id="print-heading">Print or save as PDF</h2>
               <p className="muted">Prints the places shown above, with your progress, to take to a caseworker.</p>
-              <label className="check">
-                <input type="checkbox" checked={includeNotes} onChange={(e) => setIncludeNotes(e.target.checked)} /> Include my notes
-              </label>
+              <div className="check">
+                <input id={notesId} type="checkbox" checked={includeNotes} onChange={(e) => setIncludeNotes(e.target.checked)} />
+                <label htmlFor={notesId}>Include my notes</label>
+              </div>
               <button type="button" onClick={() => window.print()} disabled={shown.length === 0}>
                 Print my list
               </button>

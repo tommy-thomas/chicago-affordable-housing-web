@@ -13,7 +13,7 @@ interface Props {
 export function EmptyResults({ nothingMatches, canReset, onReset, areaActive, onShowAll }: Props) {
   if (nothingMatches) {
     return (
-      <div className="empty empty-results" role="status">
+      <div className="empty empty-results">
         <p>No properties match your search and filters.</p>
         {canReset && (
           <button type="button" onClick={onReset}>
@@ -25,7 +25,7 @@ export function EmptyResults({ nothingMatches, canReset, onReset, areaActive, on
   }
   if (areaActive) {
     return (
-      <div className="empty empty-results" role="status">
+      <div className="empty empty-results">
         <p>No properties in this map area.</p>
         <button type="button" onClick={onShowAll}>
           Show all properties

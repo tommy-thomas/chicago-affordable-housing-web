@@ -6,6 +6,7 @@ import { InfoPage } from './pages/InfoPage'
 import { PHONE_WIDTH } from './data/layout'
 import { screenOf, shouldScrollToTop } from './data/navigation'
 import { SiteFooter } from './components/SiteFooter'
+import { Announcer } from './components/Announcer'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useDocumentTitle } from './hooks/useDocumentTitle'
 
@@ -61,7 +62,7 @@ export default function App() {
         <NavLink to="/" className="brand">
           Chicago Affordable Housing
         </NavLink>
-        <nav aria-label="Main">
+        <nav aria-label="Primary">
           <NavLink to="/" end>Explore</NavLink>
           <NavLink to="/favorites">Favorites</NavLink>
           <NavLink to="/info">Info</NavLink>
@@ -79,6 +80,7 @@ export default function App() {
         </Routes>
       </main>
       <SiteFooter inert={behindPhoneSheet} />
+      <Announcer />
     </>
   )
 }

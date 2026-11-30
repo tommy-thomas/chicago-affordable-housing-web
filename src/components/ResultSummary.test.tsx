@@ -47,3 +47,14 @@ describe('ResultSummary', () => {
     expect(order()).toEqual(['BUTTON', 'SPAN'])
   })
 })
+
+describe('ResultSummary with nothing to show', () => {
+  it('says why along with the count, since the count is what is spoken when a search changes', () => {
+    render(<ResultSummary {...base} count={0} compact emptyMessage="No properties match your search and filters." />)
+    expect(screen.getByRole('status').textContent).toBe('0 of 598 properties. No properties match your search and filters.')
+  })
+  it('adds nothing when there are results', () => {
+    render(<ResultSummary {...base} />)
+    expect(screen.getByRole('status').textContent).toBe('34 of 598 properties')
+  })
+})

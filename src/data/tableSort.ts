@@ -2,6 +2,15 @@ import type { Property } from '../types'
 import type { SortKey } from './sort'
 
 export type Column = 'name' | 'address' | 'community' | 'type' | 'units' | 'distance'
+
+export const COLUMN_LABELS: Record<Column, string> = {
+  name: 'Name', address: 'Address', community: 'Community area', type: 'Type', units: 'Units', distance: 'Distance',
+}
+
+/** "Sorted by Units, descending." for a screen reader. */
+export function sortAnnouncement({ column, dir }: { column: Column; dir: Direction }): string {
+  return `Sorted by ${COLUMN_LABELS[column]}, ${dir === 'asc' ? 'ascending' : 'descending'}.`
+}
 export type Direction = 'asc' | 'desc'
 export interface TableSort {
   column: Column

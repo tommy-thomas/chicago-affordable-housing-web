@@ -1,3 +1,4 @@
+import { announce } from '../data/announce'
 import { useFavorites } from '../hooks/useFavorites'
 
 // Material "star" outline path; filled via the fill attribute when favorited.
@@ -10,9 +11,12 @@ export function FavoriteButton({ id, name }: { id: string; name: string }) {
     <button
       type="button"
       className={`fav-btn${on ? ' on' : ''}`}
-      aria-pressed={on}
       aria-label={`${on ? 'Remove' : 'Add'} ${name} ${on ? 'from' : 'to'} favorites`}
-      onClick={() => toggle(id)}
+      onClick={() => {
+        toggle(id)
+        // The name changes, but the focused button is not reliably re-read, so say what happened.
+        announce(on ? `Removed ${name} from favorites.` : `Added ${name} to favorites.`)
+      }}
     >
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
         <path

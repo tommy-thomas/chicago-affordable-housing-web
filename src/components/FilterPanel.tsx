@@ -19,9 +19,11 @@ interface Props {
   showBar?: boolean
   /** Extra controls at the right end of the first row on larger screens (the layout switch). */
   aside?: ReactNode
+  /** Said with the count when nothing matches. */
+  emptyMessage?: string
 }
 
-export function FilterPanel({ filters, types, communities, count, total, onChange, showBar = true, aside }: Props) {
+export function FilterPanel({ filters, types, communities, count, total, onChange, showBar = true, aside, emptyMessage }: Props) {
   // On narrow screens the filters collapse behind a button; on wide screens CSS always shows them.
   const [open, setOpen] = useState(false)
   const bodyId = useId()
@@ -56,6 +58,7 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
             total={total}
             canReset={activeCount > 0 || filters.query !== ''}
             onReset={() => onChange({ audiences: [], types: [], communities: [], query: '' })}
+            emptyMessage={emptyMessage}
           />
         </div>
       )}

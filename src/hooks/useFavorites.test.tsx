@@ -34,6 +34,6 @@ describe('FavoritesProvider', () => {
     // The stored list finishes loading afterwards and does not include "b".
     finishLoad(['a'])
     await waitFor(() => expect(screen.getByTestId('ids')).toHaveTextContent('a,b'))
-    expect(screen.getByRole('button', { name: 'Remove Place B from favorites' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Remove Place B from favorites' })).toBeInTheDocument()
   })
 })

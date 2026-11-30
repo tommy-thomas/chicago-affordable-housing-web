@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { formatMiles } from '../data/geo'
-import { nextTableSort, type Column, type TableSort } from '../data/tableSort'
+import { COLUMN_LABELS, nextTableSort, type Column, type TableSort } from '../data/tableSort'
 import type { Property } from '../types'
 import { PhoneLink } from './PhoneLink'
 import { PropertyLink } from './PropertyLink'
@@ -16,10 +16,6 @@ interface Props {
   selectedId?: string
   /** What to show when there are no rows. */
   empty?: ReactNode
-}
-
-const COLUMN_LABELS: Record<Column, string> = {
-  name: 'Name', address: 'Address', community: 'Community area', type: 'Type', units: 'Units', distance: 'Distance',
 }
 
 /** A real table for comparing properties side by side. Column headings sort it, and say so to screen readers. */

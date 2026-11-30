@@ -1001,3 +1001,49 @@ describe('saved places the City renamed or removed', () => {
     expect(notice).toHaveTextContent(/notes and progress are kept/)
   })
 })
+
+describe('announcements for screen reader users', () => {
+  const spoken = () => document.querySelector('[data-announcer]')?.textContent
+  const clean = async () => {
+    const { getDb } = await import('./data/db')
+    const db = await getDb()
+    for (const store of ['favorites', 'notes', 'tracking', 'known'] as const) await db.clear(store)
+  }
+  beforeEach(clean)
+  afterEach(clean)
+
+  it('says what the count says, and why, when a search matches nothing', async () => {
+    renderApp('/')
+    await screen.findByRole('heading', { name: `${properties.length} properties` })
+    await userEvent.type(screen.getByRole('searchbox'), 'zzzzqqqq')
+    const status = await screen.findByText(/^0 of \d+$/)
+    expect(status.closest('[role="status"]')?.textContent).toContain('No properties match your search and filters.')
+  })
+
+  it('says which column the table is sorted by after a heading is pressed', async () => {
+    renderApp('/?view=table')
+    const table = await screen.findByRole('table')
+    await userEvent.click(within(table).getByRole('button', { name: /Units/ }))
+    await waitFor(() => expect(spoken()).toBe('Sorted by Units, descending.'))
+    await userEvent.click(within(table).getByRole('button', { name: /Units/ }))
+    await waitFor(() => expect(spoken()).toBe('Sorted by Units, ascending.'))
+  })
+
+  it('says when a place is added to favorites from the list', async () => {
+    renderApp('/')
+    await screen.findByRole('heading', { name: `${properties.length} properties` })
+    await userEvent.click(screen.getAllByRole('button', { name: /^Add .* to favorites$/ })[0])
+    await waitFor(() => expect(spoken()).toMatch(/^Added .* to favorites\.$/))
+  })
+})
+
+describe('landmark names', () => {
+  it('gives each navigation its own name, and none that repeats the name of another landmark (a navigation called "Main" sounds like the main content area)', async () => {
+    renderApp('/')
+    await screen.findByRole('heading', { name: new RegExp(`^${properties.length} propert`) })
+    const names = screen.getAllByRole('navigation').map((n) => n.getAttribute('aria-label'))
+    expect(names).toEqual(['Primary', 'Footer'])
+    const landmarkWords = ['main', 'banner', 'navigation', 'contentinfo', 'region', 'search', 'form']
+    for (const name of names) expect(landmarkWords).not.toContain((name ?? '').toLowerCase())
+  })
+})

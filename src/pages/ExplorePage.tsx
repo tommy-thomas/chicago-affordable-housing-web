@@ -19,8 +19,9 @@ import { parseSort, sortProperties, type SortKey } from '../data/sort'
 import { visibleCount } from '../data/paging'
 import { ShowMore } from '../components/ShowMore'
 import { EmptyResults } from '../components/EmptyResults'
+import { announce } from '../data/announce'
 import { csvFilename, downloadCsv, propertiesToCsv } from '../data/csv'
-import { parseTableSort, sortByColumn, tableSortFromList, tableSortToParam, type TableSort } from '../data/tableSort'
+import { parseTableSort, sortAnnouncement, sortByColumn, tableSortFromList, tableSortToParam, type TableSort } from '../data/tableSort'
 import { applyFilters, filtersToParams, parseFilters, uniqueSorted } from '../data/filters'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -204,6 +205,8 @@ export function ExplorePage() {
     const p = new URLSearchParams(params)
     p.set('tsort', tableSortToParam(next))
     setParams(p, { replace: true })
+    // Re-sorting makes no sound of its own, so say it.
+    announce(sortAnnouncement(next))
   }
   const setLayout = (layout: 'panes' | 'table') => {
     const p = new URLSearchParams(params)
@@ -218,6 +221,9 @@ export function ExplorePage() {
     setParams(p, { replace: true })
   }
 
+  // What to say, along with the count, when there is nothing to show.
+  const emptyMessage =
+    shown.length > 0 ? '' : filtered.length === 0 ? 'No properties match your search and filters.' : area !== null && !table ? 'No properties in this map area.' : ''
   const empty = (
     <EmptyResults
       nothingMatches={filtered.length === 0}
@@ -261,6 +267,7 @@ export function ExplorePage() {
           total={properties.length}
           onChange={update}
           showBar={phone}
+          emptyMessage={emptyMessage}
           aside={!phone && <ViewSwitch layout={table ? 'table' : 'panes'} onChange={setLayout} />}
         />
       </div>
@@ -270,7 +277,7 @@ export function ExplorePage() {
             <TableToolbar count={shown.length} onDownload={() => downloadCsv(propertiesToCsv(tableRows), csvFilename())}>
               {searchBar(
                 'list',
-                <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact />,
+                <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact emptyMessage={emptyMessage} />,
               )}
             </TableToolbar>
             <div className="table-scroll" id="results" ref={listRef} tabIndex={-1}>
@@ -311,7 +318,7 @@ export function ExplorePage() {
               {!phone &&
                 searchBar(
                   'list',
-                  <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact />,
+                  <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact emptyMessage={emptyMessage} />,
                 )}
             </ListHeader>
             <PropertyList properties={shown.slice(0, visible)} distances={distances} selectedId={openId} empty={empty} />

@@ -79,6 +79,18 @@ Write down the step numbers that were confusing, silent, wrong, or too chatty, w
 Notes from this check can be added below.
 
 ### Results
-Date: ____  Safari version: ____  macOS version: ____
+Date: 2026-11-29  Safari version: 26.6.2 (21624.5.1.11.3)  macOS version: Tahoe 26.6.2
 
-(none yet)
+Notes are in the "Heard" column above; blank rows were not flagged as problems. What I found and did about each (the Heard column of the original run is left as written):
+
+| Step | What was reported | What I found | What changed |
+|------|-------------------|--------------|--------------|
+| 2 | The navigation did not say "Main"; the footer navigation did not say "Footer" either (reported later) | Both navigations carry a name in the browser's accessibility tree. When asked what the rotor showed, the answer was a "Window Spots Menu" (the URL, "toolbar", the HTML title): that is the browser window's list, shown when VoiceOver's cursor is outside the page, so this step most likely did not test the page's landmarks at all. | The navigation is renamed "Primary" anyway (a navigation called "Main" next to the main content area was confusing). The script now says how to get the cursor into the page first. Please redo steps 2 and 3 that way. |
+| 5 | No "Remove ..." button, only a way to x out the chip | The chip is a button named "Remove <community>"; the script wording was wrong, not the page. | Script wording corrected. |
+| 8 | No "Skip the map..." link; no Call button | At a desktop width both exist: the skip link comes just before the map, and Call is a link named "Call <name> at <number>" (a link, not a button). At a narrow (phone) width the skip link is deliberately absent and the map is hidden in List view. | Script now says Call is a link. Waiting for a reply about window width. |
+| 9 | Silence when pressing the star | The star's name changed but VoiceOver did not re-read the focused button; it also had a separate "pressed" state repeating the new name. | A spoken message now follows ("Added <name> to favorites." / "Removed ..."), and the extra pressed state was removed. |
+| 18 | Sorting a column heading is not announced | Only a generic "you are currently on a table" was heard. | A spoken message now follows ("Sorted by Units, descending."). |
+| 19 | Heard "0 of 598" instead of the no-match message | Two live messages changed at once and only the count was spoken. | The count now carries the reason ("0 of 598 properties. No properties match your search and filters."); the on-page message is no longer a second live region. |
+| 22 | Checkbox does not say whether it is checked | A native checkbox with a label; I could not reproduce it in a browser tree (VoiceOver itself is not available to me). | The label is now tied to the checkbox by an explicit link. Please re-test this one. |
+
+Steps 1, 3, 4, 6, 7, 10 to 17, 20, 21 and 23 to 30 had nothing written. If that means "fine", nothing more is needed; if some were not run, they are still open.

@@ -9,7 +9,7 @@ describe('EmptyResults', () => {
   it('says nothing matches and offers Reset when there is something to reset', async () => {
     const onReset = vi.fn()
     render(<EmptyResults {...base} nothingMatches onReset={onReset} />)
-    expect(screen.getByRole('status')).toHaveTextContent('No properties match your search and filters.')
+    expect(screen.getByText('No properties match your search and filters.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Reset search and filters' }))
     expect(onReset).toHaveBeenCalledTimes(1)
   })
@@ -20,16 +20,25 @@ describe('EmptyResults', () => {
   it('says the map area is empty, and offers Show all, when other places do match', async () => {
     const onShowAll = vi.fn()
     render(<EmptyResults {...base} areaActive onShowAll={onShowAll} />)
-    expect(screen.getByRole('status')).toHaveTextContent('No properties in this map area.')
+    expect(screen.getByText('No properties in this map area.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Show all properties' }))
     expect(onShowAll).toHaveBeenCalledTimes(1)
   })
   it('puts "nothing matches" ahead of the area message', () => {
     render(<EmptyResults {...base} nothingMatches areaActive />)
-    expect(screen.getByRole('status')).toHaveTextContent('No properties match')
+    expect(screen.getByText(/No properties match/)).toBeInTheDocument()
+    expect(screen.queryByText(/map area/)).toBeNull()
   })
   it('falls back to a plain message', () => {
     render(<EmptyResults {...base} />)
     expect(screen.getByText('No results')).toBeInTheDocument()
+  })
+})
+
+describe('EmptyResults and screen readers', () => {
+  it('is not a second live region: the count speaks the reason, so the words are not read twice', () => {
+    const { container } = render(<EmptyResults {...base} nothingMatches />)
+    expect(container.querySelector('[role="status"]')).toBeNull()
+    expect(container.querySelector('[aria-live]')).toBeNull()
   })
 })

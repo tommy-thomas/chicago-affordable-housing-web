@@ -11,14 +11,20 @@ interface Props {
    * being counted. Screen readers still hear the full "598 of 598 properties".
    */
   compact?: boolean
+  /**
+   * Said along with the count when there is nothing to show ("No properties match your search and filters."). The count is
+   * what screen readers speak when a search or filter changes, so the reason has to come with it.
+   */
+  emptyMessage?: string
 }
 
 /** "598 of 598 properties" and the Reset button, shared by the phone filter bar and the desktop list header. */
-export function ResultSummary({ count, total, canReset, onReset, resetFirst = false, compact = false }: Props) {
+export function ResultSummary({ count, total, canReset, onReset, resetFirst = false, compact = false, emptyMessage = '' }: Props) {
   const summary = (
     <span className="muted" role="status">
       {count} of {total}
       <span className={compact ? 'sr-only' : undefined}> properties</span>
+      {emptyMessage && <span className="sr-only">. {emptyMessage}</span>}
     </span>
   )
   const reset = (
