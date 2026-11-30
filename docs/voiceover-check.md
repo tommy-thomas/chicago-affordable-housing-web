@@ -3,7 +3,7 @@
 About 20 minutes. Automated checks (axe) already pass, but they cannot tell whether the page *makes sense when read aloud*. This script is for a person with VoiceOver on. For each step, do the action, listen, and write what you heard. Wording will differ a little from the "expect" lines; what matters is whether you could tell what is happening and what to do next.
 
 ## Setup
-1. Open Safari and go to https://chicagoaffordablehousing.web.app (use a normal window, not a private one, so saved favorites and progress work).
+1. Open Safari and go to https://chicagohousingfinder.org (use a normal window, not a private one, so saved favorites and progress work).
 2. Turn VoiceOver on: **Command + F5**. (Turn it off the same way.) **VO** below means **Control + Option**.
 3. Useful keys:
    - **VO + Right / Left**: read the next / previous item. **VO + A**: read everything from here.

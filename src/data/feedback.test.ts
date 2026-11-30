@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { feedbackUrl, listingReportUrl } from './feedback'
 import { copyrightYears } from './footer'
-import { REPO_URL } from './site'
+import { REPO_URL, SITE_URL } from './site'
 
 describe('copyrightYears', () => {
   it('is one year in the first year, then a range', () => {
@@ -20,5 +20,12 @@ describe('feedback links', () => {
     const body = url.searchParams.get('body') ?? ''
     expect(body).toContain('1 N State St')
     expect(body).toContain('#/property/abc')
+  })
+  it('links to the property on the live website address, in a form that opens it', () => {
+    const body = new URL(listingReportUrl({ id: 'abc', name: 'A', address: 'B' })).searchParams.get('body') ?? ''
+    expect(SITE_URL).toBe('https://chicagohousingfinder.org')
+    expect(SITE_URL.endsWith('/')).toBe(false)
+    expect(body).toContain('Link: https://chicagohousingfinder.org/#/property/abc')
+    expect(body).not.toContain('web.app')
   })
 })

@@ -1,6 +1,6 @@
 # Chicago Housing Finder (web)
 
-A web app for browsing affordable rental housing developments in Chicago. It is a rebuild of the
+A website for browsing affordable rental housing developments in Chicago, live at https://chicagohousingfinder.org. It is a rebuild of the
 [Android app](https://github.com/tommy-thomas/Chicago-Affordable-Housing) and uses the same data source: the
 [City of Chicago Data Portal](https://data.cityofchicago.org/Community-Economic-Development/Affordable-Rental-Housing-Developments/s6ha-ppgi/about_data).
 
