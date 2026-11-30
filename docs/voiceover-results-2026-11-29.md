@@ -17,18 +17,18 @@ About 20 minutes. Automated checks (axe) already pass, but they cannot tell whet
 | # | Do | Expect | Heard |
 |---|----|--------|-------|
 | 1 | Reload the page and listen. Press Tab once. | The page title ("Find affordable housing | Chicago Affordable Housing"). Then a link "Skip to main content". | |
-| 2 | Open the rotor (VO + U), go to **Landmarks**. | Banner, navigation "Main", main, navigation "Footer", footer (contentinfo). Nothing unnamed or duplicated. | |
+| 2 | Open the rotor (VO + U), go to **Landmarks**. | Banner, navigation "Main", main, navigation "Footer", footer (contentinfo). Nothing unnamed or duplicated. | doesn't say "Main"|
 | 3 | In the rotor, go to **Headings**. | One top heading "Find affordable rental housing in Chicago", then the list heading ("598 properties"). Property names in the list are links, not headings, so they will not appear here. | |
 | 4 | Tab to the **Community** field. Type `lo`, then Down arrow. | The field is called "Community"; the options are read as you move; the number of matches is announced. | |
-| 5 | Choose one with Return. | A "Remove ..." button for the choice appears, and the result count changes ("N of 598 properties") without you having to hunt for it. | |
+| 5 | Choose one with Return. | A "Remove ..." button for the choice appears, and the result count changes ("N of 598 properties") without you having to hunt for it. | there is no "Remove ...button" only the ability to x out the selected chip, and Reset button in the list.|
 | 6 | Move to the **Housing for** group; press Space on "Seniors". | The group is named "Housing for"; each choice says checked or not checked; the count announces the new total (118 for Seniors alone). | |
 | 7 | Find the map (VO + Right, or rotor > Landmarks). | A region named "Map of affordable housing properties". There is a way to skip it ("Skip the map and go to the list"). | |
 
 ## Part 2: the list and a property
 | # | Do | Expect | Heard |
 |---|----|--------|-------|
-| 8 | Use "Skip the map and go to the list", then read the first rows. | Each row: the name as a link, address, the type, units, community. The Call button says "Call <name> at <number>". The star says "Add <name> to favorites" (and "Remove ... from favorites", pressed, once saved). | |
-| 9 | Press the star on one row. | It says it is now pressed / removed wording, and nothing else jumps. | |
+| 8 | Use "Skip the map and go to the list", then read the first rows. | Each row: the name as a link, address, the type, units, community. The Call button says "Call <name> at <number>". The star says "Add <name> to favorites" (and "Remove ... from favorites", pressed, once saved). |There is no "Skip the map and go to the list" there is no Call button  |
+| 9 | Press the star on one row. | It says it is now pressed / removed wording, and nothing else jumps. | No voice over|
 | 10 | Tab to the end of the list. Find **Show 100 more**. Press it. | The button says how many are left. After pressing, focus moves to the first new row and you hear "Showing 200 of 598 properties". | |
 | 11 | Open a property (VO + Space on its name). | Focus goes to the property's name at the top of the panel; it is read as a heading. The panel reads as a named region. | |
 | 12 | Find the **Previous / Next** links. | "Other properties in the list" navigation; each link includes the property name ("Next: ..."). Press Next: focus returns to the new name at the top. | |
@@ -41,11 +41,11 @@ About 20 minutes. Automated checks (axe) already pass, but they cannot tell whet
 | # | Do | Expect | Heard |
 |---|----|--------|-------|
 | 17 | Find the **Layout** group (near the top right of the filters). Press **Table**. | "Layout", then "Map and list" and "Table"; Table is pressed. The table is announced with its columns. Rows read as "<name>, <address>, ...". | |
-| 18 | Press a column heading (for example **Units**) twice. | Each press says the column is sorted descending / ascending ("sorted" wording is how VoiceOver reads the heading state). | |
-| 19 | Switch back to **Map and list**. In the list's search box type `zzzz`. | You hear "No properties match your search and filters." and can reach a "Reset search and filters" button. | |
+| 18 | Press a column heading (for example **Units**) twice. | Each press says the column is sorted descending / ascending ("sorted" wording is how VoiceOver reads the heading state). | doesn't say column heading, just says "...you are currently on a table..." |
+| 19 | Switch back to **Map and list**. In the list's search box type `zzzz`. | You hear "No properties match your search and filters." and can reach a "Reset search and filters" button. | says "0 of 598"|
 | 20 | Press the reset button. | The count returns to 598 and you hear it. | |
 | 21 | Go to **Favorites** (navigation "Main"). | The page heading, a "Show" and "Sort by" menu, and the row you saved with its status ("Applied · <date>"). | |
-| 22 | Find **Print my list** and the **Include my notes** checkbox. Do not print. | The checkbox says whether it is checked; the button is clear. | |
+| 22 | Find **Print my list** and the **Include my notes** checkbox. Do not print. | The checkbox says whether it is checked; the button is clear. |checkbox doesn say whether it has been checked |
 | 23 | Go to **Info**, then the footer. | The footer link "Send feedback" says it opens in a new tab; the data credit and "City data last updated" date are readable. | |
 
 ## Part 4: a narrow window (the phone layout)
