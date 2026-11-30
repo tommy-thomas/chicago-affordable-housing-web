@@ -35,7 +35,7 @@ describe('BackupPanel', () => {
     setup()
     const before = (await listFavoriteIds()).sort()
     await userEvent.upload(screen.getByLabelText('Import from file'), backupFile({ hello: 'world' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('not a Chicago Affordable Housing backup')
+    expect(await screen.findByRole('alert')).toHaveTextContent('not a Chicago Housing Finder backup')
     expect((await listFavoriteIds()).sort()).toEqual(before)
   })
 

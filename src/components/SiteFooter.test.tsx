@@ -32,7 +32,7 @@ describe('SiteFooter data date', () => {
 describe('SiteFooter', () => {
   it('is the page footer landmark with a copyright line', () => {
     show()
-    expect(screen.getByRole('contentinfo')).toHaveTextContent(`© ${new Date().getFullYear()} Chicago Affordable Housing`.replace(/^/, ''))
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(`© ${new Date().getFullYear()} Chicago Housing Finder`.replace(/^/, ''))
   })
   it('links to feedback in a new tab, safely, and says so', () => {
     show()

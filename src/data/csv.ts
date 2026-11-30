@@ -24,7 +24,7 @@ export function propertiesToCsv(properties: Property[]): string {
 
 export function csvFilename(now: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0')
-  return `chicago-affordable-housing-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.csv`
+  return `chicago-housing-finder-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.csv`
 }
 
 /** Saves text as a file through the browser. A leading byte-order mark lets Excel read accented letters correctly. */

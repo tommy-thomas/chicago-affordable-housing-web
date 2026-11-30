@@ -12,7 +12,8 @@ describe('web app manifest', () => {
   const manifest = JSON.parse(read('public/manifest.webmanifest'))
 
   it('names the app and starts at the home screen, with relative paths so any address works', () => {
-    expect(manifest.name).toBe('Chicago Affordable Housing')
+    expect(manifest.name).toBe('Chicago Housing Finder')
+    expect(manifest.short_name).toBe('Housing Finder')
     expect(manifest.short_name.length).toBeLessThanOrEqual(18)
     expect(manifest.display).toBe('standalone')
     expect(manifest.start_url).toBe('./')
@@ -118,7 +119,7 @@ function loadWorker(network: (req: FakeRequest) => Promise<Response>) {
   const caches = {
     open: async () => cache,
     match: async (r: FakeRequest | string) => store.get(key(r))?.clone(),
-    keys: async () => ['old-cache', 'cah-shell-v1'],
+    keys: async () => ['old-cache', 'cah-shell-v1', 'cah-shell-v2'],
     delete: vi.fn(async () => true),
   }
   const scope = {
@@ -151,7 +152,8 @@ describe('service worker (public/sw.js)', () => {
     w.handlers.activate({ waitUntil: (p: Promise<void>) => void (done = p) })
     await done
     expect(w.caches.delete).toHaveBeenCalledWith('old-cache')
-    expect(w.caches.delete).not.toHaveBeenCalledWith('cah-shell-v1')
+    expect(w.caches.delete).toHaveBeenCalledWith('cah-shell-v1')
+    expect(w.caches.delete).not.toHaveBeenCalledWith('cah-shell-v2')
     expect(w.calls.claim).toBe(1)
   })
 
@@ -197,6 +199,29 @@ describe('service worker (public/sw.js)', () => {
     const res = (await w.send(asset)) as Response
     expect(await res.text()).toBe('script')
     expect(fetched).toBe(1)
+  })
+
+  it('asks the network first for files whose name stays the same when they change (the install settings, icons), so a rename reaches people', async () => {
+    let version = 'old name'
+    const w = loadWorker(async () => new Response(version))
+    const manifest = req('https://example.org/manifest.webmanifest')
+    expect(await ((await w.send(manifest)) as Response).text()).toBe('old name')
+    version = 'new name'
+    expect(await ((await w.send(manifest)) as Response).text()).toBe('new name')
+  })
+
+  it('serves those files from the saved copy when offline, but never answers a missing icon with the home page', async () => {
+    let online = true
+    const w = loadWorker(async () => {
+      if (!online) throw new TypeError('offline')
+      return new Response('icon bytes')
+    })
+    const icon = req('https://example.org/icons/icon-192.png')
+    await w.send(icon)
+    await w.send(page)
+    online = false
+    expect(await ((await w.send(icon)) as Response).text()).toBe('icon bytes')
+    await expect(w.send(req('https://example.org/icons/never-saved.png'))).rejects.toThrow()
   })
 
   it('does not save failed responses', async () => {

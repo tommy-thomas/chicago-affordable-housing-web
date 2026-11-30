@@ -17,7 +17,7 @@ About 20 minutes. Automated checks (axe) already pass, but they cannot tell whet
 ## Part 1: the page
 | # | Do | Expect | Heard |
 |---|----|--------|-------|
-| 1 | Reload the page and listen. Press Tab once. | The page title ("Find affordable housing | Chicago Affordable Housing"). Then a link "Skip to main content". | |
+| 1 | Reload the page and listen. Press Tab once. | The page title ("Find affordable housing | Chicago Housing Finder"). Then a link "Skip to main content". | |
 | 2 | Open the rotor (VO + U), go to **Landmarks**. | Banner, navigation "Primary", main, navigation "Footer", footer (contentinfo). Nothing unnamed or duplicated. | |
 | 3 | In the rotor, go to **Headings**. | One top heading "Find affordable rental housing in Chicago", then the list heading ("598 properties"). Property names in the list are links, not headings, so they will not appear here. | |
 | 4 | Tab to the **Community** field. Type `lo`, then Down arrow. | The field is called "Community"; the options are read as you move; the number of matches is announced. | |

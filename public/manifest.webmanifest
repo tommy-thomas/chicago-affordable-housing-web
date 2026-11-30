@@ -1,6 +1,6 @@
 {
-  "name": "Chicago Affordable Housing",
-  "short_name": "Affordable Housing",
+  "name": "Chicago Housing Finder",
+  "short_name": "Housing Finder",
   "description": "Browse affordable rental housing developments in Chicago on a map, using City of Chicago open data.",
   "start_url": "./",
   "scope": "./",

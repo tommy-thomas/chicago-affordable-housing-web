@@ -39,6 +39,6 @@ describe('propertiesToCsv', () => {
 
 describe('csvFilename', () => {
   it('names the file with the date', () => {
-    expect(csvFilename(new Date(2026, 10, 9))).toBe('chicago-affordable-housing-2026-11-09.csv')
+    expect(csvFilename(new Date(2026, 10, 9))).toBe('chicago-housing-finder-2026-11-09.csv')
   })
 })

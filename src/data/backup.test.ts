@@ -16,16 +16,16 @@ describe('backup format', () => {
   })
 
   it('names the file by date', () => {
-    expect(backupFileName(new Date(2026, 10, 28, 23, 30))).toBe('chicago-affordable-housing-backup-2026-11-28.json')
+    expect(backupFileName(new Date(2026, 10, 28, 23, 30))).toBe('chicago-housing-finder-backup-2026-11-28.json')
   })
 
   const valid = { app: 'chicago-affordable-housing', version: 1, favorites: [], notes: [] }
   it.each([
     ['not json', 'nope{', /not valid JSON/],
-    ['wrong app', JSON.stringify({ ...valid, app: 'other' }), /not a Chicago Affordable Housing backup/],
+    ['wrong app', JSON.stringify({ ...valid, app: 'other' }), /not a Chicago Housing Finder backup/],
     ['newer version', JSON.stringify({ ...valid, version: 2 }), /newer version/],
     ['missing arrays', JSON.stringify({ app: valid.app, version: 1 }), /missing/],
-    ['array root', '[]', /not a Chicago Affordable Housing backup/],
+    ['array root', '[]', /not a Chicago Housing Finder backup/],
     ['bad favorite', JSON.stringify({ ...valid, favorites: [{ id: 5 }] }), /invalid property id/],
     ['empty id', JSON.stringify({ ...valid, favorites: [{ id: '' }] }), /invalid property id/],
     ['overlong id', JSON.stringify({ ...valid, favorites: [{ id: 'x'.repeat(65) }] }), /invalid property id/],

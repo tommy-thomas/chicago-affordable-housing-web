@@ -4,6 +4,7 @@ import { ExplorePage } from './pages/ExplorePage'
 import { FavoritesPage } from './pages/FavoritesPage'
 import { InfoPage } from './pages/InfoPage'
 import { PHONE_WIDTH } from './data/layout'
+import { SITE_NAME } from './data/site'
 import { screenOf, shouldScrollToTop } from './data/navigation'
 import { SiteFooter } from './components/SiteFooter'
 import { Announcer } from './components/Announcer'
@@ -60,7 +61,7 @@ export default function App() {
       </a>
       <header className="app-header" inert={behindPhoneSheet}>
         <NavLink to="/" className="brand">
-          Chicago Affordable Housing
+          {SITE_NAME}
         </NavLink>
         <nav aria-label="Primary">
           <NavLink to="/" end>Explore</NavLink>

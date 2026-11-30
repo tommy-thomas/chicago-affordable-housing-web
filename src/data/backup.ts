@@ -69,7 +69,7 @@ export function parseBackup(raw: string): Backup {
   } catch {
     throw new Error('This file is not valid JSON.')
   }
-  if (!isRecord(data) || data.app !== BACKUP_APP) throw new Error('This is not a Chicago Affordable Housing backup file.')
+  if (!isRecord(data) || data.app !== BACKUP_APP) throw new Error('This is not a Chicago Housing Finder backup file.')
   if (data.version !== BACKUP_VERSION) throw new Error('This backup was made by a newer version of this website and cannot be read.')
   if (!Array.isArray(data.favorites) || !Array.isArray(data.notes)) throw new Error('The backup file is missing its favorites or notes.')
   if (data.favorites.length > MAX_ITEMS || data.notes.length > MAX_ITEMS) throw new Error('The backup file is too large.')
@@ -109,5 +109,5 @@ export function parseBackup(raw: string): Backup {
 /** Uses the local calendar date, not UTC, so an evening export isn't labeled with tomorrow's date. */
 export function backupFileName(now: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0')
-  return `chicago-affordable-housing-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`
+  return `chicago-housing-finder-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`
 }

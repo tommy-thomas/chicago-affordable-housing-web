@@ -87,7 +87,7 @@ const routes: [string, string, string][] = [
 describe('page structure and accessibility', () => {
   it.each(routes)('%s: one main landmark, one level-one heading, a specific title, and no axe violations', async (_n, path, title) => {
     renderApp(path)
-    await waitFor(() => expect(document.title).toBe(`${title} | Chicago Affordable Housing`))
+    await waitFor(() => expect(document.title).toBe(`${title} | Chicago Housing Finder`))
     if (path !== '/nope' && path !== '/info') await screen.findByRole('heading', { level: path === '/' ? 1 : 1 }, { timeout: 3000 })
     expect(document.querySelectorAll('main')).toHaveLength(1)
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
@@ -295,7 +295,7 @@ describe("a property's details panel", () => {
     // The list and map are still there underneath, with every row.
     expect(document.querySelectorAll('.property-item')).toHaveLength(properties.length)
     expect(screen.getByRole('region', { name: 'Map of affordable housing properties' })).toBeInTheDocument()
-    expect(document.title).toBe(`${target.name} | Chicago Affordable Housing`)
+    expect(document.title).toBe(`${target.name} | Chicago Housing Finder`)
   })
 
   it('keeps the same list on screen, and the same page, rather than loading a new one', async () => {
@@ -329,7 +329,7 @@ describe("a property's details panel", () => {
     expect(where()).toBe('/')
     expect(document.querySelector('.pane-list')).not.toHaveAttribute('inert')
     expect(rowLink()).toHaveFocus()
-    expect(document.title).toBe('Find affordable housing | Chicago Affordable Housing')
+    expect(document.title).toBe('Find affordable housing | Chicago Housing Finder')
   })
 
   it('closes with Escape', async () => {
@@ -362,7 +362,7 @@ describe("a property's details panel", () => {
     await loaded()
     expect(panel()).toBeInTheDocument()
     expect(document.querySelectorAll('.property-item')).toHaveLength(properties.length)
-    expect(document.title).toBe(`${target.name} | Chicago Affordable Housing`)
+    expect(document.title).toBe(`${target.name} | Chicago Housing Finder`)
   })
 
   it('tells the map which property is open, and clears it on close', async () => {
@@ -400,7 +400,7 @@ describe("a property's details panel", () => {
     renderApp('/property/does-not-exist')
     await loaded()
     expect(screen.getByRole('region', { name: 'Property not found' })).toBeInTheDocument()
-    expect(document.title).toBe('Property not found | Chicago Affordable Housing')
+    expect(document.title).toBe('Property not found | Chicago Housing Finder')
     await userEvent.keyboard('{Escape}')
     expect(where()).toBe('/')
   })

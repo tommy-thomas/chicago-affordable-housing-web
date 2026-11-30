@@ -41,4 +41,6 @@ The plan, in order:
 - Saved places are followed if the City renames them (matched by address, then name, then location within about 30 metres, never guessing between two); places the City has removed are listed on the Favorites page, and their notes and progress are kept.
 - Installable app: the site can be added to a phone's or computer's home screen, and opens and keeps working with a poor connection after the first visit.
 
+**Name:** the website is called Chicago Housing Finder (header, page titles, footer, print view, install name, download file names). Saved-data names inside the browser and in backup files keep the old identifier so nothing saved is lost.
+
 **Site:** the footer says when the City's data file last changed ("City data last updated June 2, 2025"); footer with a feedback link and a per-listing "Report a problem" link; a Back to top button on the phone list; the map loads on demand to keep the first download small.
