@@ -1,12 +1,20 @@
 import { useQuery } from '@tanstack/react-query'
 import { fetchProperties } from '../data/api'
 import { readCache, writeCache } from '../data/db'
+import { notifySavedDataChanged, reconcileSavedData, setOrphans } from '../data/savedData'
 import type { Property } from '../types'
 
 async function loadProperties(signal: AbortSignal): Promise<Property[]> {
   try {
     const fresh = await fetchProperties(signal)
     void writeCache(fresh).catch(() => {})
+    // Follow saved places the City has renamed, and note any it has removed. Never allowed to break loading.
+    void reconcileSavedData(fresh)
+      .then((r) => {
+        setOrphans(r.orphans)
+        if (r.relinked > 0) notifySavedDataChanged()
+      })
+      .catch(() => {})
     return fresh
   } catch (err) {
     const cached = await readCache().catch(() => undefined)

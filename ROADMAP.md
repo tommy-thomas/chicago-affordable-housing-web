@@ -3,15 +3,16 @@
 What has been built, what comes next, and what is deliberately left out. Order within each section is the planned order.
 
 ## Next
+The plan, in order:
 1. **Run the VoiceOver check** in [docs/voiceover-check.md](docs/voiceover-check.md) (Safari on a Mac, about 20 minutes: 30 steps covering the page, list, property panel, table, narrow window, zoom and contrast), then fix what it finds. The 320-pixel reflow check and text-spacing check are already done by script; automated checks (axe) already pass. This is about how it sounds and feels.
-2. **Spanish.** The interface can be translated by structure, but the property-type explanations and "How to apply" text describe eligibility, so they need review by a fluent speaker before they ship.
+2. **Test, fix and refactor.** A pass over the code for bugs, gaps in the tests, and structure: for example `src/pages/ExplorePage.tsx` has grown into a large hub. Done as small, separate commits with no visible change unless a bug is fixed.
+3. **Set up a proper domain.** Choose and buy a neutral name, connect it to the Firebase site, turn on privacy for the registration, redirect the old `web.app` address, and update `SITE_URL` in `src/data/site.ts` (used in the per-listing report links).
+4. **Plan the Spanish version.** First a written plan (which text, how it is stored, who reviews the eligibility wording, how the language is chosen and remembered); then build it. The property-type explanations and "How to apply" text describe eligibility, so a fluent reviewer must approve them before they ship.
 
 ## Later, if wanted
-- Installable app (PWA) so it opens like an app on a phone.
-- Ask the browser to keep saved data (favorites, notes, progress) from being cleared.
-- Match saved notes and progress by a second key as well as the id, which is a hash of name and address, so a City edit to a name cannot orphan them.
 - Share a whole saved list, and compare two or three places side by side.
 - Reminders. These need a server or notification permission, so they are skipped for now.
+- Cache the app's files ahead of time (today the app saves files as they are first used, so a first visit that is offline before the map has ever loaded shows the "map could not load" message).
 
 ## Known limits
 - The City dataset has no rents, bedrooms, income limits or availability. The app says so and never implies a person qualifies; the "Housing for" groups describe how the City labels a property, and the page tells people to confirm with the property.
@@ -34,5 +35,10 @@ What has been built, what comes next, and what is deliberately left out. Order w
 **Empty results:** when nothing matches, the map, list and table say so, with a button to reset; an empty map area says so with a button to show everything.
 
 **Housekeeping:** lint is clean (0 warnings); favorites code is split into a context, a provider and a hook, like the progress tracker.
+
+**Keeping saved data safe:**
+- The browser is asked to keep saved favorites, notes and progress (the Favorites page says whether it agreed).
+- Saved places are followed if the City renames them (matched by address, then name, then location within about 30 metres, never guessing between two); places the City has removed are listed on the Favorites page, and their notes and progress are kept.
+- Installable app: the site can be added to a phone's or computer's home screen, and opens and keeps working with a poor connection after the first visit.
 
 **Site:** the footer says when the City's data file last changed ("City data last updated June 2, 2025"); footer with a feedback link and a per-listing "Report a problem" link; a Back to top button on the phone list; the map loads on demand to keep the first download small.

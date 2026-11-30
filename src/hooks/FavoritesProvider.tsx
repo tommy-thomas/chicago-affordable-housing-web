@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { listFavoriteIds, setFavorite } from '../data/db'
+import { onSavedDataChanged } from '../data/savedData'
 import { FavoritesContext } from './favoritesContext'
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
@@ -17,6 +18,8 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void reload()
+    // Places the City renamed were moved to their new ids; pick those up.
+    return onSavedDataChanged(() => void reload())
   }, [reload])
 
   const toggle = useCallback((id: string) => {

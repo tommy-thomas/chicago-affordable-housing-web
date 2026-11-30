@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent } from 'react'
 import { backupFileName, buildBackup, parseBackup } from '../data/backup'
 import { importBackup, listAllNotes, listFavoriteIds, listTracking } from '../data/db'
+import { usePersistence } from '../data/persist'
 import { useTracking } from '../hooks/useTracking'
 import { useFavorites } from '../hooks/useFavorites'
 import type { Property } from '../types'
@@ -13,6 +14,7 @@ export function BackupPanel({ properties }: { properties: Property[] }) {
   const { reload } = useFavorites()
   const progress = useTracking()
   const [message, setMessage] = useState<Message | null>(null)
+  const persistence = usePersistence()
 
   const exportData = async () => {
     try {
@@ -62,6 +64,10 @@ export function BackupPanel({ properties }: { properties: Property[] }) {
         Your favorites, notes and progress live only in this browser. Export them to a file to keep a copy or move them to another
         browser or computer. Importing adds to what you already have and never deletes anything.
       </p>
+      {persistence === 'kept' && <p className="muted">Your browser has agreed to keep this data.</p>}
+      {persistence === 'at-risk' && (
+        <p className="muted">Your browser may clear this data if the computer runs low on space. Export a backup to be safe.</p>
+      )}
       <div className="row">
         <button type="button" onClick={exportData}>
           Export favorites, notes and progress

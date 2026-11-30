@@ -4,6 +4,7 @@ import { PrintableList } from '../components/PrintableList'
 import { PropertyList } from '../components/PropertyList'
 import { listAllNotes } from '../data/db'
 import { arrangeFavorites, countByStatus, type FavoritesSort } from '../data/favoritesView'
+import { useOrphans } from '../data/savedData'
 import { STATUSES } from '../data/tracking'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useFavorites } from '../hooks/useFavorites'
@@ -19,6 +20,7 @@ export function FavoritesPage() {
   const [sort, setSort] = useState<FavoritesSort>('name')
   const [includeNotes, setIncludeNotes] = useState(true)
   const [notes, setNotes] = useState<Note[]>([])
+  const orphans = useOrphans()
   const statusId = useId()
   const sortId = useId()
   useDocumentTitle('Favorites')
@@ -73,6 +75,21 @@ export function FavoritesPage() {
               </button>
             </section>
           </>
+        )}
+        {orphans.length > 0 && (
+          <section className="orphans" aria-labelledby="orphans-heading">
+            <h2 id="orphans-heading">Saved places that are no longer in the City's list</h2>
+            <p>
+              The City's list no longer has {orphans.length === 1 ? 'a place' : `${orphans.length} places`} you saved, under the same name or
+              address. {orphans.length === 1 ? 'It' : 'They'} may have been renamed or removed. Your notes and progress are kept and are
+              included in backups.
+            </p>
+            <ul>
+              {orphans.map((o) => (
+                <li key={o.propertyId}>{o.name ? `${o.name}${o.address ? `, ${o.address}` : ''}` : 'A saved place (details not available)'}</li>
+              ))}
+            </ul>
+          </section>
         )}
         <BackupPanel properties={data ?? []} />
       </div>

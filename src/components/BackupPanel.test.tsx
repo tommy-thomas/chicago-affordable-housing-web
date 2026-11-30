@@ -62,3 +62,27 @@ describe('BackupPanel and progress', () => {
     expect((await listTracking()).map((t) => t.propertyId)).toContain('zz1')
   })
 })
+
+describe('BackupPanel and storage protection', () => {
+  const original = Object.getOwnPropertyDescriptor(navigator, 'storage')
+  const withPersisted = (value: boolean) =>
+    Object.defineProperty(navigator, 'storage', { configurable: true, value: { persisted: async () => value, persist: async () => value } })
+
+  it('says the browser agreed to keep the data', async () => {
+    const { resetPersistence } = await import('../data/persist')
+    resetPersistence()
+    withPersisted(true)
+    setup()
+    expect(await screen.findByText('Your browser has agreed to keep this data.')).toBeInTheDocument()
+    if (original) Object.defineProperty(navigator, 'storage', original)
+  })
+
+  it('warns, and points to the backup, when the browser has not', async () => {
+    const { resetPersistence } = await import('../data/persist')
+    resetPersistence()
+    withPersisted(false)
+    setup()
+    expect(await screen.findByText(/may clear this data if the computer runs low on space\. Export a backup/)).toBeInTheDocument()
+    if (original) Object.defineProperty(navigator, 'storage', original)
+  })
+})

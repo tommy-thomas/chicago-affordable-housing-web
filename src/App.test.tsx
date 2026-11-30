@@ -963,3 +963,41 @@ describe('when nothing matches', () => {
     expect(await screen.findByRole('heading', { name: `${properties.length} properties` })).toBeInTheDocument()
   })
 })
+
+describe('saved places the City renamed or removed', () => {
+  const [a] = properties
+  // Earlier tests leave saved data behind in the shared test database, so start and finish from a clean slate.
+  const clean = async () => {
+    const { setOrphans } = await import('./data/savedData')
+    setOrphans([])
+    const { getDb } = await import('./data/db')
+    const db = await getDb()
+    for (const store of ['favorites', 'notes', 'tracking', 'known'] as const) await db.clear(store)
+  }
+  beforeEach(clean)
+  afterEach(clean)
+
+  it('finds a saved place again under its new id, so it is still a favorite with its progress', async () => {
+    const { setFavorite, saveTracking, putKnown } = await import('./data/db')
+    await setFavorite('old-id', true)
+    await saveTracking({ propertyId: 'old-id', status: 'applied', date: '2026-11-02', updatedAt: 9 })
+    await putKnown([{ propertyId: 'old-id', name: 'An Older Name', address: a.address, lat: a.lat, lng: a.lng }])
+    renderApp('/favorites')
+    // The place is found again after the data loads and the saved details are checked, which takes a moment.
+    expect(await screen.findByText(/1 of 1 saved place/, {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getAllByText(a.name).length).toBeGreaterThan(0)
+    await waitFor(() => expect(document.querySelector('.favorites-screen .status-badge')?.textContent).toBe('Applied · Nov 2, 2026'), { timeout: 5000 })
+    expect(screen.queryByText(/no longer in the City's list/)).toBeNull()
+  })
+
+  it('lists a saved place that cannot be found, and says its notes are kept', async () => {
+    const { setFavorite, putKnown } = await import('./data/db')
+    await setFavorite('ghost-id', true)
+    await setFavorite(a.id, true)
+    await putKnown([{ propertyId: 'ghost-id', name: 'Vanished Court', address: '404 Nowhere Ave.', lat: 10, lng: 10 }])
+    renderApp('/favorites')
+    const notice = await screen.findByRole('region', { name: /no longer in the City's list/ })
+    expect(notice).toHaveTextContent('Vanished Court, 404 Nowhere Ave.')
+    expect(notice).toHaveTextContent(/notes and progress are kept/)
+  })
+})

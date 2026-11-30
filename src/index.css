@@ -448,3 +448,7 @@ main:focus, .pane-list:focus, .table-scroll:focus { outline: none; }
   margin: 0; padding: 0.75rem 1rem; text-align: center; font-weight: 700; background: var(--bg); color: var(--fg);
   border: 1px solid var(--muted); border-radius: 8px; box-shadow: 0 2px 8px rgb(0 0 0 / 30%); pointer-events: none;
 }
+
+/* Saved places the City's list no longer has */
+.orphans { margin: 1.5rem 0; padding: 0.75rem 1rem; border: 1px solid var(--muted); border-radius: 4px; background: var(--surface); }
+.orphans h2 { margin-top: 0; }

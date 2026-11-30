@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { deleteTracking, listTracking, saveTracking } from '../data/db'
+import { onSavedDataChanged } from '../data/savedData'
 import { DEFAULT_STATUS, type Tracking } from '../data/tracking'
 import { TrackingContext } from './trackingContext'
 
@@ -17,6 +18,7 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
   )
   useEffect(() => {
     void reload()
+    return onSavedDataChanged(() => void reload())
   }, [reload])
 
   const setProgress = useCallback((propertyId: string, status: string, date: string) => {
