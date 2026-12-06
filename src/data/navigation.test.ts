@@ -1,6 +1,6 @@
 import { NavigationType } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import { screenOf, shouldScrollToTop } from './navigation'
+import { detailsCloseTarget, screenOf, shouldScrollToTop } from './navigation'
 
 describe('shouldScrollToTop', () => {
   it('starts a new screen at the top when the person follows a link', () => {
@@ -39,5 +39,16 @@ describe('screenOf', () => {
     expect(screenOf('/info')).toBe('/info')
     expect(screenOf('/nope')).toBe('/nope')
     expect(screenOf('/properties')).toBe('/properties')
+  })
+})
+
+describe('detailsCloseTarget', () => {
+  it('goes back when the details were opened from another screen, such as Favorites', () => {
+    expect(detailsCloseTarget('/favorites', '?q=a')).toBe('back')
+  })
+  it('goes to the list, with the same search and filters, when they were opened from the list or from a link', () => {
+    expect(detailsCloseTarget('/', '?q=a&sort=units')).toEqual({ pathname: '/', search: '?q=a&sort=units' })
+    expect(detailsCloseTarget(undefined, '?for=seniors')).toEqual({ pathname: '/', search: '?for=seniors' })
+    expect(detailsCloseTarget('', '')).toEqual({ pathname: '/', search: '' })
   })
 })

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { FilterPanel } from '../components/FilterPanel'
 import { BackToTop } from '../components/BackToTop'
 import { AreaControl } from '../components/AreaControl'
@@ -12,7 +12,6 @@ import { TableToolbar } from '../components/TableToolbar'
 import { ViewSwitch } from '../components/ViewSwitch'
 import { LazyPropertyMap } from '../components/LazyPropertyMap'
 import { PropertyPanel } from '../components/PropertyPanel'
-import type { OpenedFrom } from '../components/PropertyLink'
 import { PHONE_WIDTH } from '../data/layout'
 import { parseArea, type Bounds } from '../data/geo'
 import { readView, withArea, withFilters, withLayout, withSort, withTableSort, withView } from '../data/exploreAddress'
@@ -25,11 +24,11 @@ import { csvFilename, downloadCsv, propertiesToCsv } from '../data/csv'
 import { sortAnnouncement, type TableSort } from '../data/tableSort'
 import { parseFilters } from '../data/filters'
 import { useBatches } from '../hooks/useBatches'
+import { useDetails } from '../hooks/useDetails'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAbovePanes } from '../hooks/useAbovePanes'
 import { useMapArea } from '../hooks/useMapArea'
-import { takeOpener } from '../hooks/propertyOpener'
 import { useNearMe } from '../hooks/useNearMe'
 import { useScrollMemory } from '../hooks/useScrollMemory'
 import { useProperties } from '../hooks/useProperties'
@@ -37,11 +36,9 @@ import type { Filters } from '../types'
 
 export function ExplorePage() {
   const { data, isPending, error, refetch } = useProperties()
-  const openId = useMatch('/property/:id')?.params.id
+  const { openId, closeDetails } = useDetails()
   const openName = data?.find((x) => x.id === openId)?.name
   useDocumentTitle(openId !== undefined ? (openName ?? 'Property not found') : 'Find affordable housing')
-  const navigate = useNavigate()
-  const location = useLocation()
   const listRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLDivElement>(null)
   const exploreRef = useRef<HTMLDivElement>(null)
@@ -102,25 +99,6 @@ export function ExplorePage() {
     // Only a change of location matters here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nearMe.location])
-
-  // Closing: go back to wherever the details were opened from (such as Favorites); otherwise to the list, with the
-  // same search and filters, replacing the entry so Back does not step through closed details.
-  const closeDetails = useCallback(() => {
-    const origin = (location.state as OpenedFrom | null)?.origin
-    if (origin && origin !== '/') navigate(-1)
-    else navigate({ pathname: '/', search: location.search }, { replace: true })
-  }, [location.state, location.search, navigate])
-
-  // When the details close, put focus back on the link that opened them, without moving the page.
-  const wasOpen = useRef<string | undefined>(undefined)
-  useEffect(() => {
-    const previous = wasOpen.current
-    wasOpen.current = openId
-    if (previous !== undefined && openId === undefined) {
-      const row = document.querySelector<HTMLElement>(`[data-property-id="${previous}"] .property-link`)
-      ;(takeOpener(previous) ?? row)?.focus({ preventScroll: true })
-    }
-  }, [openId])
 
   const canReset = filters.audiences.length > 0 || filters.types.length > 0 || filters.communities.length > 0 || filters.query !== ''
   const reset = () => update({ audiences: [], types: [], communities: [], query: '' })

@@ -1,0 +1,5 @@
+2:1 add to favorites has opposite response, adding says "removed" , removing says "added"
+
+3:19 entering zzz the "No properties match..." isn't read,"0 of 598 properties"
+
+3:22 checkbox doesn say whether it has been checked

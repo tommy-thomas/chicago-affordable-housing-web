@@ -18,3 +18,12 @@ export function shouldScrollToTop(navigationType: NavigationType, pathname: stri
 export function screenOf(pathname: string): string {
   return pathname.startsWith('/property/') ? '/' : pathname
 }
+
+/**
+ * Where closing a property's details goes. If they were opened from another screen (such as Favorites) the person goes
+ * back there. Otherwise they go to the list, with the same search and filters, replacing the entry so Back does not
+ * step through closed details.
+ */
+export function detailsCloseTarget(origin: string | undefined, search: string): 'back' | { pathname: string; search: string } {
+  return origin && origin !== '/' ? 'back' : { pathname: '/', search }
+}
