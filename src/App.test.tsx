@@ -852,6 +852,19 @@ describe('progress on the Favorites page', () => {
   })
 })
 
+// jsdom does no layout, so a scrolling box has no real scroll position; this gives one the page can read and write.
+function trackScroll(el: HTMLElement, start: number) {
+  let top = start
+  Object.defineProperty(el, 'scrollTop', {
+    configurable: true,
+    get: () => top,
+    set: (v: number) => {
+      top = v
+    },
+  })
+  return { top: () => top }
+}
+
 describe('long lists show a batch at a time', () => {
   const many = Array.from({ length: 250 }, (_, i) => ({ ...properties[0], id: `gen${i}`, name: `Gen ${String(i).padStart(3, '0')}`, propertyType: 'ARO' }))
   const rows = () => document.querySelectorAll('.pane-list .property-item')
@@ -907,6 +920,33 @@ describe('long lists show a batch at a time', () => {
     expect(where()).toContain('/property/gen150')
     await userEvent.click(within(screen.getByRole('region', { name: 'Gen 150' })).getByRole('button', { name: /Close/ }))
     expect(document.querySelector('[data-property-id="gen150"] a')).toHaveFocus()
+  })
+
+  it('starts the table again from the first 100 rows when it is re-sorted', async () => {
+    await open('/?view=table')
+    const table = await screen.findByRole('table')
+    await userEvent.click(more())
+    expect(within(table).getAllByRole('row')).toHaveLength(201)
+    await userEvent.click(within(table).getByRole('button', { name: /^Units/ }))
+    expect(within(table).getAllByRole('row')).toHaveLength(101)
+  })
+
+  it('does not send a scrolled table back to the top when it is re-sorted (the table\'s sort is not part of its scroll position)', async () => {
+    await open('/?view=table')
+    const table = await screen.findByRole('table')
+    const box = document.querySelector('.table-scroll') as HTMLElement
+    const scroll = trackScroll(box, 640)
+    await userEvent.click(within(table).getByRole('button', { name: /^Units/ }))
+    expect(scroll.top()).toBe(640)
+  })
+
+  it('does send it back to the top for a new search', async () => {
+    await open('/?view=table')
+    await screen.findByRole('table')
+    const box = document.querySelector('.table-scroll') as HTMLElement
+    const scroll = trackScroll(box, 640)
+    await userEvent.type(screen.getByRole('searchbox'), 'Gen 1')
+    expect(scroll.top()).toBe(0)
   })
 
   it('the table shows a batch at a time too, but its CSV has every row', async () => {

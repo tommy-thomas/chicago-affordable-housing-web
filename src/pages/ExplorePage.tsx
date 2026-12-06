@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router-dom'
 import { FilterPanel } from '../components/FilterPanel'
 import { BackToTop } from '../components/BackToTop'
@@ -14,17 +14,17 @@ import { LazyPropertyMap } from '../components/LazyPropertyMap'
 import { PropertyPanel } from '../components/PropertyPanel'
 import type { OpenedFrom } from '../components/PropertyLink'
 import { PHONE_WIDTH } from '../data/layout'
-import { boundsKey, parseArea, type Bounds } from '../data/geo'
+import { parseArea, type Bounds } from '../data/geo'
 import { readView, withArea, withFilters, withLayout, withSort, withTableSort, withView } from '../data/exploreAddress'
 import { type SortKey } from '../data/sort'
-import { NOTHING_MATCHES_MESSAGE, deriveResults, emptyMessage, filterOptions, neighborsOf, openPoint } from '../data/explore'
-import { visibleCount } from '../data/paging'
+import { NOTHING_MATCHES_MESSAGE, deriveResults, emptyMessage, filterOptions, listKeys, neighborsOf, openPoint } from '../data/explore'
 import { ShowMore } from '../components/ShowMore'
 import { EmptyResults } from '../components/EmptyResults'
 import { announce } from '../data/announce'
 import { csvFilename, downloadCsv, propertiesToCsv } from '../data/csv'
-import { sortAnnouncement, tableSortToParam, type TableSort } from '../data/tableSort'
-import { filtersToParams, parseFilters } from '../data/filters'
+import { sortAnnouncement, type TableSort } from '../data/tableSort'
+import { parseFilters } from '../data/filters'
+import { useBatches } from '../hooks/useBatches'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAbovePanes } from '../hooks/useAbovePanes'
@@ -77,34 +77,16 @@ export function ExplorePage() {
     () => deriveResults({ properties, filters, location: nearMe.location, area, table, sortParam, tsortParam }),
     [properties, filters, nearMe.location, area, table, sortParam, tsortParam],
   )
-  // Long lists show a batch at a time. A new search, filter, sort, area or view starts again from the first batch; the
-  // open property is always included, so its row is there when the details close.
-  const listKey = `${filtersToParams(filters).toString()}|${sortKey}|${area ? boundsKey(area) : ''}|${view}|${table ? tableSortToParam(tableSort) : ''}`
-  const [more, setMore] = useState({ key: listKey, extra: 0 })
-  // When the list changes, forget the batches revealed for the old one (React lets state be reset during render like this).
-  if (more.key !== listKey) setMore({ key: listKey, extra: 0 })
-  const extra = more.key === listKey ? more.extra : 0
-  const openIndex = openId === undefined ? -1 : ordered.findIndex((x) => x.id === openId)
-  const visible = visibleCount(extra, openIndex, ordered.length)
-  const focusAfterMore = useRef<string | null>(null)
-  const showMore = () => {
-    // Focus goes to the first new row, because the button it was on moves down with the end of the list.
-    focusAfterMore.current = ordered[visible]?.id ?? null
-    setMore({ key: listKey, extra: visible })
-  }
-  useEffect(() => {
-    const id = focusAfterMore.current
-    if (!id) return
-    focusAfterMore.current = null
-    document.querySelector<HTMLElement>(`[data-property-id="${id}"] a`)?.focus()
-  }, [visible])
+  // Long lists show 100 rows at a time; a new search, filter, sort, area or view starts again from the first batch.
+  const keys = listKeys({ filters, sortKey, area, view, tableSort })
+  const { visible, showMore } = useBatches(keys.batches, ordered, openId)
   // The open property: the map goes to it, and Previous / Next step through the list as it is shown now.
   const focus = useMemo(() => openPoint(properties, openId), [properties, openId])
   const neighbors = useMemo(() => neighborsOf(ordered, openId), [ordered, openId])
   const { types, communities } = useMemo(() => filterOptions(properties), [properties])
 
   // Back from a property returns to the same place in the list; a new search, filter or sort starts at the top.
-  useScrollMemory(listRef, `${filtersToParams(filters).toString()}|${sortKey}|${area ? boundsKey(area) : ''}|${view}`, !isPending && !error, {
+  useScrollMemory(listRef, keys.scroll, !isPending && !error, {
     scrollsWithPage: phone && view === 'list',
     stickyOffset: () => toggleRef.current?.offsetHeight ?? 0,
   })

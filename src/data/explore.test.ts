@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import fixture from '../test/fixture.json'
 import { normalizeRows, type RawRow } from './api'
-import { AREA_EMPTY_MESSAGE, NOTHING_MATCHES_MESSAGE, deriveResults, emptyMessage, filterOptions, neighborsOf, openPoint, type ResultsInput } from './explore'
+import { AREA_EMPTY_MESSAGE, NOTHING_MATCHES_MESSAGE, deriveResults, emptyMessage, filterOptions, listKeys, neighborsOf, openPoint, type ResultsInput } from './explore'
 import type { Property } from '../types'
 
 const properties = normalizeRows(fixture as RawRow[])
@@ -158,5 +158,43 @@ describe('openPoint and neighborsOf', () => {
     expect(neighborsOf(list, list[list.length - 1].id)).toEqual({ previous: list[list.length - 2], next: undefined })
     expect(neighborsOf(list, 'nope')).toEqual({})
     expect(neighborsOf(list, undefined)).toEqual({})
+  })
+})
+
+describe('listKeys', () => {
+  const input = { filters: none, sortKey: 'name' as const, area: null, view: 'map', tableSort: { column: 'name' as const, dir: 'asc' as const } }
+
+  it('names the list by its filters, sort, area and view', () => {
+    expect(listKeys(input).scroll).toBe('|name||map')
+    expect(listKeys({ ...input, filters: { ...none, query: 'a' }, sortKey: 'units', view: 'list' }).scroll).toBe('q=a|units||list')
+    expect(listKeys({ ...input, area: { south: 1, west: 2, north: 3, east: 4 } }).scroll).toContain('1.0000,2.0000,3.0000,4.0000')
+  })
+
+  it('changes for a new search, filter, sort, area or view', () => {
+    const a = listKeys(input)
+    for (const other of [
+      { ...input, filters: { ...none, query: 'x' } },
+      { ...input, sortKey: 'units' as const },
+      { ...input, area: { south: 1, west: 2, north: 3, east: 4 } },
+      { ...input, view: 'list' },
+    ]) {
+      expect(listKeys(other).scroll).not.toBe(a.scroll)
+      expect(listKeys(other).batches).not.toBe(a.batches)
+    }
+  })
+
+  it('re-sorting the table starts the batches over, but is not a different list for scroll position', () => {
+    const table = { ...input, view: 'table' }
+    const a = listKeys(table)
+    const b = listKeys({ ...table, tableSort: { column: 'units', dir: 'desc' } })
+    expect(b.scroll).toBe(a.scroll)
+    expect(b.batches).not.toBe(a.batches)
+    expect(b.batches).toBe(`${a.scroll}|units:desc`)
+  })
+
+  it('leaves the table sort out of the key for the other views', () => {
+    const a = listKeys(input)
+    const b = listKeys({ ...input, tableSort: { column: 'units', dir: 'desc' } })
+    expect(b.batches).toBe(a.batches)
   })
 })

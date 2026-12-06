@@ -1,8 +1,8 @@
 import type { Filters, Property } from '../types'
-import { applyFilters, uniqueSorted } from './filters'
-import { inBounds, rankByDistance, type Bounds, type LatLng } from './geo'
+import { applyFilters, filtersToParams, uniqueSorted } from './filters'
+import { boundsKey, inBounds, rankByDistance, type Bounds, type LatLng } from './geo'
 import { parseSort, sortProperties, type SortKey } from './sort'
-import { parseTableSort, sortByColumn, tableSortFromList, type TableSort } from './tableSort'
+import { parseTableSort, sortByColumn, tableSortFromList, tableSortToParam, type TableSort } from './tableSort'
 
 /** Why the list is empty, if it is. */
 export type EmptyState = 'none' | 'nothing-matches' | 'area-empty'
@@ -90,4 +90,18 @@ export function openPoint(properties: Property[], openId: string | undefined): {
 export function neighborsOf(ordered: Property[], openId: string | undefined): { previous?: Property; next?: Property } {
   const i = openId === undefined ? -1 : ordered.findIndex((x) => x.id === openId)
   return i < 0 ? {} : { previous: ordered[i - 1], next: ordered[i + 1] }
+}
+
+/**
+ * What makes one list different from another. `scroll` names the list for remembering where you were: a new search,
+ * filter, sort, map area or view starts at the top. `batches` is the same plus the table's sort, so re-sorting the table
+ * starts again from the first 100 rows. The table's sort is deliberately not part of `scroll`, as before: re-sorting
+ * does not send the scrolled table back to the top.
+ */
+export function listKeys(input: { filters: Filters; sortKey: SortKey; area: Bounds | null; view: string; tableSort: TableSort }): {
+  scroll: string
+  batches: string
+} {
+  const scroll = `${filtersToParams(input.filters).toString()}|${input.sortKey}|${input.area ? boundsKey(input.area) : ''}|${input.view}`
+  return { scroll, batches: `${scroll}|${input.view === 'table' ? tableSortToParam(input.tableSort) : ''}` }
 }
