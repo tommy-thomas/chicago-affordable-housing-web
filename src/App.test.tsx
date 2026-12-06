@@ -1047,3 +1047,127 @@ describe('landmark names', () => {
     for (const name of names) expect(landmarkWords).not.toContain((name ?? '').toLowerCase())
   })
 })
+
+// A safety net for the Explore page: its address handling and its error screen, which nothing else exercised.
+describe('the Explore page keeps your view, sort and settings', () => {
+  const original = window.matchMedia
+  const phone = (on: boolean) => {
+    window.matchMedia = vi.fn(
+      () => ({ matches: on, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList,
+    ) as typeof window.matchMedia
+  }
+  afterEach(() => {
+    window.matchMedia = original
+  })
+  const where = () => decodeURIComponent(screen.getByTestId('where').textContent ?? '')
+  const ready = () => screen.findByRole('heading', { name: new RegExp(`^${properties.length} propert`) })
+
+  describe('the Map and List buttons on a phone', () => {
+    it('start on Map, and List puts view=list in the address while Map takes it out again', async () => {
+      phone(true)
+      renderApp('/')
+      await ready()
+      const group = screen.getByRole('group', { name: 'View' })
+      const map = within(group).getByRole('button', { name: 'Map' })
+      const list = within(group).getByRole('button', { name: 'List' })
+      expect(map).toHaveAttribute('aria-pressed', 'true')
+      expect(list).toHaveAttribute('aria-pressed', 'false')
+      await userEvent.click(list)
+      expect(where()).toBe('/?view=list')
+      expect(list).toHaveAttribute('aria-pressed', 'true')
+      expect(map).toHaveAttribute('aria-pressed', 'false')
+      expect(document.querySelector('.explore')).toHaveClass('view-list')
+      await userEvent.click(map)
+      expect(where()).toBe('/')
+      expect(document.querySelector('.explore')).toHaveClass('view-map')
+    })
+
+    it('keep the sort and the filters while switching', async () => {
+      phone(true)
+      renderApp('/?sort=units&for=seniors')
+      await screen.findByRole('group', { name: 'View' })
+      await userEvent.click(screen.getByRole('button', { name: 'List' }))
+      expect(where()).toContain('sort=units')
+      expect(where()).toContain('for=seniors')
+      expect(where()).toContain('view=list')
+      await userEvent.click(screen.getByRole('button', { name: 'Map' }))
+      expect(where()).toContain('sort=units')
+      expect(where()).toContain('for=seniors')
+      expect(where()).not.toContain('view=')
+    })
+  })
+
+  describe('changing a filter or the search', () => {
+    it('stays on the List view and keeps the sort on a phone', async () => {
+      phone(true)
+      renderApp('/?view=list&sort=units')
+      await screen.findByRole('group', { name: 'View' })
+      await userEvent.type(screen.getByRole('searchbox'), 'a')
+      expect(where()).toContain('view=list')
+      expect(where()).toContain('sort=units')
+      expect(where()).toContain('q=a')
+    })
+
+    it('stays in the table and keeps both sorts on a larger screen', async () => {
+      phone(false)
+      renderApp('/?view=table&sort=units&tsort=units%3Aasc')
+      await screen.findByRole('table')
+      await userEvent.type(screen.getByRole('searchbox'), 'a')
+      expect(where()).toContain('view=table')
+      expect(where()).toContain('sort=units')
+      expect(where()).toContain('tsort=units:asc')
+      expect(where()).toContain('q=a')
+    })
+
+    it('drops a map area but keeps the view', async () => {
+      phone(true)
+      renderApp('/?view=list&area=10,10,11,11')
+      await screen.findByRole('group', { name: 'View' })
+      await userEvent.type(screen.getByRole('searchbox'), 'a')
+      expect(where()).toContain('view=list')
+      expect(where()).not.toContain('area=')
+    })
+  })
+
+  describe('a table sorted by distance with no location', () => {
+    it('falls back to the name order, with no Distance column, instead of an unsorted table', async () => {
+      phone(false)
+      renderApp('/?view=table&tsort=distance%3Aasc')
+      const table = await screen.findByRole('table')
+      expect(within(table).queryByRole('columnheader', { name: /Distance/ })).toBeNull()
+      expect(within(table).getByRole('columnheader', { name: /^Name/ })).toHaveAttribute('aria-sort', 'ascending')
+      const names = within(table).getAllByRole('rowheader').map((h) => h.textContent ?? '')
+      expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })))
+    })
+  })
+
+  describe('when the housing data cannot be loaded', () => {
+    afterEach(async () => {
+      const { getDb } = await import('./data/db')
+      await (await getDb()).clear('cache')
+    })
+
+    it('says so, and "Try again" loads it', async () => {
+      // An earlier visit may have left a saved copy, which would be used instead of an error.
+      const { getDb } = await import('./data/db')
+      await (await getDb()).clear('cache')
+      vi.mocked(fetchProperties).mockRejectedValue(new Error('portal down'))
+      renderApp('/')
+      const alert = await screen.findByRole('alert')
+      expect(alert).toHaveTextContent('Could not load housing data: portal down')
+      vi.mocked(fetchProperties).mockResolvedValue(properties)
+      await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }))
+      await ready()
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('uses the saved copy instead of showing an error, when there is one', async () => {
+      const { writeCache } = await import('./data/db')
+      await writeCache(properties)
+      vi.mocked(fetchProperties).mockRejectedValue(new Error('portal down'))
+      renderApp('/')
+      await ready()
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+  })
+})
