@@ -14,15 +14,16 @@ import { LazyPropertyMap } from '../components/LazyPropertyMap'
 import { PropertyPanel } from '../components/PropertyPanel'
 import type { OpenedFrom } from '../components/PropertyLink'
 import { PHONE_WIDTH } from '../data/layout'
-import { boundsKey, formatArea, inBounds, parseArea, rankByDistance, type Bounds } from '../data/geo'
-import { parseSort, sortProperties, type SortKey } from '../data/sort'
+import { boundsKey, formatArea, parseArea, type Bounds } from '../data/geo'
+import { type SortKey } from '../data/sort'
+import { NOTHING_MATCHES_MESSAGE, deriveResults, emptyMessage, filterOptions, neighborsOf, openPoint } from '../data/explore'
 import { visibleCount } from '../data/paging'
 import { ShowMore } from '../components/ShowMore'
 import { EmptyResults } from '../components/EmptyResults'
 import { announce } from '../data/announce'
 import { csvFilename, downloadCsv, propertiesToCsv } from '../data/csv'
-import { parseTableSort, sortAnnouncement, sortByColumn, tableSortFromList, tableSortToParam, type TableSort } from '../data/tableSort'
-import { applyFilters, filtersToParams, parseFilters, uniqueSorted } from '../data/filters'
+import { sortAnnouncement, tableSortToParam, type TableSort } from '../data/tableSort'
+import { filtersToParams, parseFilters } from '../data/filters'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAbovePanes } from '../hooks/useAbovePanes'
@@ -60,13 +61,8 @@ export function ExplorePage() {
   const filters = useMemo(() => parseFilters(params), [params])
 
   const properties = useMemo(() => data ?? [], [data])
-  const filtered = useMemo(() => applyFilters(properties, filters), [properties, filters])
-  const nearMe = useNearMe()
   // The location itself is never stored or put in the URL.
-  const distances = useMemo(
-    () => (nearMe.location ? new Map(rankByDistance(filtered, nearMe.location).map((r) => [r.property.id, r.miles])) : undefined),
-    [filtered, nearMe.location],
-  )
+  const nearMe = useNearMe()
   // The map area lives in the address, so a refresh or a shared link keeps it. Replacing (not adding) entries keeps Back
   // from stepping through every area the person tried.
   const area = useMemo(() => parseArea(params.get('area')), [params])
@@ -84,19 +80,14 @@ export function ExplorePage() {
     [setParams],
   )
   const { canSearchArea, applyArea, clearArea, resetViewport, onUserMove } = useMapArea(area, setArea)
-  // The table has no map to move, so a map area does not apply to it.
-  const inArea = useMemo(() => (area && !table ? filtered.filter((p) => inBounds(p, area)) : filtered), [filtered, area, table])
-  // With a location, nearest first is the natural default; otherwise A-Z. Choosing a sort overrides it.
-  const requestedSort = parseSort(params.get('sort'))
-  const sortKey: SortKey = requestedSort && (requestedSort !== 'nearest' || distances) ? requestedSort : distances ? 'nearest' : 'name'
-  const shown = useMemo(() => sortProperties(inArea, sortKey, distances), [inArea, sortKey, distances])
-  // The table's own order: clicking a column heading sorts by it; until then it follows the list's order.
-  const requestedTableSort = parseTableSort(params.get('tsort'))
-  const tableSort: TableSort =
-    requestedTableSort && (requestedTableSort.column !== 'distance' || distances) ? requestedTableSort : tableSortFromList(sortKey)
-  const tableRows = useMemo(() => (table ? sortByColumn(shown, tableSort, distances) : shown), [table, shown, tableSort, distances])
-  // Previous / Next follow whichever order is on screen.
-  const ordered = table ? tableRows : shown
+  // What to show: the filtered places, the ones inside the map area, their order, the table's order, and why the list
+  // is empty if it is. All the rules live in data/explore.ts.
+  const sortParam = params.get('sort')
+  const tsortParam = params.get('tsort')
+  const { filtered, distances, sortKey, shown, tableSort, tableRows, ordered, emptyState } = useMemo(
+    () => deriveResults({ properties, filters, location: nearMe.location, area, table, sortParam, tsortParam }),
+    [properties, filters, nearMe.location, area, table, sortParam, tsortParam],
+  )
   // Long lists show a batch at a time. A new search, filter, sort, area or view starts again from the first batch; the
   // open property is always included, so its row is there when the details close.
   const listKey = `${filtersToParams(filters).toString()}|${sortKey}|${area ? boundsKey(area) : ''}|${view}|${table ? tableSortToParam(tableSort) : ''}`
@@ -119,16 +110,9 @@ export function ExplorePage() {
     document.querySelector<HTMLElement>(`[data-property-id="${id}"] a`)?.focus()
   }, [visible])
   // The open property: the map goes to it, and Previous / Next step through the list as it is shown now.
-  const focus = useMemo(() => {
-    const p = openId === undefined ? undefined : properties.find((x) => x.id === openId)
-    return p && p.lat !== null && p.lng !== null ? { id: p.id, lat: p.lat, lng: p.lng } : null
-  }, [properties, openId])
-  const neighbors = useMemo(() => {
-    const i = openId === undefined ? -1 : ordered.findIndex((x) => x.id === openId)
-    return i < 0 ? {} : { previous: ordered[i - 1], next: ordered[i + 1] }
-  }, [ordered, openId])
-  const types = useMemo(() => uniqueSorted(properties.map((p) => p.propertyType)), [properties])
-  const communities = useMemo(() => uniqueSorted(properties.map((p) => p.communityArea)), [properties])
+  const focus = useMemo(() => openPoint(properties, openId), [properties, openId])
+  const neighbors = useMemo(() => neighborsOf(ordered, openId), [ordered, openId])
+  const { types, communities } = useMemo(() => filterOptions(properties), [properties])
 
   // Back from a property returns to the same place in the list; a new search, filter or sort starts at the top.
   useScrollMemory(listRef, `${filtersToParams(filters).toString()}|${sortKey}|${area ? boundsKey(area) : ''}|${view}`, !isPending && !error, {
@@ -221,15 +205,12 @@ export function ExplorePage() {
     setParams(p, { replace: true })
   }
 
-  // What to say, along with the count, when there is nothing to show.
-  const emptyMessage =
-    shown.length > 0 ? '' : filtered.length === 0 ? 'No properties match your search and filters.' : area !== null && !table ? 'No properties in this map area.' : ''
   const empty = (
     <EmptyResults
-      nothingMatches={filtered.length === 0}
+      nothingMatches={emptyState === 'nothing-matches'}
       canReset={canReset}
       onReset={reset}
-      areaActive={area !== null && !table}
+      areaActive={emptyState === 'area-empty'}
       onShowAll={clearArea}
     />
   )
@@ -267,7 +248,7 @@ export function ExplorePage() {
           total={properties.length}
           onChange={update}
           showBar={phone}
-          emptyMessage={emptyMessage}
+          emptyMessage={emptyMessage(emptyState)}
           aside={!phone && <ViewSwitch layout={table ? 'table' : 'panes'} onChange={setLayout} />}
         />
       </div>
@@ -277,7 +258,7 @@ export function ExplorePage() {
             <TableToolbar count={shown.length} onDownload={() => downloadCsv(propertiesToCsv(tableRows), csvFilename())}>
               {searchBar(
                 'list',
-                <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact emptyMessage={emptyMessage} />,
+                <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact emptyMessage={emptyMessage(emptyState)} />,
               )}
             </TableToolbar>
             <div className="table-scroll" id="results" ref={listRef} tabIndex={-1}>
@@ -300,7 +281,7 @@ export function ExplorePage() {
           </a>
           <div className="pane pane-map" inert={modal}>
             {filtered.length === 0 && (
-            <p className="map-empty">No properties match your search and filters. Change or reset them to see pins.</p>
+            <p className="map-empty">{NOTHING_MATCHES_MESSAGE} Change or reset them to see pins.</p>
           )}
           <LazyPropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} focus={focus} highlight viewArea={area} />
             <AreaControl canSearch={canSearchArea} active={area !== null} count={shown.length} onSearch={applyArea} onClear={clearArea} />
@@ -318,7 +299,7 @@ export function ExplorePage() {
               {!phone &&
                 searchBar(
                   'list',
-                  <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact emptyMessage={emptyMessage} />,
+                  <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact emptyMessage={emptyMessage(emptyState)} />,
                 )}
             </ListHeader>
             <PropertyList properties={shown.slice(0, visible)} distances={distances} selectedId={openId} empty={empty} />

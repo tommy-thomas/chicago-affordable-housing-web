@@ -1,3 +1,5 @@
+import { AREA_EMPTY_MESSAGE, NOTHING_MATCHES_MESSAGE } from '../data/explore'
+
 interface Props {
   /** The search and filters match nothing at all. */
   nothingMatches: boolean
@@ -14,7 +16,7 @@ export function EmptyResults({ nothingMatches, canReset, onReset, areaActive, on
   if (nothingMatches) {
     return (
       <div className="empty empty-results">
-        <p>No properties match your search and filters.</p>
+        <p>{NOTHING_MATCHES_MESSAGE}</p>
         {canReset && (
           <button type="button" onClick={onReset}>
             Reset search and filters
@@ -26,7 +28,7 @@ export function EmptyResults({ nothingMatches, canReset, onReset, areaActive, on
   if (areaActive) {
     return (
       <div className="empty empty-results">
-        <p>No properties in this map area.</p>
+        <p>{AREA_EMPTY_MESSAGE}</p>
         <button type="button" onClick={onShowAll}>
           Show all properties
         </button>
