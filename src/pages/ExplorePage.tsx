@@ -14,7 +14,8 @@ import { LazyPropertyMap } from '../components/LazyPropertyMap'
 import { PropertyPanel } from '../components/PropertyPanel'
 import type { OpenedFrom } from '../components/PropertyLink'
 import { PHONE_WIDTH } from '../data/layout'
-import { boundsKey, formatArea, parseArea, type Bounds } from '../data/geo'
+import { boundsKey, parseArea, type Bounds } from '../data/geo'
+import { readView, withArea, withFilters, withLayout, withSort, withTableSort, withView } from '../data/exploreAddress'
 import { type SortKey } from '../data/sort'
 import { NOTHING_MATCHES_MESSAGE, deriveResults, emptyMessage, filterOptions, neighborsOf, openPoint } from '../data/explore'
 import { visibleCount } from '../data/paging'
@@ -54,10 +55,10 @@ export function ExplorePage() {
   // The panes only exist once the data has loaded, so wait for that: the effect has to run after they are on the page.
   useAbovePanes(exploreRef, panesRef, !phone && !isPending && !error)
   const [params, setParams] = useSearchParams()
-  // The table is for larger screens; a phone that opens a table link gets the map.
-  const wantsTable = params.get('view') === 'table'
-  const table = wantsTable && !phone
-  const view = table ? 'table' : params.get('view') === 'list' ? 'list' : 'map'
+  // Which view the address asks for (a phone that opens a table link gets the map). The rules for reading and changing
+  // the address live in data/exploreAddress.ts.
+  const view = readView(params, phone)
+  const table = view === 'table'
   const filters = useMemo(() => parseFilters(params), [params])
 
   const properties = useMemo(() => data ?? [], [data])
@@ -66,19 +67,7 @@ export function ExplorePage() {
   // The map area lives in the address, so a refresh or a shared link keeps it. Replacing (not adding) entries keeps Back
   // from stepping through every area the person tried.
   const area = useMemo(() => parseArea(params.get('area')), [params])
-  const setArea = useCallback(
-    (next: Bounds | null) =>
-      setParams(
-        (prev) => {
-          const p = new URLSearchParams(prev)
-          if (next) p.set('area', formatArea(next))
-          else p.delete('area')
-          return p
-        },
-        { replace: true },
-      ),
-    [setParams],
-  )
+  const setArea = useCallback((next: Bounds | null) => setParams((prev) => withArea(prev, next), { replace: true }), [setParams])
   const { canSearchArea, applyArea, clearArea, resetViewport, onUserMove } = useMapArea(area, setArea)
   // What to show: the filtered places, the ones inside the map area, their order, the table's order, and why the list
   // is empty if it is. All the rules live in data/explore.ts.
@@ -167,43 +156,19 @@ export function ExplorePage() {
     </SearchBar>
   )
 
-  const withKept = (p: URLSearchParams) => {
-    if (view === 'list' || view === 'table') p.set('view', view)
-    const sort = params.get('sort')
-    if (sort) p.set('sort', sort)
-    const tsort = params.get('tsort')
-    if (tsort) p.set('tsort', tsort)
-    return p
-  }
   const update = (next: Filters) => {
-    // The new address below leaves the map area out; just forget the pending "Search this area" offer.
+    // The new address leaves the map area out; just forget the pending "Search this area" offer.
     resetViewport()
-    setParams(withKept(filtersToParams(next)), { replace: true })
+    setParams(withFilters(params, next, view), { replace: true })
   }
-  const setSort = (sort: SortKey) => {
-    const p = new URLSearchParams(params)
-    p.set('sort', sort)
-    setParams(p, { replace: true })
-  }
+  const setSort = (sort: SortKey) => setParams(withSort(params, sort), { replace: true })
   const setTableSort = (next: TableSort) => {
-    const p = new URLSearchParams(params)
-    p.set('tsort', tableSortToParam(next))
-    setParams(p, { replace: true })
+    setParams(withTableSort(params, next), { replace: true })
     // Re-sorting makes no sound of its own, so say it.
     announce(sortAnnouncement(next))
   }
-  const setLayout = (layout: 'panes' | 'table') => {
-    const p = new URLSearchParams(params)
-    if (layout === 'table') p.set('view', 'table')
-    else p.delete('view')
-    setParams(p, { replace: true })
-  }
-  const setView = (v: 'map' | 'list') => {
-    const p = new URLSearchParams(params)
-    if (v === 'list') p.set('view', 'list')
-    else p.delete('view')
-    setParams(p, { replace: true })
-  }
+  const setLayout = (layout: 'panes' | 'table') => setParams(withLayout(params, layout), { replace: true })
+  const setView = (v: 'map' | 'list') => setParams(withView(params, v), { replace: true })
 
   const empty = (
     <EmptyResults

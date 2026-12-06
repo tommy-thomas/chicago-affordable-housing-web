@@ -1141,6 +1141,22 @@ describe('the Explore page keeps your view, sort and settings', () => {
     })
   })
 
+  describe('the Map and list and Table buttons on a larger screen', () => {
+    it('keep the filters, the group and the sort while switching, and put view=table in and out', async () => {
+      phone(false)
+      renderApp('/?for=seniors&sort=units')
+      await screen.findByRole('button', { name: 'Table' })
+      await userEvent.click(screen.getByRole('button', { name: 'Table' }))
+      expect(where()).toContain('view=table')
+      expect(where()).toContain('for=seniors')
+      expect(where()).toContain('sort=units')
+      await userEvent.click(screen.getByRole('button', { name: 'Map and list' }))
+      expect(where()).not.toContain('view=')
+      expect(where()).toContain('for=seniors')
+      expect(where()).toContain('sort=units')
+    })
+  })
+
   describe('when the housing data cannot be loaded', () => {
     afterEach(async () => {
       const { getDb } = await import('./data/db')
