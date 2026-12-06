@@ -5,42 +5,62 @@ A website for browsing affordable rental housing developments in Chicago, live a
 [City of Chicago Data Portal](https://data.cityofchicago.org/Community-Economic-Development/Affordable-Rental-Housing-Developments/s6ha-ppgi/about_data).
 
 ## Features
-- Map of all developments (Leaflet + OpenStreetMap, with a satellite layer), with marker clustering
-- Search by name, address, zip code, community area or manager. Street words match either way ("South Michigan Avenue" finds "S. Michigan Ave.")
-- Sort by name, most units, fewest units, or nearest. "Search this area" limits the list to what is on the map after you move it, and the list keeps your place when you come back from a property
-- "Near me" sorts by distance and shows your position on the map. Your location is held in memory only while the app is open: it is never saved, put in the URL, or sent anywhere
-- Each row shows a colored type badge, the unit count in bold, and a Call button that dials the property (extensions are shown as text, since phone links cannot dial them)
-- Plain-language explanations of each property type and a "How to apply" section
-- Filter by property type and community area; filters live in the URL so views are shareable
-- A property's details open beside the map on a computer (a full-screen sheet on a phone), so the map, list, filters and your place stay exactly as they were. Closing returns focus to where you were; links to a property still work
-- Favorites and personal notes, saved in your browser (IndexedDB). Nothing is sent to a server.
-- Data is cached locally, so the app still loads if the portal is unreachable
+- **Map** of all developments (Leaflet + OpenStreetMap, with a satellite layer) with marker clustering. The map code loads on demand, so pages without a map stay light.
+- **Three ways to look**: map and list together (larger screens), a sortable **table with CSV download** (larger screens), and Map / List buttons on a phone. Long lists show 100 rows at a time with a "Show more" button.
+- **Search** by name, address, zip code, community area or manager. Street words match either way ("South Michigan Avenue" finds "S. Michigan Ave."). **Sort** by name, most units, fewest units, or nearest. "Search this area" limits the list to what is on the map, and the area is kept in the address.
+- **Near me** sorts by distance and shows your position on the map. Your location is held in memory only: it is never saved, put in the address, or sent anywhere.
+- **Filters** in plain words ("Housing for": limited income, seniors, supportive services, veterans, people with disabilities or experiencing homelessness, artists, single-room, different generations), by property type, and by community area. All of them live in the address, so a view can be shared.
+- **Property details** open beside the map on a computer (a full-screen sheet on a phone). The map zooms to the property, its pin and its row light up together, and Previous / Next step through the list. Each property has a "Report a problem with this listing" link that pre-fills a public GitHub issue.
+- **Plain-language explanations** of each property type, and a "How to apply" section. The City's data has no rents, bedrooms, income limits or availability, and the website says so.
+- **Favorites, notes and progress** (Interested, Called, Applied, On a waitlist, You were approved, You were denied, Not pursuing, with a date), kept in your browser. There is a printable list (with an option to include notes) and a backup you can export and import. The browser is asked to keep this data, and saved places are followed if the City renames them. Nothing is sent to a server.
+- **Works offline after the first visit and can be installed** on a phone or computer (web app manifest and a service worker). The City's data is cached locally, so the list still loads if the portal is unreachable.
+- **Accessible**: skip links, focus handling, spoken updates for changes that otherwise make no sound, 44px touch targets, light and dark themes, automated axe checks, and a VoiceOver script in [docs/voiceover-check.md](docs/voiceover-check.md).
 
 See [ROADMAP.md](ROADMAP.md) for what has been built and what is planned next.
 
+## Settings in the address
+The address holds the settings, so a link reproduces a view (the website uses hash routing: `/#/?...`).
+
+| Parameter | Meaning |
+|---|---|
+| `q` | search text |
+| `type` | property type (can repeat) |
+| `community` | community area (can repeat) |
+| `for` | "Housing for" group, such as `seniors` (can repeat) |
+| `view` | `list` (phone) or `table` (larger screens); no value means the map |
+| `sort` | `name`, `units`, `units-asc` or `nearest` |
+| `tsort` | table sort, `column:asc` or `column:desc` |
+| `area` | map area, `south,west,north,east` |
+
+A property is `/#/property/<id>`; the id is a hash of its name and address.
+
 ## Stack
-React, TypeScript, Vite, React Router, TanStack Query, react-leaflet, `idb`, Vitest.
+React, TypeScript, Vite, React Router (hash routing), TanStack Query, react-leaflet, Headless UI, `idb` (IndexedDB), Vitest with Testing Library and axe-core, oxlint.
 No API keys are needed.
 
 ## Development
 ```bash
 npm install
-npm run dev      # start the dev server
-npm test         # run unit tests
+npm run dev                  # start the dev server
+npm test                     # run unit tests
+npx vitest run --coverage    # with a coverage report (the coverage/ folder is not committed)
 npm run lint
-npm run build    # production build in dist/ (static files)
+npm run build                # production build in dist/ (static files)
+npm run preview              # serve the production build locally
 ```
 
-The build uses relative paths and hash routing, so `dist/` can be hosted on any static host (GitHub Pages, Netlify, etc.).
+The build uses relative paths and hash routing, so `dist/` can be hosted on any static host.
+
+Where things are: `src/pages` (the Explore, Favorites and Info pages), `src/components`, `src/hooks`, and `src/data` (plain functions with no React: filtering, sorting, the address rules in `exploreAddress.ts`, the results in `explore.ts`, storage in `db.ts`, backups, CSV). `public/sw.js` is the service worker.
 
 ## Deployment
-The site is hosted on Firebase Hosting. Pushes to `main` deploy to the live site and pull requests get a preview URL
-(`.github/workflows/firebase-hosting-*.yml`). Each workflow builds the app, then deploys `dist/` using the settings in
-`firebase.json` and `.firebaserc`. The deploy credentials are stored as a GitHub Actions secret, not in the repo.
+The website is hosted on Firebase Hosting at https://chicagohousingfinder.org (`www` forwards to it). The older `chicagoaffordablehousing.web.app` address still works. Pushes to `main` deploy to the live site and pull requests get a preview URL (`.github/workflows/firebase-hosting-*.yml`). Each workflow builds the app, then deploys `dist/` using the settings in `firebase.json` and `.firebaserc`. The deploy credentials are stored as a GitHub Actions secret, not in the repo. The service worker and the install settings are served with `no-cache` so updates arrive.
 
 ## Data notes
 The portal's `property_type` values are inconsistent (for example "Multfamily", "Mutifamily"). `src/data/api.ts`
-groups them into a smaller set of categories; the original value is kept as `propertyTypeRaw`.
+groups them into a smaller set of categories; the original value is kept as `propertyTypeRaw`. The footer shows when the City's data file last changed (the `Last-Modified` header of the same response that delivers the data).
+
+Saved data lives in the browser's IndexedDB database `chicago-affordable-housing` (stores: `cache`, `favorites`, `notes`, `tracking`, `known`). That name, and the identifier inside backup files, keep the website's earlier name on purpose, so nothing saved is lost.
 
 ## Disclaimer
 Not affiliated with or endorsed by the City of Chicago. The data is not a complete list of affordable housing in
