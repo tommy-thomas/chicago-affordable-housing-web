@@ -9,6 +9,16 @@ The plan, in order:
 3. **Test, fix and refactor.** Step 1 of the Explore page work is done: tests now cover the phone Map and List buttons, keeping the view and sorts when a filter changes, the "could not load" screen with "Try again", and a table sorted by distance with no location (the page is at 100% of lines). Step 2 is done too: the results (filtered, in the map area, in order, the table's order, and why the list is empty) are worked out by plain functions in `src/data/explore.ts`, with their own tests, and the empty state is decided once. Step 3 is done as well: reading and changing the address (view, filters, sort, table sort, map area) is in `src/data/exploreAddress.ts` as plain functions with their own tests. Step 4 is done: showing 100 rows at a time is a hook (`src/hooks/useBatches.ts`) and the keys that name a list (for the scroll position and for the batches) come from one function in `src/data/explore.ts`. Step 5 is done: closing the details and returning focus is a hook (`src/hooks/useDetails.ts`), with the rule for where closing goes in `detailsCloseTarget`. Next: split the drawing into map-and-list and table pieces, in small steps with the tests passing after each. Still open from the audit: tests for the backup export, editing and deleting notes, the offline fallback for loading data, and the filters panel.
 4. **Plan the Spanish version.** First a written plan (which text, how it is stored, who reviews the eligibility wording, how the language is chosen and remembered); then build it. The property-type explanations and "How to apply" text describe eligibility, so a fluent reviewer must approve them before they ship.
 
+## Making it more useful
+Ideas for people looking for housing and for people who help them (caseworkers, housing counselors), roughly in order of value. The website is best at turning the City's list into a shortlist and keeping track of calls and applications; it cannot say what is available.
+1. **Try it with real users first.** Have two or three housing counselors or caseworkers use it for ten minutes each, then reorder this list.
+2. **Spanish.** See the plan above; a fluent reviewer approves the eligibility wording before it ships.
+3. **A "before you call" checklist for each place.** Questions to ask, documents to gather (ID, proof of income) and whether there is a waitlist; it prints with the list.
+4. **Links to the official routes for housing help.** The Chicago Housing Authority's waitlists and vouchers, 211, and legal-aid and tenant-rights resources.
+5. **A one-page printout for one place or a short list,** with address, phone, type and questions to ask, so a caseworker can hand it over without any saved data.
+6. **Better data.** Federal low-income housing data has unit counts and sometimes income limits. It would need care so the website never implies that someone qualifies.
+7. **A shared-computer warning and a "clear my saved data" button,** for libraries and office computers.
+
 ## Later, if wanted
 - Share a whole saved list, and compare two or three places side by side.
 - Reminders. These need a server or notification permission, so they are skipped for now.
