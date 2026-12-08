@@ -4,9 +4,11 @@ import { TypeGlossary } from '../components/TypeGlossary'
 import { ExternalLink } from '../components/ExternalLink'
 import { feedbackUrl } from '../data/feedback'
 import { TYPE_INFO } from '../data/propertyTypes'
+import { useT } from '../i18n/useLanguage'
 
 export function InfoPage() {
-  useDocumentTitle('Information')
+  const t = useT()
+  useDocumentTitle(t.titles.info)
   return (
     <div className="page prose">
       <h1>Information</h1>

@@ -77,7 +77,13 @@ textarea, select { width: 100%; padding: 0.4rem; border: 1px solid var(--muted);
   font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; text-transform: uppercase;
   letter-spacing: 0.04em; text-decoration: none; color: var(--white);
 }
+.header-links { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
 .app-header nav { display: flex; gap: 1.2rem; }
+.app-header .language-switch {
+  background: transparent; color: var(--white); border: 1px solid var(--white); border-radius: 4px;
+  padding: 0.2rem 0.7rem; font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; letter-spacing: 0.04em;
+}
+.app-header .language-switch:hover:not(:disabled) { background: var(--white); color: var(--black); }
 .app-header nav a {
   font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; text-transform: uppercase;
   letter-spacing: 0.04em; text-decoration: none; color: var(--white);
@@ -237,7 +243,7 @@ main:focus, .pane-list:focus, .table-scroll:focus { outline: none; }
 /* Touch screens: make the main controls at least 44px tall so they are easy to hit with a thumb. */
 @media (pointer: coarse) {
   .view-toggle button, .near-me, .filters-bar button, .search-input, .filters-toggle { min-height: 44px; }
-  .app-header nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .app-header nav a, .app-header .language-switch { display: inline-flex; align-items: center; min-height: 44px; }
   .combo-input { min-height: 44px; }
   .combo-option { min-height: 44px; }
   .glossary summary { display: flex; align-items: center; min-height: 44px; }

@@ -8,20 +8,24 @@ import { SITE_NAME } from './data/site'
 import { screenOf, shouldScrollToTop } from './data/navigation'
 import { SiteFooter } from './components/SiteFooter'
 import { Announcer } from './components/Announcer'
+import { LanguageSwitch } from './components/LanguageSwitch'
+import { useT } from './i18n/useLanguage'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useDocumentTitle } from './hooks/useDocumentTitle'
 
 function NotFound() {
-  useDocumentTitle('Page not found')
+  const t = useT()
+  useDocumentTitle(t.notFound.title)
   return (
     <div className="page">
-      <h1>Page not found</h1>
-      <p>We could not find that page. Try the map or your favorites using the links at the top.</p>
+      <h1>{t.notFound.title}</h1>
+      <p>{t.notFound.body}</p>
     </div>
   )
 }
 
 export default function App() {
+  const t = useT()
   const mainRef = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const navigationType = useNavigationType()
@@ -57,17 +61,20 @@ export default function App() {
           mainRef.current?.focus()
         }}
       >
-        Skip to main content
+        {t.site.skipToMain}
       </a>
       <header className="app-header" inert={behindPhoneSheet}>
         <NavLink to="/" className="brand">
           {SITE_NAME}
         </NavLink>
-        <nav aria-label="Primary">
-          <NavLink to="/" end>Explore</NavLink>
-          <NavLink to="/favorites">Favorites</NavLink>
-          <NavLink to="/info">Info</NavLink>
-        </nav>
+        <div className="header-links">
+          <nav aria-label={t.site.primaryNav}>
+            <NavLink to="/" end>{t.nav.explore}</NavLink>
+            <NavLink to="/favorites">{t.nav.favorites}</NavLink>
+            <NavLink to="/info">{t.nav.info}</NavLink>
+          </nav>
+          <LanguageSwitch />
+        </div>
       </header>
       <main id="main" ref={mainRef} tabIndex={-1}>
         <Routes>

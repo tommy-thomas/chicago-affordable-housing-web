@@ -10,9 +10,11 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useFavorites } from '../hooks/useFavorites'
 import { useProperties } from '../hooks/useProperties'
 import { useTracking } from '../hooks/useTracking'
+import { useT } from '../i18n/useLanguage'
 import type { Note } from '../types'
 
 export function FavoritesPage() {
+  const t = useT()
   const { data, isPending, error } = useProperties()
   const { ids } = useFavorites()
   const { byId } = useTracking()
@@ -24,7 +26,7 @@ export function FavoritesPage() {
   const statusId = useId()
   const sortId = useId()
   const notesId = useId()
-  useDocumentTitle('Favorites')
+  useDocumentTitle(t.titles.favorites)
 
   // Notes are only needed for the printout.
   useEffect(() => {

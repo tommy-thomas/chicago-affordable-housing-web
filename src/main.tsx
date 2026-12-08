@@ -7,6 +7,7 @@ import { registerServiceWorker } from './pwa'
 import { FavoritesProvider } from './hooks/FavoritesProvider'
 import { TrackingProvider } from './hooks/TrackingProvider'
 import { NearMeProvider } from './hooks/NearMeProvider'
+import { LanguageProvider } from './i18n/LanguageProvider'
 import '@fontsource-variable/big-shoulders/wght.css'
 import '@fontsource-variable/roboto/wght.css'
 import '@fontsource-variable/lora/wght.css'
@@ -18,16 +19,18 @@ registerServiceWorker()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <FavoritesProvider>
-        <TrackingProvider>
-          <NearMeProvider>
-            <HashRouter>
-              <App />
-            </HashRouter>
-          </NearMeProvider>
-        </TrackingProvider>
-      </FavoritesProvider>
-    </QueryClientProvider>
+    <LanguageProvider>
+      <QueryClientProvider client={queryClient}>
+        <FavoritesProvider>
+          <TrackingProvider>
+            <NearMeProvider>
+              <HashRouter>
+                <App />
+              </HashRouter>
+            </NearMeProvider>
+          </TrackingProvider>
+        </FavoritesProvider>
+      </QueryClientProvider>
+    </LanguageProvider>
   </StrictMode>,
 )

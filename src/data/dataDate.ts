@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { localeOf, type Language } from '../i18n/languages'
 
 const KEY = 'chicago-affordable-housing:data-date'
 
@@ -10,8 +11,8 @@ export function parseHttpDate(header: string | null): string | null {
 }
 
 /** "June 2, 2025", as the date was in Chicago, wherever the person is reading it. */
-export function formatDataDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Chicago' })
+export function formatDataDate(iso: string, language: Language = 'en'): string {
+  return new Date(iso).toLocaleDateString(localeOf(language), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Chicago' })
 }
 
 function read(): string | null {

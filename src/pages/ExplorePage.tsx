@@ -26,6 +26,7 @@ import { parseFilters } from '../data/filters'
 import { useBatches } from '../hooks/useBatches'
 import { useDetails } from '../hooks/useDetails'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useT } from '../i18n/useLanguage'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAbovePanes } from '../hooks/useAbovePanes'
 import { useMapArea } from '../hooks/useMapArea'
@@ -35,10 +36,11 @@ import { useProperties } from '../hooks/useProperties'
 import type { Filters } from '../types'
 
 export function ExplorePage() {
+  const t = useT()
   const { data, isPending, error, refetch } = useProperties()
   const { openId, closeDetails } = useDetails()
   const openName = data?.find((x) => x.id === openId)?.name
-  useDocumentTitle(openId !== undefined ? (openName ?? 'Property not found') : 'Find affordable housing')
+  useDocumentTitle(openId !== undefined ? (openName ?? t.titles.propertyNotFound) : t.titles.explore)
   const listRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLDivElement>(null)
   const exploreRef = useRef<HTMLDivElement>(null)
