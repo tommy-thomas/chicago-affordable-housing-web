@@ -30,7 +30,7 @@ const cases: [string, () => React.ReactElement][] = [
   )],
   ['SearchBar (idle)', () => <SearchBar query="" onQuery={noop} nearMeStatus="idle" nearMeError={null} onNearMe={noop} onClearNearMe={noop} />],
   ['SearchBar (active)', () => <SearchBar query="main" onQuery={noop} nearMeStatus="ready" nearMeError={null} onNearMe={noop} onClearNearMe={noop} />],
-  ['SearchBar (error)', () => <SearchBar query="" onQuery={noop} nearMeStatus="error" nearMeError="Location access was blocked." onNearMe={noop} onClearNearMe={noop} />],
+  ['SearchBar (error)', () => <SearchBar query="" onQuery={noop} nearMeStatus="error" nearMeError="denied" onNearMe={noop} onClearNearMe={noop} />],
   ['CommunityCombobox with selections', () => <CommunityCombobox communities={['Loop', 'Avondale']} selected={['Loop']} onChange={noop} />],
   ['TypeGlossary open', () => <TypeGlossary types={Object.keys(TYPE_INFO)} defaultOpen />],
   ['HowToApply', () => <HowToApply />],

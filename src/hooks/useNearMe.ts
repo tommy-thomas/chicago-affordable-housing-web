@@ -3,19 +3,18 @@ import type { LatLng } from '../data/geo'
 
 export type NearMeStatus = 'idle' | 'locating' | 'ready' | 'error'
 
+/** Why finding the location failed. Said in the reader's language where it is shown. */
+export type NearMeError = 'denied' | 'unavailable' | 'timeout' | 'unsupported'
+
 interface State {
   status: NearMeStatus
   location: LatLng | null
-  error: string | null
+  error: NearMeError | null
 }
 
 const IDLE: State = { status: 'idle', location: null, error: null }
 
-const MESSAGES: Record<number, string> = {
-  1: "Location access was blocked. Allow it in your browser's site settings, or search by address or zip code instead.",
-  2: "Your location couldn't be determined. Try again, or search by address or zip code instead.",
-  3: 'Finding your location took too long. Try again, or search by address or zip code instead.',
-}
+const ERRORS: Record<number, NearMeError> = { 1: 'denied', 2: 'unavailable', 3: 'timeout' }
 
 /**
  * Asks the browser for the user's position once, on request. The position is held in memory only:
@@ -26,7 +25,7 @@ export function useNearMeState() {
 
   const request = useCallback(() => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setState({ status: 'error', location: null, error: 'Your browser does not support location. Search by address or zip code instead.' })
+      setState({ status: 'error', location: null, error: 'unsupported' })
       return
     }
     setState({ status: 'locating', location: null, error: null })
@@ -34,7 +33,7 @@ export function useNearMeState() {
       (pos) =>
         setState({ status: 'ready', location: { lat: pos.coords.latitude, lng: pos.coords.longitude }, error: null }),
       (err) =>
-        setState({ status: 'error', location: null, error: MESSAGES[err.code] ?? MESSAGES[2] }),
+        setState({ status: 'error', location: null, error: ERRORS[err.code] ?? 'unavailable' }),
       { enableHighAccuracy: false, timeout: 10_000, maximumAge: 5 * 60_000 },
     )
   }, [])

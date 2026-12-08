@@ -1,4 +1,4 @@
-import { AREA_EMPTY_MESSAGE, NOTHING_MATCHES_MESSAGE } from '../data/explore'
+import { useT } from '../i18n/useLanguage'
 
 interface Props {
   /** The search and filters match nothing at all. */
@@ -13,13 +13,14 @@ interface Props {
 
 /** Where the list or table goes when there is nothing to show: says why, and the one thing to do about it. */
 export function EmptyResults({ nothingMatches, canReset, onReset, areaActive, onShowAll }: Props) {
+  const t = useT()
   if (nothingMatches) {
     return (
       <div className="empty empty-results">
-        <p>{NOTHING_MATCHES_MESSAGE}</p>
+        <p>{t.results.nothingMatches}</p>
         {canReset && (
           <button type="button" onClick={onReset}>
-            Reset search and filters
+            {t.results.resetAll}
           </button>
         )}
       </div>
@@ -28,12 +29,12 @@ export function EmptyResults({ nothingMatches, canReset, onReset, areaActive, on
   if (areaActive) {
     return (
       <div className="empty empty-results">
-        <p>{AREA_EMPTY_MESSAGE}</p>
+        <p>{t.results.areaEmpty}</p>
         <button type="button" onClick={onShowAll}>
-          Show all properties
+          {t.results.showAllProperties}
         </button>
       </div>
     )
   }
-  return <p className="empty">No results</p>
+  return <p className="empty">{t.results.noResults}</p>
 }

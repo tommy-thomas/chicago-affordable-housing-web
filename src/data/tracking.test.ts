@@ -1,21 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { arrangeFavorites, countByStatus } from './favoritesView'
-import { STATUSES, cleanDate, formatDay, isStatusId, statusLabel, todayLocal, type Tracking } from './tracking'
+import { STATUSES, cleanDate, formatDay, isStatusId, todayLocal, type Tracking } from './tracking'
 import type { Property } from '../types'
 
 describe('statuses', () => {
-  it('are the seven agreed, in the person\'s own words ("You were approved")', () => {
-    expect(STATUSES.map((s) => s.label)).toEqual([
-      'Interested', 'Called', 'Applied', 'On a waitlist', 'You were approved', 'You were denied', 'Not pursuing',
-    ])
+  it('are the seven agreed (their names, in the person\'s own words, are in the messages)', () => {
+    expect(STATUSES.map((s) => s.id)).toEqual(['interested', 'called', 'applied', 'waitlist', 'approved', 'denied', 'not-pursuing'])
     expect(new Set(STATUSES.map((s) => s.id)).size).toBe(7)
   })
-  it('recognizes only known ids, and falls back to Interested for a label', () => {
+  it('recognizes only known ids', () => {
     expect(isStatusId('applied')).toBe(true)
     expect(isStatusId('bogus')).toBe(false)
     expect(isStatusId(5)).toBe(false)
-    expect(statusLabel('waitlist')).toBe('On a waitlist')
-    expect(statusLabel('bogus')).toBe('Interested')
   })
 })
 

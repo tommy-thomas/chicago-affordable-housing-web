@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Property } from '../types'
 import type { Tracking } from '../data/tracking'
+import { useT } from '../i18n/useLanguage'
 import { PropertyRow } from './PropertyRow'
 
 interface Props {
@@ -16,7 +17,8 @@ interface Props {
 }
 
 export function PropertyList({ properties, distances, selectedId, tracking, empty }: Props) {
-  if (properties.length === 0) return <>{empty ?? <p className="empty">No results</p>}</>
+  const t = useT()
+  if (properties.length === 0) return <>{empty ?? <p className="empty">{t.results.noResults}</p>}</>
   return (
     <ul className="property-list">
       {properties.map((p) => (

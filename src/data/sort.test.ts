@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseSort, SORT_LABELS, sortProperties } from './sort'
+import { parseSort, SORT_KEYS, sortProperties } from './sort'
 import type { Property } from '../types'
 
 const p = (id: string, name: string, units: number) => ({ id, name, units }) as Property
@@ -8,7 +8,7 @@ const list = [p('c', 'Charlie Court', 10), p('a', 'alpha apts', 40), p('b', 'Bra
 
 describe('parseSort', () => {
   it('accepts the known keys and rejects anything else', () => {
-    for (const k of Object.keys(SORT_LABELS)) expect(parseSort(k)).toBe(k)
+    for (const k of SORT_KEYS) expect(parseSort(k)).toBe(k)
     expect(parseSort('bogus')).toBeNull()
     expect(parseSort('')).toBeNull()
     expect(parseSort(null)).toBeNull()

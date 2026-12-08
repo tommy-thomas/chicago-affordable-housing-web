@@ -2,7 +2,9 @@ import { act, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Announcer } from '../components/Announcer'
 import { announce, resetAnnouncement } from './announce'
-import { COLUMN_LABELS, sortAnnouncement } from './tableSort'
+import { en } from '../i18n/en'
+import { es } from '../i18n/es'
+import { sortAnnouncement } from './tableSort'
 
 afterEach(() => act(() => resetAnnouncement()))
 const spoken = () => document.querySelector('[data-announcer]')?.textContent
@@ -31,10 +33,12 @@ describe('Announcer', () => {
 
 describe('sort announcement', () => {
   it('says the column and the direction', () => {
-    expect(sortAnnouncement({ column: 'units', dir: 'desc' })).toBe('Sorted by Units, descending.')
-    expect(sortAnnouncement({ column: 'community', dir: 'asc' })).toBe('Sorted by Community area, ascending.')
+    expect(sortAnnouncement({ column: 'units', dir: 'desc' }, en)).toBe('Sorted by Units, descending.')
+    expect(sortAnnouncement({ column: 'community', dir: 'asc' }, en)).toBe('Sorted by Community area, ascending.')
+    expect(sortAnnouncement({ column: 'units', dir: 'desc' }, es)).toBe('Ordenado por Unidades, de forma descendente.')
+    expect(sortAnnouncement({ column: 'name', dir: 'asc' }, es)).toBe('Ordenado por Nombre, de forma ascendente.')
   })
   it('has a label for every column', () => {
-    expect(Object.keys(COLUMN_LABELS).sort()).toEqual(['address', 'community', 'distance', 'name', 'type', 'units'])
+    expect(Object.keys(en.columns).sort()).toEqual(['address', 'community', 'distance', 'name', 'type', 'units'])
   })
 })

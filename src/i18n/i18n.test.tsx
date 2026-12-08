@@ -4,10 +4,15 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { resetAnnouncement } from '../data/announce'
+import { CATEGORIES } from '../data/api'
+import { AUDIENCES } from '../data/audiences'
+import { SORT_KEYS } from '../data/sort'
+import { STATUSES } from '../data/tracking'
 import { en } from './en'
 import { es } from './es'
 import { LanguageProvider } from './LanguageProvider'
 import { LANGUAGE_KEY, initialLanguage, isLanguage, localeOf, pickLanguage } from './languages'
+import { audienceName, statusName, typeName } from './names'
 
 function languagesAre(list: string[]) {
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(list)
@@ -185,5 +190,33 @@ describe('the language switch', () => {
     expect(screen.getByRole('contentinfo')).toHaveTextContent('Datos de la Ciudad actualizados el 2 de junio de 2025.')
     const { resetDataDate } = await import('../data/dataDate')
     resetDataDate()
+  })
+})
+
+describe('names for what the City and the website define', () => {
+  it.each([
+    ['English', en],
+    ['Spanish', es],
+  ])('%s names every property type, status, group and sort', (_name, t) => {
+    for (const type of [...CATEGORIES, 'Other']) expect((t.types as Record<string, string>)[type], type).toBeTruthy()
+    for (const { id } of STATUSES) expect((t.status as Record<string, string>)[id], id).toBeTruthy()
+    for (const { id } of AUDIENCES) expect((t.audiences as Record<string, string>)[id], id).toBeTruthy()
+    for (const key of SORT_KEYS) expect(t.sort[key], key).toBeTruthy()
+  })
+
+  it('shows a type, status or group the website does not know as it is (types come from the City), or as Interested', () => {
+    expect(typeName(es, 'Something New')).toBe('Something New')
+    expect(audienceName(es, 'nobody')).toBe('nobody')
+    expect(statusName(es, 'bogus')).toBe('Me interesa')
+    expect(statusName(en, 'bogus')).toBe('Interested')
+  })
+
+  it('no two filter chips in one group share a name in Spanish', () => {
+    const audiences = AUDIENCES.map((a) => audienceName(es, a.id))
+    const types = CATEGORIES.map((c) => typeName(es, c))
+    expect(new Set(audiences).size).toBe(audiences.length)
+    expect(new Set(types).size).toBe(types.length)
+    // A group and a type may repeat a word (Veterans), but the seniors pair must be told apart.
+    expect(audienceName(es, 'seniors')).not.toBe(typeName(es, 'Senior'))
   })
 })

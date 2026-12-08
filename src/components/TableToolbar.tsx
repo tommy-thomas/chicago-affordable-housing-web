@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { pluralize } from '../data/format'
+import { useT } from '../i18n/useLanguage'
 
 interface Props {
   count: number
@@ -10,12 +10,13 @@ interface Props {
 
 /** Sits above the table: how many rows, and the button that saves them as a spreadsheet file. */
 export function TableToolbar({ count, onDownload, children }: Props) {
+  const t = useT()
   return (
     <div className="list-head table-head">
-      <h2 className="list-title">{pluralize(count, 'property', 'properties')}</h2>
+      <h2 className="list-title">{t.count.properties(count)}</h2>
       {children && <div className="list-head-extra">{children}</div>}
       <button type="button" onClick={onDownload} disabled={count === 0}>
-        Download CSV
+        {t.views.downloadCsv}
       </button>
     </div>
   )

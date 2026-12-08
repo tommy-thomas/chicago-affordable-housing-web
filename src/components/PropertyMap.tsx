@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
 import L from 'leaflet'
-import { CircleMarker, LayersControl, MapContainer, Marker, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
+import { CircleMarker, LayersControl, MapContainer, Marker, Popup, TileLayer, Tooltip, ZoomControl, useMap, useMapEvents } from 'react-leaflet'
 import MarkerClusterGroup from 'react-leaflet-cluster'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
@@ -11,6 +11,8 @@ import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
 import { AREA_TOLERANCE, rankByDistance, sameBounds, type Bounds, type LatLng } from '../data/geo'
 import type { Property } from '../types'
 import { setHovered, useHoveredId } from '../hooks/hoveredProperty'
+import { typeName } from '../i18n/names'
+import { useLanguage } from '../i18n/useLanguage'
 import { PropertyLink } from './PropertyLink'
 
 const defaultIcon = L.icon({
@@ -189,6 +191,19 @@ function MapLabel({ label }: { label: string }) {
   return null
 }
 
+/** Leaflet names its Layers button itself, in English. Say it in the reader's language. */
+function LayersTitle({ title }: { title: string }) {
+  const map = useMap()
+  useEffect(() => {
+    const toggle = map.getContainer().querySelector<HTMLElement>('.leaflet-control-layers-toggle')
+    if (toggle) {
+      toggle.title = title
+      toggle.setAttribute('aria-label', title)
+    }
+  }, [map, title])
+  return null
+}
+
 function InvalidateOnResize() {
   const map = useMap()
   useEffect(() => {
@@ -218,7 +233,8 @@ interface Props {
   viewArea?: Bounds | null
 }
 
-export function PropertyMap({ properties, userLocation = null, label = 'Map of affordable housing properties', onUserMove, focus = null, highlight = false, viewArea = null }: Props) {
+export function PropertyMap({ properties, userLocation = null, label, onUserMove, focus = null, highlight = false, viewArea = null }: Props) {
+  const { language, t } = useLanguage()
   const quietUntil = useRef(0)
   const focusRef = useRef<FocusPoint | null>(null)
   const areaRef = useRef<Bounds | null>(null)
@@ -244,22 +260,25 @@ export function PropertyMap({ properties, userLocation = null, label = 'Map of a
   }, [located, userLocation])
 
   return (
-    <MapContainer center={CHICAGO} zoom={11} className="map" scrollWheelZoom>
-      <LayersControl position="topright">
-        <LayersControl.BaseLayer checked name="Street">
+    <MapContainer center={CHICAGO} zoom={11} className="map" scrollWheelZoom zoomControl={false}>
+      {/* Keyed by language: Leaflet reads these names once, when the control is made. */}
+      <ZoomControl key={`zoom-${language}`} position="topleft" zoomInTitle={t.map.zoomIn} zoomOutTitle={t.map.zoomOut} />
+      <LayersControl key={`layers-${language}`} position="topright">
+        <LayersControl.BaseLayer checked name={t.map.street}>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
         </LayersControl.BaseLayer>
-        <LayersControl.BaseLayer name="Satellite">
+        <LayersControl.BaseLayer name={t.map.satellite}>
           <TileLayer
             attribution="Tiles &copy; Esri"
             url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
           />
         </LayersControl.BaseLayer>
       </LayersControl>
-      <MapLabel label={label} />
+      <LayersTitle title={t.map.layers} />
+      <MapLabel label={label ?? t.map.label} />
       <InvalidateOnResize />
       <FitBounds points={points} quietUntil={quietUntil} focus={focusRef} area={areaRef} />
       <ShowArea area={viewArea} quietRef={quietUntil} />
@@ -272,7 +291,7 @@ export function PropertyMap({ properties, userLocation = null, label = 'Map of a
           pathOptions={{ color: '#ffffff', weight: 3, fillColor: '#0b5cad', fillOpacity: 1 }}
         >
           <Tooltip permanent direction="top" offset={[0, -8]}>
-            You are here
+            {t.map.youAreHere}
           </Tooltip>
         </CircleMarker>
       )}
@@ -291,11 +310,11 @@ export function PropertyMap({ properties, userLocation = null, label = 'Map of a
               <br />
               {p.address}
               <br />
-              Type: {p.propertyType}
+              {t.map.type}: {typeName(t, p.propertyType)}
               <br />
-              Units: {p.units}
+              {t.map.units}: {p.units}
               <br />
-              <PropertyLink id={p.id}>Details</PropertyLink>
+              <PropertyLink id={p.id}>{t.map.details}</PropertyLink>
             </Popup>
           </Marker>
         ))}

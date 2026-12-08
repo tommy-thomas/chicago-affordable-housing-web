@@ -1,5 +1,8 @@
 import { useId, useState, type ReactNode } from 'react'
 import { AUDIENCES } from '../data/audiences'
+import { audienceName, typeName } from '../i18n/names'
+import { localeOf } from '../i18n/languages'
+import { useLanguage } from '../i18n/useLanguage'
 import type { Filters } from '../types'
 import { CommunityCombobox } from './CommunityCombobox'
 import { ResultSummary } from './ResultSummary'
@@ -27,6 +30,9 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
   // On narrow screens the filters collapse behind a button; on wide screens CSS always shows them.
   const [open, setOpen] = useState(false)
   const bodyId = useId()
+  const { language, t } = useLanguage()
+  // Types are listed alphabetically by the name the reader sees.
+  const typesByName = [...types].sort((a, b) => typeName(t, a).localeCompare(typeName(t, b), localeOf(language)))
 
   const toggleType = (t: string) =>
     onChange({
@@ -41,7 +47,7 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
   const activeCount = filters.audiences.length + filters.types.length + filters.communities.length
 
   return (
-    <section className={`filters${open ? ' open' : ''}`} aria-label="Filters">
+    <section className={`filters${open ? ' open' : ''}`} aria-label={t.filters.region}>
       {showBar && (
         <div className="filters-bar">
           <button
@@ -51,7 +57,7 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
             aria-controls={bodyId}
             onClick={() => setOpen((o) => !o)}
           >
-            {activeCount > 0 ? `Filters (${activeCount})` : 'Filters'} <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+            {t.filters.button(activeCount)} <span aria-hidden="true">{open ? '▴' : '▾'}</span>
           </button>
           <ResultSummary
             count={count}
@@ -71,11 +77,11 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
           />
         </div>
         <fieldset className="type-chips audience-chips">
-          <legend>Housing for</legend>
+          <legend>{t.filters.housingFor}</legend>
           {AUDIENCES.map((a) => (
             <label key={a.id} className={`chip${filters.audiences.includes(a.id) ? ' on' : ''}`}>
               <input type="checkbox" checked={filters.audiences.includes(a.id)} onChange={() => toggleAudience(a.id)} />
-              {a.label}
+              {audienceName(t, a.id)}
             </label>
           ))}
           <p className="muted audience-note">
@@ -84,11 +90,11 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
         </fieldset>
         {aside && <div className="filters-aside">{aside}</div>}
         <fieldset className="type-chips">
-          <legend>Filter by property type</legend>
-          {types.map((t) => (
-            <label key={t} className={`chip${filters.types.includes(t) ? ' on' : ''}`}>
-              <input type="checkbox" checked={filters.types.includes(t)} onChange={() => toggleType(t)} />
-              {t}
+          <legend>{t.filters.byType}</legend>
+          {typesByName.map((type) => (
+            <label key={type} className={`chip${filters.types.includes(type) ? ' on' : ''}`}>
+              <input type="checkbox" checked={filters.types.includes(type)} onChange={() => toggleType(type)} />
+              {typeName(t, type)}
             </label>
           ))}
         </fieldset>

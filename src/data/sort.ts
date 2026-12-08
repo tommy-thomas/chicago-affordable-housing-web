@@ -2,15 +2,11 @@ import type { Property } from '../types'
 
 export type SortKey = 'nearest' | 'name' | 'units' | 'units-asc'
 
-export const SORT_LABELS: Record<SortKey, string> = {
-  nearest: 'Nearest',
-  name: 'Name (A–Z)',
-  units: 'Most units',
-  'units-asc': 'Fewest units',
-}
+/** The ways to sort the list. What each is called is in the messages, in each language. */
+export const SORT_KEYS: readonly SortKey[] = ['nearest', 'name', 'units', 'units-asc']
 
 export function parseSort(value: string | null): SortKey | null {
-  return value !== null && value in SORT_LABELS ? (value as SortKey) : null
+  return SORT_KEYS.includes(value as SortKey) ? (value as SortKey) : null
 }
 
 const byName = (a: Property, b: Property) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })

@@ -16,7 +16,7 @@ import { PHONE_WIDTH } from '../data/layout'
 import { parseArea, type Bounds } from '../data/geo'
 import { readView, withArea, withFilters, withLayout, withSort, withTableSort, withView } from '../data/exploreAddress'
 import { type SortKey } from '../data/sort'
-import { NOTHING_MATCHES_MESSAGE, deriveResults, emptyMessage, filterOptions, listKeys, neighborsOf, openPoint } from '../data/explore'
+import { deriveResults, emptyMessage, filterOptions, listKeys, neighborsOf, openPoint } from '../data/explore'
 import { ShowMore } from '../components/ShowMore'
 import { EmptyResults } from '../components/EmptyResults'
 import { announce } from '../data/announce'
@@ -26,6 +26,7 @@ import { parseFilters } from '../data/filters'
 import { useBatches } from '../hooks/useBatches'
 import { useDetails } from '../hooks/useDetails'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { typeName } from '../i18n/names'
 import { useT } from '../i18n/useLanguage'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAbovePanes } from '../hooks/useAbovePanes'
@@ -73,8 +74,8 @@ export function ExplorePage() {
   const sortParam = params.get('sort')
   const tsortParam = params.get('tsort')
   const { filtered, distances, sortKey, shown, tableSort, tableRows, ordered, emptyState } = useMemo(
-    () => deriveResults({ properties, filters, location: nearMe.location, area, table, sortParam, tsortParam }),
-    [properties, filters, nearMe.location, area, table, sortParam, tsortParam],
+    () => deriveResults({ properties, filters, location: nearMe.location, area, table, sortParam, tsortParam, typeLabel: (type) => typeName(t, type) }),
+    [properties, filters, nearMe.location, area, table, sortParam, tsortParam, t],
   )
   // Long lists show 100 rows at a time; a new search, filter, sort, area or view starts again from the first batch.
   const keys = listKeys({ filters, sortKey, area, view, tableSort })
@@ -127,11 +128,12 @@ export function ExplorePage() {
   const setTableSort = (next: TableSort) => {
     setParams(withTableSort(params, next), { replace: true })
     // Re-sorting makes no sound of its own, so say it.
-    announce(sortAnnouncement(next))
+    announce(sortAnnouncement(next, t))
   }
   const setLayout = (layout: 'panes' | 'table') => setParams(withLayout(params, layout), { replace: true })
   const setView = (v: 'map' | 'list') => setParams(withView(params, v), { replace: true })
 
+  const emptyText = emptyMessage(emptyState, t)
   const empty = (
     <EmptyResults
       nothingMatches={emptyState === 'nothing-matches'}
@@ -142,26 +144,26 @@ export function ExplorePage() {
     />
   )
 
-  if (isPending) return <p className="status" role="status">Loading locations…</p>
+  if (isPending) return <p className="status" role="status">{t.load.loading}</p>
   if (error)
     return (
       <div className="status" role="alert">
-        <p>Could not load housing data: {error.message}</p>
+        <p>{t.load.error(error.message)}</p>
         <button type="button" onClick={() => refetch()}>
-          Try again
+          {t.load.tryAgain}
         </button>
       </div>
     )
 
   return (
     <div className={`explore view-${view}`} ref={exploreRef}>
-      <h1 className="sr-only">Find affordable rental housing in Chicago</h1>
-      <div className="view-toggle" role="group" aria-label="View" ref={toggleRef} inert={modal}>
+      <h1 className="sr-only">{t.views.heading}</h1>
+      <div className="view-toggle" role="group" aria-label={t.views.view} ref={toggleRef} inert={modal}>
         <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>
-          Map
+          {t.views.map}
         </button>
         <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>
-          List
+          {t.views.list}
         </button>
       </div>
       <div inert={modal}>
@@ -175,7 +177,7 @@ export function ExplorePage() {
           total={properties.length}
           onChange={update}
           showBar={phone}
-          emptyMessage={emptyMessage(emptyState)}
+          emptyMessage={emptyText}
           aside={!phone && <ViewSwitch layout={table ? 'table' : 'panes'} onChange={setLayout} />}
         />
       </div>
@@ -185,7 +187,7 @@ export function ExplorePage() {
             <TableToolbar count={shown.length} onDownload={() => downloadCsv(propertiesToCsv(tableRows), csvFilename())}>
               {searchBar(
                 'list',
-                <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact emptyMessage={emptyMessage(emptyState)} />,
+                <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact emptyMessage={emptyText} />,
               )}
             </TableToolbar>
             <div className="table-scroll" id="results" ref={listRef} tabIndex={-1}>
@@ -204,11 +206,11 @@ export function ExplorePage() {
               listRef.current?.focus()
             }}
           >
-            Skip the map and go to the list
+            {t.views.skipMap}
           </a>
           <div className="pane pane-map" inert={modal}>
             {filtered.length === 0 && (
-            <p className="map-empty">{NOTHING_MATCHES_MESSAGE} Change or reset them to see pins.</p>
+            <p className="map-empty">{t.results.nothingMatches} {t.results.changeOrReset}</p>
           )}
           <LazyPropertyMap properties={filtered} userLocation={nearMe.location} onUserMove={onUserMove} focus={focus} highlight viewArea={area} />
             <AreaControl canSearch={canSearchArea} active={area !== null} count={shown.length} onSearch={applyArea} onClear={clearArea} />
@@ -226,7 +228,7 @@ export function ExplorePage() {
               {!phone &&
                 searchBar(
                   'list',
-                  <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact emptyMessage={emptyMessage(emptyState)} />,
+                  <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact emptyMessage={emptyText} />,
                 )}
             </ListHeader>
             <PropertyList properties={shown.slice(0, visible)} distances={distances} selectedId={openId} empty={empty} />

@@ -1,10 +1,29 @@
 import { Component, lazy, Suspense, type ComponentProps, type ReactNode } from 'react'
+import { useT } from '../i18n/useLanguage'
 
 // The map and its library are the biggest part of the app, and pages without a map (Favorites, Info, the phone list)
 // never need them, so they load only when a map is about to be shown.
 const PropertyMap = lazy(() => import('./PropertyMap').then((m) => ({ default: m.PropertyMap })))
 
 type MapProps = ComponentProps<typeof PropertyMap>
+
+function MapFailed() {
+  const t = useT()
+  return (
+    <div className="map-message" role="alert">
+      {t.map.failed}
+    </div>
+  )
+}
+
+function MapLoading() {
+  const t = useT()
+  return (
+    <div className="map-message" role="status">
+      {t.map.loading}
+    </div>
+  )
+}
 
 class MapErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -13,11 +32,7 @@ class MapErrorBoundary extends Component<{ children: ReactNode }, { failed: bool
   }
   render() {
     if (this.state.failed) {
-      return (
-        <div className="map-message" role="alert">
-          The map could not load. Check your connection and reload the page. The list still works.
-        </div>
-      )
+      return <MapFailed />
     }
     return this.props.children
   }
@@ -28,11 +43,7 @@ export function LazyPropertyMap(props: MapProps) {
   return (
     <MapErrorBoundary>
       <Suspense
-        fallback={
-          <div className="map-message" role="status">
-            Loading map…
-          </div>
-        }
+        fallback={<MapLoading />}
       >
         <PropertyMap {...props} />
       </Suspense>

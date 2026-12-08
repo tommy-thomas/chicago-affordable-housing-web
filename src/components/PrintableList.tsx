@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { formatDay, statusLabel, type Tracking } from '../data/tracking'
+import { formatDay, type Tracking } from '../data/tracking'
+import { statusName } from '../i18n/names'
+import { useLanguage } from '../i18n/useLanguage'
 import { SITE_NAME } from '../data/site'
 import type { Note, Property } from '../types'
 
@@ -16,6 +18,7 @@ interface Props {
  * printing (the screen version hides it), so it is never read out twice.
  */
 export function PrintableList({ properties, tracking, notes, includeNotes, now }: Props) {
+  const { language, t: messages } = useLanguage()
   // Worked out once, when the page opens, not on every render.
   const [printed] = useState(() => now ?? new Date())
   return (
@@ -41,8 +44,8 @@ export function PrintableList({ properties, tracking, notes, includeNotes, now }
                 {p.managementCompany && ` · Managed by ${p.managementCompany}`}
               </p>
               <p>
-                <strong>My progress:</strong> {statusLabel(t?.status ?? 'interested')}
-                {t?.date && ` (${formatDay(t.date)})`}
+                <strong>My progress:</strong> {statusName(messages, t?.status ?? 'interested')}
+                {t?.date && ` (${formatDay(t.date, language)})`}
               </p>
               {mine.length > 0 && (
                 <ul>

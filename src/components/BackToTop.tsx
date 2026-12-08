@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useT } from '../i18n/useLanguage'
 
 interface Props {
   /** Whether the page is the kind that needs the button (a long list flowing down the page). */
@@ -13,6 +14,7 @@ interface Props {
  * keyboard position with it.
  */
 export function BackToTop({ enabled, onTop }: Props) {
+  const t = useT()
   const [far, setFar] = useState(false)
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export function BackToTop({ enabled, onTop }: Props) {
         onTop()
       }}
     >
-      <span aria-hidden="true">↑ </span>Back to top
+      <span aria-hidden="true">↑ </span>{t.results.backToTop}
     </button>
   )
 }

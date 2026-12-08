@@ -46,3 +46,19 @@ describe('table sorting', () => {
     expect(tableSortFromList('name')).toEqual({ column: 'name', dir: 'asc' })
   })
 })
+
+describe('sorting the Type column by the name shown', () => {
+  const rows = [
+    { id: 'a', name: 'A', propertyType: 'Senior' },
+    { id: 'b', name: 'B', propertyType: 'Supportive' },
+  ] as Property[]
+  const spanish = (type: string) => ({ Senior: 'Para personas mayores', Supportive: 'Con servicios de apoyo' })[type] ?? type
+
+  it('uses the English name when no label is given', () => {
+    expect(sortByColumn(rows, { column: 'type', dir: 'asc' }).map((r) => r.id)).toEqual(['a', 'b'])
+  })
+  it('puts the rows in order of the name the reader sees (Con ... before Para ...)', () => {
+    expect(sortByColumn(rows, { column: 'type', dir: 'asc' }, undefined, spanish).map((r) => r.id)).toEqual(['b', 'a'])
+    expect(sortByColumn(rows, { column: 'type', dir: 'desc' }, undefined, spanish).map((r) => r.id)).toEqual(['a', 'b'])
+  })
+})

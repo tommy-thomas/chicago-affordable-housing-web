@@ -5,20 +5,19 @@
  */
 export interface Audience {
   id: string
-  label: string
   /** The property types (as categorized in api.ts) that belong to this group. */
   types: string[]
 }
 
 export const AUDIENCES: Audience[] = [
-  { id: 'income', label: 'Anyone with a limited income', types: ['Multifamily', 'ARO'] },
-  { id: 'seniors', label: 'Seniors', types: ['Senior'] },
-  { id: 'supportive', label: 'Supportive services', types: ['Supportive'] },
-  { id: 'veterans', label: 'Veterans', types: ['Veterans'] },
-  { id: 'disabilities', label: 'People with disabilities or experiencing homelessness', types: ['Disabilities / Homeless'] },
-  { id: 'artists', label: 'Artists', types: ['Artist Housing'] },
-  { id: 'sro', label: 'Single-room (SRO)', types: ['SRO'] },
-  { id: 'generations', label: 'Different generations', types: ['Inter-generational'] },
+  { id: 'income', types: ['Multifamily', 'ARO'] },
+  { id: 'seniors', types: ['Senior'] },
+  { id: 'supportive', types: ['Supportive'] },
+  { id: 'veterans', types: ['Veterans'] },
+  { id: 'disabilities', types: ['Disabilities / Homeless'] },
+  { id: 'artists', types: ['Artist Housing'] },
+  { id: 'sro', types: ['SRO'] },
+  { id: 'generations', types: ['Inter-generational'] },
 ]
 
 export const AUDIENCE_IDS = AUDIENCES.map((a) => a.id)

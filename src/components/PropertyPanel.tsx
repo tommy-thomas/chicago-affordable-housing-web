@@ -10,6 +10,8 @@ import { PhoneLink } from './PhoneLink'
 import { ProgressControl } from './ProgressControl'
 import { PropertyLink } from './PropertyLink'
 import { LazyPropertyMap } from './LazyPropertyMap'
+import { typeName } from '../i18n/names'
+import { useT } from '../i18n/useLanguage'
 
 interface Props {
   properties: Property[]
@@ -26,6 +28,7 @@ interface Props {
  * stay where they are underneath, so closing the panel puts the person right back where they were.
  */
 export function PropertyPanel({ properties, id, phone, neighbors = {}, onClose }: Props) {
+  const t = useT()
   const p = properties.find((x) => x.id === id)
   const panelRef = useRef<HTMLElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -55,26 +58,26 @@ export function PropertyPanel({ properties, id, phone, neighbors = {}, onClose }
     <section className="detail-panel" ref={panelRef} aria-labelledby={titleId} {...modal}>
       <div className="detail-head">
         <h2 id={titleId} className="detail-title" tabIndex={-1} ref={headingRef}>
-          {p ? p.name : 'Property not found'}
+          {p ? p.name : t.titles.propertyNotFound}
         </h2>
         {p && <FavoriteButton id={p.id} name={p.name} />}
         <button type="button" className="detail-close" onClick={onClose}>
-          Close
+          {t.details.close}
           <span aria-hidden="true"> ×</span>
         </button>
       </div>
       {(neighbors.previous || neighbors.next) && (
-        <nav className="detail-steps" aria-label="Other properties in the list">
+        <nav className="detail-steps" aria-label={t.details.otherProperties}>
           {neighbors.previous ? (
             <PropertyLink id={neighbors.previous.id} className="step-link">
-              <span aria-hidden="true">‹ </span>Previous<span className="sr-only">: {neighbors.previous.name}</span>
+              <span aria-hidden="true">‹ </span>{t.details.previous}<span className="sr-only">: {neighbors.previous.name}</span>
             </PropertyLink>
           ) : (
             <span />
           )}
           {neighbors.next && (
             <PropertyLink id={neighbors.next.id} className="step-link">
-              Next<span className="sr-only">: {neighbors.next.name}</span>
+              {t.details.next}<span className="sr-only">: {neighbors.next.name}</span>
               <span aria-hidden="true"> ›</span>
             </PropertyLink>
           )}
@@ -83,27 +86,27 @@ export function PropertyPanel({ properties, id, phone, neighbors = {}, onClose }
       {p ? (
         <div className="detail-body" key={p.id}>
           <dl>
-            <dt>Address</dt>
+            <dt>{t.details.address}</dt>
             <dd>
               {p.address}
               {p.zip && `, Chicago, IL ${p.zip}`}
             </dd>
-            <dt>Property type</dt>
-            <dd>{p.propertyType}</dd>
-            <dt>Community area</dt>
+            <dt>{t.details.type}</dt>
+            <dd>{typeName(t, p.propertyType)}</dd>
+            <dt>{t.details.community}</dt>
             <dd>{p.communityArea}</dd>
-            <dt>Number of units</dt>
+            <dt>{t.details.units}</dt>
             <dd>{p.units}</dd>
-            <dt>Management company</dt>
+            <dt>{t.details.management}</dt>
             <dd>{p.managementCompany || '—'}</dd>
-            <dt>Phone number</dt>
+            <dt>{t.details.phone}</dt>
             <dd>
               <PhoneLink phone={p.phone} />
             </dd>
           </dl>
           <ProgressControl propertyId={p.id} name={p.name} />
           <div className="mini-map">
-            <LazyPropertyMap properties={[p]} label={`Map showing the location of ${p.name}`} />
+            <LazyPropertyMap properties={[p]} label={t.map.showing(p.name)} />
           </div>
           <section className="callout" aria-label={`About ${p.propertyType} housing`}>
             <h3>About {p.propertyType}</h3>
@@ -113,14 +116,14 @@ export function PropertyPanel({ properties, id, phone, neighbors = {}, onClose }
           <HowToApply headingLevel={3} />
           <Notes propertyId={p.id} />
           <p className="report-link">
-            <ExternalLink href={listingReportUrl(p)} title="Opens a public GitHub page, with this listing's name and address filled in">
-              Report a problem with this listing
+            <ExternalLink href={listingReportUrl(p)} title={t.details.reportTitle}>
+              {t.details.reportProblem}
             </ExternalLink>
           </p>
         </div>
       ) : (
         <div className="detail-body">
-          <p>We could not find that property. It may have been removed from the City's list.</p>
+          <p>{t.details.notFound}</p>
         </div>
       )}
     </section>

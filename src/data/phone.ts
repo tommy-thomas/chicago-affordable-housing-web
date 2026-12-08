@@ -28,7 +28,7 @@ export function parsePhone(raw: string): Phone | null {
   }
 }
 
-/** The number as people read it, with its extension if it has one. */
-export function describePhone(phone: Phone): string {
-  return phone.extension ? `${phone.display}, extension ${phone.extension}` : phone.display
+/** The number as people read it, with its extension if it has one. `extension` says it in the reader's language. */
+export function describePhone(phone: Phone, extension: (n: string) => string = (n) => `extension ${n}`): string {
+  return phone.extension ? `${phone.display}, ${extension(phone.extension)}` : phone.display
 }

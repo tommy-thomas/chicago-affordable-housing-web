@@ -1,3 +1,4 @@
+import type { Messages } from '../i18n/en'
 import type { Filters, Property } from '../types'
 import { applyFilters, filtersToParams, uniqueSorted } from './filters'
 import { boundsKey, inBounds, rankByDistance, type Bounds, type LatLng } from './geo'
@@ -7,12 +8,9 @@ import { parseTableSort, sortByColumn, tableSortFromList, tableSortToParam, type
 /** Why the list is empty, if it is. */
 export type EmptyState = 'none' | 'nothing-matches' | 'area-empty'
 
-export const NOTHING_MATCHES_MESSAGE = 'No properties match your search and filters.'
-export const AREA_EMPTY_MESSAGE = 'No properties in this map area.'
-
 /** What is said, along with the count, for a screen reader, when there is nothing to show. */
-export function emptyMessage(state: EmptyState): string {
-  return state === 'nothing-matches' ? NOTHING_MATCHES_MESSAGE : state === 'area-empty' ? AREA_EMPTY_MESSAGE : ''
+export function emptyMessage(state: EmptyState, t: Messages): string {
+  return state === 'nothing-matches' ? t.results.nothingMatches : state === 'area-empty' ? t.results.areaEmpty : ''
 }
 
 export interface ResultsInput {
@@ -27,6 +25,8 @@ export interface ResultsInput {
   /** The raw `sort` and `tsort` values from the address. */
   sortParam: string | null
   tsortParam: string | null
+  /** The type's name as the reader sees it (for ordering the Type column). */
+  typeLabel?: (type: string) => string
 }
 
 export interface Results {
@@ -51,7 +51,7 @@ export interface Results {
  * rule (what "Nearest" does without a location, what a map area does in the table, why the list is empty) can be tested
  * on its own.
  */
-export function deriveResults({ properties, filters, location, area, table, sortParam, tsortParam }: ResultsInput): Results {
+export function deriveResults({ properties, filters, location, area, table, sortParam, tsortParam, typeLabel }: ResultsInput): Results {
   const filtered = applyFilters(properties, filters)
   const distances = location ? new Map(rankByDistance(filtered, location).map((r) => [r.property.id, r.miles])) : undefined
   const areaApplies = area !== null && !table
@@ -66,7 +66,7 @@ export function deriveResults({ properties, filters, location, area, table, sort
   const requestedTableSort = parseTableSort(tsortParam)
   const tableSort: TableSort =
     requestedTableSort && (requestedTableSort.column !== 'distance' || distances) ? requestedTableSort : tableSortFromList(sortKey)
-  const tableRows = table ? sortByColumn(shown, tableSort, distances) : shown
+  const tableRows = table ? sortByColumn(shown, tableSort, distances, typeLabel) : shown
 
   const emptyState: EmptyState = shown.length > 0 ? 'none' : filtered.length === 0 ? 'nothing-matches' : 'area-empty'
   return { filtered, distances, sortKey, shown, tableSort, tableRows, ordered: table ? tableRows : shown, emptyState }

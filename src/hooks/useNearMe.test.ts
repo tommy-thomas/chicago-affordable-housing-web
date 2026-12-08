@@ -44,16 +44,16 @@ describe('useNearMe', () => {
   })
 
   it.each([
-    [1, /blocked/],
-    [2, /couldn't be determined/],
-    [3, /took too long/],
-    [99, /couldn't be determined/],
-  ])('explains error code %s in plain words', (code, message) => {
+    [1, 'denied'],
+    [2, 'unavailable'],
+    [3, 'timeout'],
+    [99, 'unavailable'],
+  ])('names the reason for error code %s', (code, reason) => {
     stubGeolocation((_ok, fail) => fail({ code }))
     const { result } = renderHook(() => useNearMe())
     act(() => result.current.request())
     expect(result.current.status).toBe('error')
-    expect(result.current.error).toMatch(message)
+    expect(result.current.error).toBe(reason)
     expect(result.current.location).toBeNull()
   })
 
@@ -61,7 +61,7 @@ describe('useNearMe', () => {
     const { result } = renderHook(() => useNearMe())
     act(() => result.current.request())
     expect(result.current.status).toBe('error')
-    expect(result.current.error).toMatch(/does not support location/)
+    expect(result.current.error).toBe('unsupported')
   })
 
   it('clears the position', () => {

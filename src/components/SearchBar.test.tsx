@@ -49,7 +49,7 @@ describe('SearchBar', () => {
   })
 
   it('announces a location error', () => {
-    setup({ nearMeStatus: 'error', nearMeError: 'Location access was blocked.' })
+    setup({ nearMeStatus: 'error', nearMeError: 'denied' })
     expect(screen.getByRole('alert')).toHaveTextContent('Location access was blocked.')
   })
 

@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react'
-import { pluralize } from '../data/format'
-import { SORT_LABELS, type SortKey } from '../data/sort'
+import { SORT_KEYS, type SortKey } from '../data/sort'
+import { useT } from '../i18n/useLanguage'
 
 interface Props {
   count: number
@@ -15,23 +15,24 @@ interface Props {
 }
 
 export function ListHeader({ count, areaActive, sort, canSortByDistance, onSort, onShowAll, children }: Props) {
+  const t = useT()
   const selectId = useId()
-  const options = (Object.keys(SORT_LABELS) as SortKey[]).filter((k) => k !== 'nearest' || canSortByDistance)
+  const options = SORT_KEYS.filter((k) => k !== 'nearest' || canSortByDistance)
 
   return (
     <div className="list-head">
-      <h2 className="list-title">{areaActive ? `${count} in this map area` : pluralize(count, 'property', 'properties')}</h2>
+      <h2 className="list-title">{areaActive ? t.results.inMapArea(count) : t.count.properties(count)}</h2>
       {areaActive && (
         <button type="button" onClick={onShowAll}>
-          Show all
+          {t.results.showAll}
         </button>
       )}
       <div className="sort">
-        <label htmlFor={selectId}>Sort by</label>
+        <label htmlFor={selectId}>{t.sort.label}</label>
         <select id={selectId} value={sort} onChange={(e) => onSort(e.target.value as SortKey)}>
           {options.map((k) => (
             <option key={k} value={k}>
-              {SORT_LABELS[k]}
+              {t.sort[k]}
             </option>
           ))}
         </select>

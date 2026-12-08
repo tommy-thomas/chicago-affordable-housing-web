@@ -1,7 +1,7 @@
 import { memo } from 'react'
-import { pluralize } from '../data/format'
 import { formatMiles } from '../data/geo'
 import { setHovered, useIsHovered } from '../hooks/hoveredProperty'
+import { useT } from '../i18n/useLanguage'
 import type { Property } from '../types'
 import { CallLink } from './CallLink'
 import { FavoriteButton } from './FavoriteButton'
@@ -25,6 +25,7 @@ interface Props {
  * pointing at one row does not redraw the other hundreds.
  */
 export const PropertyRow = memo(function PropertyRow({ property: p, miles, selected, tracking }: Props) {
+  const t = useT()
   const hovered = useIsHovered(p.id)
   const classes = ['property-item', hovered && 'is-hovered', selected && 'is-selected'].filter(Boolean).join(' ')
   return (
@@ -42,7 +43,7 @@ export const PropertyRow = memo(function PropertyRow({ property: p, miles, selec
         <span className="meta">
           {miles !== undefined && <strong className="distance">{formatMiles(miles)}</strong>}
           <TypeBadge type={p.propertyType} />
-          <strong className="units">{pluralize(p.units, 'unit')}</strong>
+          <strong className="units">{t.count.units(p.units)}</strong>
           <span className="muted">{p.communityArea}</span>
           {tracking && <StatusBadge tracking={tracking} />}
         </span>

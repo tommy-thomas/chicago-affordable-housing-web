@@ -1,11 +1,12 @@
 import { useId, type ReactNode } from 'react'
-import type { NearMeStatus } from '../hooks/useNearMe'
+import type { NearMeError, NearMeStatus } from '../hooks/useNearMe'
+import { useT } from '../i18n/useLanguage'
 
 interface Props {
   query: string
   onQuery: (query: string) => void
   nearMeStatus: NearMeStatus
-  nearMeError: string | null
+  nearMeError: NearMeError | null
   onNearMe: () => void
   onClearNearMe: () => void
   /** "list" sits under the Sort by menu: the box takes a full line, then Near me and anything in `children`. */
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function SearchBar({ query, onQuery, nearMeStatus, nearMeError, onNearMe, onClearNearMe, variant = 'top', children }: Props) {
+  const t = useT()
   const inputId = useId()
   const active = nearMeStatus === 'ready'
   const locating = nearMeStatus === 'locating'
@@ -22,14 +24,14 @@ export function SearchBar({ query, onQuery, nearMeStatus, nearMeError, onNearMe,
     <div className={`search${variant === 'list' ? ' search-list' : ''}`}>
       <div className="search-row" role="search">
         <label htmlFor={inputId} className="sr-only">
-          Search by name, address or zip code
+          {t.search.label}
         </label>
         <input
           id={inputId}
           type="search"
           className="search-input"
           value={query}
-          placeholder="Search name, address or zip"
+          placeholder={t.search.placeholder}
           autoComplete="off"
           onChange={(e) => onQuery(e.target.value)}
         />
@@ -40,18 +42,18 @@ export function SearchBar({ query, onQuery, nearMeStatus, nearMeError, onNearMe,
           disabled={locating}
           onClick={active ? onClearNearMe : onNearMe}
         >
-          {locating ? 'Locating…' : active ? 'Near me ✓' : 'Near me'}
+          {locating ? t.search.locating : active ? t.search.nearMeOn : t.search.nearMe}
         </button>
         {children}
       </div>
       {active && (
         <p className="muted" role="status">
-          Sorted by distance from your location. Your location stays on this device and is never saved or sent.
+          {t.search.sortedByDistance}
         </p>
       )}
       {nearMeError && (
         <p role="alert" className="error-text">
-          {nearMeError}
+          {t.search.errors[nearMeError]}
         </p>
       )}
     </div>

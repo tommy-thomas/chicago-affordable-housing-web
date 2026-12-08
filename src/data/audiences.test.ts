@@ -13,9 +13,8 @@ describe('audiences', () => {
     for (const category of CATEGORIES) expect(covered.has(category)).toBe(true)
   })
 
-  it('has unique ids and labels', () => {
+  it('has unique ids', () => {
     expect(new Set(AUDIENCES.map((a) => a.id)).size).toBe(AUDIENCES.length)
-    expect(new Set(AUDIENCES.map((a) => a.label)).size).toBe(AUDIENCES.length)
   })
 
   it('"anyone with a limited income" means Multifamily and ARO', () => {

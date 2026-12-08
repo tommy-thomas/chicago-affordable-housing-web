@@ -1,30 +1,27 @@
+import { localeOf, type Language } from '../i18n/languages'
+
 /**
  * The person's own record of where they are with each place. These are their notes to themselves, not facts from the
  * City, so the wording is in their voice ("You were approved") and nothing here is checked or sent anywhere.
  */
 export interface StatusOption {
   id: string
-  label: string
 }
 
 export const STATUSES: StatusOption[] = [
-  { id: 'interested', label: 'Interested' },
-  { id: 'called', label: 'Called' },
-  { id: 'applied', label: 'Applied' },
-  { id: 'waitlist', label: 'On a waitlist' },
-  { id: 'approved', label: 'You were approved' },
-  { id: 'denied', label: 'You were denied' },
-  { id: 'not-pursuing', label: 'Not pursuing' },
+  { id: 'interested' },
+  { id: 'called' },
+  { id: 'applied' },
+  { id: 'waitlist' },
+  { id: 'approved' },
+  { id: 'denied' },
+  { id: 'not-pursuing' },
 ]
 
 export const DEFAULT_STATUS = 'interested'
 
 export function isStatusId(value: unknown): value is string {
   return typeof value === 'string' && STATUSES.some((s) => s.id === value)
-}
-
-export function statusLabel(id: string): string {
-  return STATUSES.find((s) => s.id === id)?.label ?? STATUSES[0].label
 }
 
 /** One property's record. `date` is a calendar day, "2026-11-29", or empty. */
@@ -49,10 +46,10 @@ export function cleanDate(value: unknown): string | null {
 }
 
 /** "Nov 29, 2026" for a stored day; empty for none. Parsed as a local day so it never slips to the day before. */
-export function formatDay(day: string): string {
+export function formatDay(day: string, language: Language = 'en'): string {
   if (!day) return ''
   const d = new Date(`${day}T00:00:00`)
-  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+  return d.toLocaleDateString(localeOf(language), { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 export function todayLocal(now: Date = new Date()): string {

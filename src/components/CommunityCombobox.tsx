@@ -7,6 +7,7 @@ import {
   ComboboxOptions,
   Label,
 } from '@headlessui/react'
+import { useT } from '../i18n/useLanguage'
 
 interface Props {
   communities: string[]
@@ -22,6 +23,7 @@ function rankMatches(communities: string[], needle: string): string[] {
 }
 
 export function CommunityCombobox({ communities, selected, onChange }: Props) {
+  const t = useT()
   const [query, setQuery] = useState('')
   const chipsId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -38,22 +40,22 @@ export function CommunityCombobox({ communities, selected, onChange }: Props) {
   return (
     <div className="community-filter">
       <Combobox multiple immediate value={selected} onChange={handleChange} onClose={() => setQuery('')}>
-        <Label className="combo-label">Community</Label>
+        <Label className="combo-label">{t.filters.community}</Label>
         <div className="combo-box">
           <ComboboxInput
             ref={inputRef}
             className="combo-input"
-            placeholder="Search communities…"
+            placeholder={t.filters.searchCommunities}
             autoComplete="off"
             aria-describedby={selected.length > 0 ? chipsId : undefined}
             displayValue={() => ''}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <ComboboxButton className="combo-toggle" aria-label="Show all communities">
+          <ComboboxButton className="combo-toggle" aria-label={t.filters.showAllCommunities}>
             <span aria-hidden="true">▾</span>
           </ComboboxButton>
           <ComboboxOptions className="combo-options">
-            {matches.length === 0 && <div className="combo-empty">No matching communities</div>}
+            {matches.length === 0 && <div className="combo-empty">{t.filters.noMatchingCommunities}</div>}
             {matches.map((c) => (
               <ComboboxOption key={c} value={c} className="combo-option">
                 {({ selected: isSelected }) => (
@@ -70,16 +72,16 @@ export function CommunityCombobox({ communities, selected, onChange }: Props) {
         </div>
       </Combobox>
       <span className="sr-only" role="status">
-        {query ? `${matches.length} communities match` : ''}
+        {query ? t.filters.communitiesMatch(matches.length) : ''}
       </span>
       {selected.length > 0 && (
-        <ul id={chipsId} className="selected-chips" aria-label="Selected communities">
+        <ul id={chipsId} className="selected-chips" aria-label={t.filters.selectedCommunities}>
           {selected.map((c) => (
             <li key={c}>
               <button
                 type="button"
                 className="chip-remove"
-                aria-label={`Remove ${c}`}
+                aria-label={t.filters.remove(c)}
                 onClick={() => onChange(selected.filter((x) => x !== c))}
               >
                 {c} <span aria-hidden="true">×</span>

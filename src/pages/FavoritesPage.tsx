@@ -10,6 +10,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useFavorites } from '../hooks/useFavorites'
 import { useProperties } from '../hooks/useProperties'
 import { useTracking } from '../hooks/useTracking'
+import { statusName } from '../i18n/names'
 import { useT } from '../i18n/useLanguage'
 import type { Note } from '../types'
 
@@ -53,7 +54,7 @@ export function FavoritesPage() {
                 <option value="all">All saved places ({favorites.length})</option>
                 {STATUSES.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.label} ({counts.get(s.id) ?? 0})
+                    {statusName(t, s.id)} ({counts.get(s.id) ?? 0})
                   </option>
                 ))}
               </select>

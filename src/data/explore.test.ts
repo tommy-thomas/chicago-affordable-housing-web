@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import fixture from '../test/fixture.json'
 import { normalizeRows, type RawRow } from './api'
-import { AREA_EMPTY_MESSAGE, NOTHING_MATCHES_MESSAGE, deriveResults, emptyMessage, filterOptions, listKeys, neighborsOf, openPoint, type ResultsInput } from './explore'
+import { en } from '../i18n/en'
+import { es } from '../i18n/es'
+import { deriveResults, emptyMessage, filterOptions, listKeys, neighborsOf, openPoint, type ResultsInput } from './explore'
 import type { Property } from '../types'
 
 const properties = normalizeRows(fixture as RawRow[])
@@ -126,11 +128,12 @@ describe('why the list is empty', () => {
     expect(r.emptyState).toBe('none')
   })
   it('has the words to say for each', () => {
-    expect(emptyMessage('nothing-matches')).toBe(NOTHING_MATCHES_MESSAGE)
-    expect(emptyMessage('area-empty')).toBe(AREA_EMPTY_MESSAGE)
-    expect(emptyMessage('none')).toBe('')
-    expect(NOTHING_MATCHES_MESSAGE).toBe('No properties match your search and filters.')
-    expect(AREA_EMPTY_MESSAGE).toBe('No properties in this map area.')
+    expect(emptyMessage('nothing-matches', en)).toBe('No properties match your search and filters.')
+    expect(emptyMessage('area-empty', en)).toBe('No properties in this map area.')
+    expect(emptyMessage('none', en)).toBe('')
+    expect(emptyMessage('nothing-matches', es)).toBe(es.results.nothingMatches)
+    expect(emptyMessage('area-empty', es)).toBe(es.results.areaEmpty)
+    expect(emptyMessage('none', es)).toBe('')
   })
 })
 
@@ -196,5 +199,18 @@ describe('listKeys', () => {
     const a = listKeys(input)
     const b = listKeys({ ...input, tableSort: { column: 'units', dir: 'desc' } })
     expect(b.batches).toBe(a.batches)
+  })
+})
+
+describe('the table\'s Type column', () => {
+  it('is ordered by the label it is given', () => {
+    const typed = [
+      { ...properties[0], id: 'x', name: 'X', propertyType: 'Senior' },
+      { ...properties[1], id: 'y', name: 'Y', propertyType: 'Supportive' },
+    ]
+    const label = (type: string) => (type === 'Senior' ? 'Para personas mayores' : 'Con servicios de apoyo')
+    const r = deriveResults({ ...base, properties: typed, table: true, tsortParam: 'type:asc', typeLabel: label })
+    expect(ids(r.tableRows)).toEqual(['y', 'x'])
+    expect(ids(deriveResults({ ...base, properties: typed, table: true, tsortParam: 'type:asc' }).tableRows)).toEqual(['x', 'y'])
   })
 })

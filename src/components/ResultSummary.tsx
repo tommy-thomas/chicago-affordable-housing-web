@@ -1,3 +1,5 @@
+import { useT } from '../i18n/useLanguage'
+
 interface Props {
   count: number
   total: number
@@ -20,16 +22,17 @@ interface Props {
 
 /** "598 of 598 properties" and the Reset button, shared by the phone filter bar and the desktop list header. */
 export function ResultSummary({ count, total, canReset, onReset, resetFirst = false, compact = false, emptyMessage = '' }: Props) {
+  const t = useT()
   const summary = (
     <span className="muted" role="status">
-      {count} of {total}
-      <span className={compact ? 'sr-only' : undefined}> properties</span>
+      {count} {t.results.of} {total}
+      <span className={compact ? 'sr-only' : undefined}> {t.results.properties}</span>
       {emptyMessage && <span className="sr-only">. {emptyMessage}</span>}
     </span>
   )
   const reset = (
     <button type="button" disabled={!canReset} onClick={onReset}>
-      Reset
+      {t.results.reset}
     </button>
   )
   return <div className="result-summary">{resetFirst ? <>{reset}{summary}</> : <>{summary}{reset}</>}</div>
