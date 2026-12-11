@@ -4,12 +4,14 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import fixture from '../test/fixture.json'
 import { CATEGORIES, normalizeRows, type RawRow } from './api'
-import { BADGE_TONE, badgeTone, FALLBACK_INFO, HELPLINE, HOW_TO_APPLY_STEPS, TYPE_INFO, typeInfo } from './propertyTypes'
+import { en } from '../i18n/en'
+import { es } from '../i18n/es'
+import { BADGE_TONE, badgeTone, HELPLINE, TYPES_WITH_INFO, typeInfo } from './propertyTypes'
 
 describe('property type explainers', () => {
   it('describes every category the app can produce', () => {
     for (const category of CATEGORIES) {
-      const info = TYPE_INFO[category]
+      const info = en.eligibility.types[category as keyof typeof en.eligibility.types]
       expect(info, `missing explainer for "${category}"`).toBeDefined()
       expect(info.summary.length).toBeGreaterThan(20)
       expect(info.whoFor.length).toBeGreaterThan(20)
@@ -17,22 +19,28 @@ describe('property type explainers', () => {
   })
 
   it('has no explainer for a category that does not exist', () => {
-    for (const key of Object.keys(TYPE_INFO)) expect(CATEGORIES, `stale explainer "${key}"`).toContain(key)
+    for (const key of TYPES_WITH_INFO) expect(CATEGORIES, `stale explainer "${key}"`).toContain(key)
   })
 
   it('covers every property type in the sample data', () => {
     for (const p of normalizeRows(fixture as RawRow[])) {
-      expect(typeInfo(p.propertyType)).not.toBe(FALLBACK_INFO)
+      expect(typeInfo(en, p.propertyType)).not.toBe(en.eligibility.fallback)
     }
   })
 
   it('falls back for an unknown type', () => {
-    expect(typeInfo('Something New')).toBe(FALLBACK_INFO)
+    expect(typeInfo(en, 'Something New')).toBe(en.eligibility.fallback)
+    expect(typeInfo(es, 'Something New')).toBe(es.eligibility.fallback)
+    // Names like "toString" must not reach into the object's own methods.
+    expect(typeInfo(en, 'toString')).toBe(en.eligibility.fallback)
   })
 
   it('never states dollar amounts, since income limits change every year', () => {
-    const all = [...Object.values(TYPE_INFO).flatMap((i) => [i.summary, i.whoFor]), ...HOW_TO_APPLY_STEPS].join(' ')
-    expect(all).not.toMatch(/\$\s?\d/)
+    for (const messages of [en, es]) {
+      const { types, fallback, howToApply } = messages.eligibility
+      const all = [...Object.values(types).flatMap((i) => [i.summary, i.whoFor]), fallback.summary, fallback.whoFor, ...howToApply.steps].join(' ')
+      expect(all).not.toMatch(/\$\s?\d/)
+    }
   })
 
   it('gives every category a badge color, and every badge color a matching style', () => {

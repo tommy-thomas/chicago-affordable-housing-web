@@ -268,4 +268,93 @@ export const es: Messages = {
     date: 'Fecha',
     note: 'Su propio registro, guardado solo en este navegador. La lista de la Ciudad no indica si un lugar tiene vacantes.',
   },
+  eligibility: {
+    types: {
+      Multifamily: {
+        summary: 'Edificios de apartamentos con unidades de renta restringida, por lo general construidos o renovados con fondos de la Ciudad o del gobierno federal para vivienda asequible.',
+        whoFor: 'Por lo general están abiertos a hogares con ingresos por debajo de un límite que depende del tamaño del hogar. Normalmente no se exige pertenecer a un grupo especial.',
+      },
+      ARO: {
+        summary: 'Apartamentos en edificios nuevos que reservan algunas unidades con rentas más bajas según la Ordenanza de Requisitos de Vivienda Asequible (ARO) de Chicago.',
+        whoFor:
+          'Hogares cuyos ingresos son iguales o inferiores al límite de la unidad. La pauta general de la Ciudad es de aproximadamente el 60% del Ingreso Mediano del Área, pero los límites varían según la unidad, desde aproximadamente el 40% hasta el 100%. Usted presenta su solicitud en cada edificio, ya que no existe una lista de espera central de la Ciudad, y la propiedad verifica sus ingresos con documentos como talones de pago y declaraciones de impuestos.',
+      },
+      Senior: {
+        summary: 'Vivienda para personas mayores. La edad mínima varía según el edificio, con frecuencia 55 o 62 años.',
+        whoFor:
+          'Personas mayores con ingresos limitados. Los edificios identificados como HUD 202 son viviendas federales de la Sección 202: al menos un miembro del hogar debe tener 62 años o más y los ingresos del hogar deben ser muy bajos (50% del Ingreso Mediano del Área o menos).',
+      },
+      Supportive: {
+        summary:
+          'Vivienda asequible combinada con servicios como manejo de casos y ayuda con la atención médica o el empleo. Algunos edificios se centran en un grupo, como jóvenes, familias o personas que viven con VIH/SIDA.',
+        whoFor: 'Con frecuencia, personas que han estado sin hogar o que tienen una discapacidad. Muchos edificios aceptan solicitantes por referencia, así que llame primero para preguntar cómo presentar su solicitud.',
+      },
+      'Disabilities / Homeless': {
+        summary: 'Vivienda para personas con discapacidades o personas que están sin hogar o lo han estado, con frecuencia con servicios de apoyo.',
+        whoFor: 'Pregunte a la propiedad qué documentación o referencia se necesita antes de presentar su solicitud.',
+      },
+      Veterans: {
+        summary: 'Vivienda para veteranos militares, a veces con servicios de apoyo.',
+        whoFor: 'Veteranos con ingresos limitados. La propiedad puede pedirle un comprobante de servicio.',
+      },
+      SRO: {
+        summary:
+          'Ocupación de una sola habitación (SRO): habitaciones pequeñas en un edificio donde casi todas las unidades son habitaciones. La Ciudad define una como una sola habitación habitable de hasta 250 pies cuadrados, con o sin cocina. Los baños y las cocinas pueden ser compartidos.',
+        whoFor: 'Por lo general, adultos solos que necesitan un lugar económico donde vivir. Pregunte si la habitación está amueblada y qué se comparte.',
+      },
+      'Artist Housing': {
+        summary: 'Apartamentos asequibles, a veces espacios para vivir y trabajar, para artistas en activo.',
+        whoFor: 'Artistas con ingresos limitados. La propiedad puede pedirle que demuestre que ejerce como artista.',
+      },
+      'Inter-generational': {
+        summary: 'Vivienda diseñada para que personas de distintas generaciones vivan en la misma comunidad, como personas mayores y familias.',
+        whoFor: 'Pregunte a la propiedad a quién atiende y cuáles son los requisitos de edad e ingresos.',
+      },
+    },
+    fallback: {
+      summary: 'El tipo de esta propiedad no se describe con más detalle en los datos de la Ciudad.',
+      whoFor: 'Llame a la propiedad para preguntar a quién atiende y cuáles son los requisitos.',
+    },
+    glossary: {
+      summary: '¿Qué significan estos tipos de propiedad?',
+      region: 'Descripciones de los tipos de propiedad',
+      closing: 'Las reglas varían según el edificio y cambian con el tiempo. Siempre confirme la elegibilidad y la disponibilidad con la propiedad.',
+    },
+    about: {
+      heading: (type) => `Acerca de este tipo: ${type}`,
+      label: (type) => `Acerca de la vivienda de tipo ${type}`,
+    },
+    audienceNote: 'Una propiedad puede corresponder a más de un grupo, y la lista de la Ciudad no indica quién califica. Siempre confirme con la propiedad.',
+    howToApply: {
+      heading: 'Cómo presentar su solicitud',
+      steps: [
+        'Llame a la propiedad al número de teléfono que aparece en su página. Cada edificio recibe sus propias solicitudes y mantiene su propia lista de espera.',
+        'Pregunte si están aceptando solicitudes, si hay una lista de espera, cuál es el límite de ingresos para el tamaño de su hogar y qué documentos necesita.',
+        'Tenga listos sus documentos. Las propiedades suelen pedir identificación con foto, talones de pago recientes, declaraciones de impuestos, estados de cuenta bancarios e historial de renta.',
+      ],
+      statewideBefore: 'Para ver listados de todo el estado y obtener ayuda para encontrar vivienda asequible, visite',
+      statewideMiddle: 'o llame al',
+      note: 'La disponibilidad y las reglas de elegibilidad cambian. Este sitio web no está afiliado a la Ciudad de Chicago.',
+    },
+    notice: 'Esta traducción al español aún no ha sido revisada por una persona. Confirme los detalles de elegibilidad con la propiedad.',
+  },
+  info: {
+    heading: 'Información',
+    portalHeading: 'Portal de Datos de Chicago',
+    disclaimer:
+      'Este sitio web no está afiliado a la Ciudad de Chicago ni a ninguna entidad gubernamental, ni cuenta con su respaldo. Es un sitio web independiente que usa datos de www.cityofchicago.org con fines informativos. Los usuarios deben consultar las fuentes oficiales del gobierno para obtener información autorizada sobre la vivienda asequible en Chicago.',
+    dataBefore: 'Los datos que se muestran en este sitio web provienen del',
+    dataLink: 'Portal de Datos de Chicago',
+    dataAfter: (phone) =>
+      `. No constituyen una lista completa de la vivienda asequible en Chicago. Para obtener información sobre propiedades de renta asequibles en Chicago e Illinois, llame al ${phone} o visite`,
+    typesHeading: 'Tipos de propiedad explicados',
+    homeHeading: 'Agréguelo a su pantalla de inicio',
+    homeBody:
+      'Puede agregar este sitio web a la pantalla de inicio de su teléfono o de su computadora para que se abra como una aplicación. En un iPhone, ábralo en Safari, toque Compartir y luego Agregar a pantalla de inicio. En Chrome o Edge, use el ícono de instalación en la barra de direcciones o en el menú del navegador. Después de su primera visita, sigue funcionando con una conexión deficiente. En un iPhone, la versión de la pantalla de inicio guarda sus propios favoritos y notas, separados de los de Safari, así que use Exportar e Importar en la página de Favoritos para pasarlos de uno a otro.',
+    feedbackHeading: 'Comentarios',
+    feedbackBefore: '¿Encontró un error o tiene una idea?',
+    feedbackLink: 'Cuéntenos en GitHub',
+    feedbackAfter: '. Lo que escriba allí es público, así que no incluya datos personales. Este sitio web no está a cargo de la Ciudad de Chicago.',
+    mapCredit: 'Datos del mapa © colaboradores de OpenStreetMap.',
+  },
 }

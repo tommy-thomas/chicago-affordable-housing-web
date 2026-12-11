@@ -99,9 +99,13 @@ describe('messages', () => {
     walk(en, es, 'messages', spanish)
     expect(spanish.length).toBeGreaterThan(10)
   })
-  it('Spanish never calls the website an "app", "aplicación" or "herramienta"', () => {
+  it('Spanish never calls the website an "app", "aplicación" or "herramienta", or a bare "sitio" (except opening "como una aplicación")', () => {
     walk(en, es, 'messages', spanish)
-    for (const text of spanish) expect(text).not.toMatch(/\b(app|aplicaci[oó]n|herramienta)\b/i)
+    for (const text of spanish) {
+      const words = text.replace('para que se abra como una aplicación', '')
+      expect(words).not.toMatch(/\b(app|aplicaci[oó]n|herramienta)\b/i)
+      expect(words).not.toMatch(/\bsitio\b(?! web)/i)
+    }
   })
 })
 

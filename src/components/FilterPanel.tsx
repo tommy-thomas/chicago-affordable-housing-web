@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { AUDIENCES } from '../data/audiences'
 import { audienceName, typeName } from '../i18n/names'
+import { ReviewNotice } from './ReviewNotice'
 import { localeOf } from '../i18n/languages'
 import { useLanguage } from '../i18n/useLanguage'
 import type { Filters } from '../types'
@@ -84,9 +85,8 @@ export function FilterPanel({ filters, types, communities, count, total, onChang
               {audienceName(t, a.id)}
             </label>
           ))}
-          <p className="muted audience-note">
-            A property can fit more than one group, and the City's list does not say who qualifies. Always confirm with the property.
-          </p>
+          <p className="muted audience-note">{t.eligibility.audienceNote}</p>
+          <ReviewNotice />
         </fieldset>
         {aside && <div className="filters-aside">{aside}</div>}
         <fieldset className="type-chips">

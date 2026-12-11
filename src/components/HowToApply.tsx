@@ -1,22 +1,24 @@
 import { useId } from 'react'
-import { HELPLINE, HOW_TO_APPLY_STEPS } from '../data/propertyTypes'
+import { HELPLINE } from '../data/propertyTypes'
+import { useT } from '../i18n/useLanguage'
 
 export function HowToApply({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
+  const t = useT()
   const Heading = `h${headingLevel}` as 'h2' | 'h3'
   const headingId = useId()
   return (
     <section className="how-to-apply" aria-labelledby={headingId}>
-      <Heading id={headingId}>How to apply</Heading>
+      <Heading id={headingId}>{t.eligibility.howToApply.heading}</Heading>
       <ol>
-        {HOW_TO_APPLY_STEPS.map((step) => (
+        {t.eligibility.howToApply.steps.map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>
       <p>
-        For statewide listings and help finding affordable housing, visit{' '}
-        <a href={HELPLINE.site}>{HELPLINE.siteName}</a> or call <a href={`tel:${HELPLINE.tel}`}>{HELPLINE.phone}</a>.
+        {t.eligibility.howToApply.statewideBefore} <a href={HELPLINE.site}>{HELPLINE.siteName}</a> {t.eligibility.howToApply.statewideMiddle}{' '}
+        <a href={`tel:${HELPLINE.tel}`}>{HELPLINE.phone}</a>.
       </p>
-      <p className="muted">Availability and eligibility rules change. This website is not affiliated with the City of Chicago.</p>
+      <p className="muted">{t.eligibility.howToApply.note}</p>
     </section>
   )
 }

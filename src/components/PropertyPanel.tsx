@@ -7,6 +7,7 @@ import { Notes } from './Notes'
 import { ExternalLink } from './ExternalLink'
 import { listingReportUrl } from '../data/feedback'
 import { PhoneLink } from './PhoneLink'
+import { ReviewNotice } from './ReviewNotice'
 import { ProgressControl } from './ProgressControl'
 import { PropertyLink } from './PropertyLink'
 import { LazyPropertyMap } from './LazyPropertyMap'
@@ -108,10 +109,11 @@ export function PropertyPanel({ properties, id, phone, neighbors = {}, onClose }
           <div className="mini-map">
             <LazyPropertyMap properties={[p]} label={t.map.showing(p.name)} />
           </div>
-          <section className="callout" aria-label={`About ${p.propertyType} housing`}>
-            <h3>About {p.propertyType}</h3>
-            <p>{typeInfo(p.propertyType).summary}</p>
-            <p>{typeInfo(p.propertyType).whoFor}</p>
+          <section className="callout" aria-label={t.eligibility.about.label(typeName(t, p.propertyType))}>
+            <h3>{t.eligibility.about.heading(typeName(t, p.propertyType))}</h3>
+            <p>{typeInfo(t, p.propertyType).summary}</p>
+            <p>{typeInfo(t, p.propertyType).whoFor}</p>
+            <ReviewNotice />
           </section>
           <HowToApply headingLevel={3} />
           <Notes propertyId={p.id} />

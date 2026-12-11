@@ -376,6 +376,9 @@ main:focus, .pane-list:focus, .table-scroll:focus { outline: none; }
 }
 
 .audience-note { flex-basis: 100%; margin: 0; }
+/* Spanish eligibility wording that no fluent person has reviewed yet. */
+.review-notice { margin: 0.5rem 0; padding: 0.4rem 0.6rem; border-left: 4px solid var(--muted); font-size: 0.9rem; }
+.filters .review-notice { flex-basis: 100%; margin: 0; }
 
 /* Larger screens: the Community box and the "Housing for" groups share a row, to keep the filters short. */
 @media (min-width: 900px) {

@@ -15,7 +15,7 @@ import { ResultSummary } from '../components/ResultSummary'
 import { SearchBar } from '../components/SearchBar'
 import { TypeGlossary } from '../components/TypeGlossary'
 import { FavoritesProvider } from '../hooks/FavoritesProvider'
-import { TYPE_INFO } from '../data/propertyTypes'
+import { TYPES_WITH_INFO } from '../data/propertyTypes'
 import type { Property } from '../types'
 import { axeViolations } from './axe'
 
@@ -32,7 +32,7 @@ const cases: [string, () => React.ReactElement][] = [
   ['SearchBar (active)', () => <SearchBar query="main" onQuery={noop} nearMeStatus="ready" nearMeError={null} onNearMe={noop} onClearNearMe={noop} />],
   ['SearchBar (error)', () => <SearchBar query="" onQuery={noop} nearMeStatus="error" nearMeError="denied" onNearMe={noop} onClearNearMe={noop} />],
   ['CommunityCombobox with selections', () => <CommunityCombobox communities={['Loop', 'Avondale']} selected={['Loop']} onChange={noop} />],
-  ['TypeGlossary open', () => <TypeGlossary types={Object.keys(TYPE_INFO)} defaultOpen />],
+  ['TypeGlossary open', () => <TypeGlossary types={TYPES_WITH_INFO} defaultOpen />],
   ['HowToApply', () => <HowToApply />],
   ['PropertyList with distances', () => <MemoryRouter><PropertyList properties={[property]} distances={new Map([['a', 0.5]])} /></MemoryRouter>],
   ['ListHeader', () => <ListHeader count={34} areaActive={false} sort="name" canSortByDistance={false} onSort={noop} onShowAll={noop} />],
