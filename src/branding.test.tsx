@@ -39,7 +39,7 @@ describe('the website is called Chicago Housing Finder', () => {
   })
 
   it('uses it in the browser tab, the install name and the icon title', () => {
-    expect(read('index.html')).toContain(`<title>${SITE_NAME}</title>`)
+    expect(read('index.html')).toContain(`<title>${SITE_NAME} | `)
     const manifest = JSON.parse(read('public/manifest.webmanifest'))
     expect(manifest.name).toBe(SITE_NAME)
     expect(manifest.short_name).toBe(SITE_SHORT_NAME)

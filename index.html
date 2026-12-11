@@ -7,11 +7,46 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta name="theme-color" content="#000000" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chicago Housing Finder</title>
-    <meta name="description" content="Browse affordable rental housing developments in Chicago on a map, using City of Chicago open data." />
+    <title>Chicago Housing Finder | Affordable Rental Housing Map</title>
+    <meta name="description" content="Search affordable rental housing in Chicago on a map. Filter for seniors, veterans and supportive housing, and keep notes on places you call." />
+    <link rel="canonical" href="https://chicagohousingfinder.org/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Chicago Housing Finder" />
+    <meta property="og:title" content="Chicago Housing Finder | Affordable Rental Housing Map" />
+    <meta property="og:description" content="Search affordable rental housing in Chicago on a map. Filter for seniors, veterans and supportive housing, and keep notes on places you call." />
+    <meta property="og:url" content="https://chicagohousingfinder.org/" />
+    <meta property="og:image" content="https://chicagohousingfinder.org/icons/icon-512.png" />
+    <meta property="og:image:alt" content="Chicago Housing Finder" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Chicago Housing Finder",
+        "alternateName": "Housing Finder",
+        "url": "https://chicagohousingfinder.org/",
+        "description": "Search affordable rental housing in Chicago on a map. Filter for seniors, veterans and supportive housing, and keep notes on places you call.",
+        "inLanguage": "en",
+        "isBasedOn": "https://data.cityofchicago.org/Community-Economic-Development/Affordable-Rental-Housing-Developments/s6ha-ppgi/about_data"
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the website's script has loaded, and read by search engines before they run it. React replaces it. -->
+      <div class="boot">
+        <h1>Chicago Housing Finder</h1>
+        <p>
+          Find affordable rental housing in Chicago. Search a map of hundreds of affordable apartment buildings, including
+          senior housing, veterans housing, supportive housing, single-room occupancy (SRO) and ARO units, using open data
+          from the City of Chicago. Save your favorites and keep notes on the places you call or apply to; they stay in your
+          browser.
+        </p>
+        <p>The City's list does not show which apartments are available. Call a property to ask.</p>
+        <p role="status">Loading locations…</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

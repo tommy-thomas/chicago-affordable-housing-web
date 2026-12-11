@@ -20,6 +20,8 @@ Ideas for people looking for housing and for people who help them (caseworkers, 
 7. **A shared-computer warning and a "clear my saved data" button,** for libraries and office computers.
 
 ## Later, if wanted
+- **Pages search engines can read one by one.** Today every address has a `#` in it, which search engines ignore, so they see one page. To rank for searches like "affordable senior housing Chicago" or "SRO housing Logan Square", the website would need clean addresses and pages generated at build time (one per property, per type and per community area, each with its own title and text), a full sitemap, redirects so the old `#/property/…` links still work, and separate addresses for Spanish (`/es/`) with `hreflang`. A large change; look at Google Search Console first to see what people actually search.
+- Links from housing counselors, libraries, aldermen's offices and neighborhood groups. These matter more for ranking than any code change.
 - Share a whole saved list, and compare two or three places side by side.
 - Reminders. These need a server or notification permission, so they are skipped for now.
 - Cache the app's files ahead of time (today the app saves files as they are first used, so a first visit that is offline before the map has ever loaded shows the "map could not load" message).
@@ -52,5 +54,7 @@ Ideas for people looking for housing and for people who help them (caseworkers, 
 - Installable app: the site can be added to a phone's or computer's home screen, and opens and keeps working with a poor connection after the first visit.
 
 **Name:** the website is called Chicago Housing Finder (header, page titles, footer, print view, install name, download file names). Saved-data names inside the browser and in backup files keep the old identifier so nothing saved is lost.
+
+**Search engines:** a descriptive title and description, a canonical address, link-preview tags, structured data, readable text in the page before the script loads, `robots.txt` and a sitemap.
 
 **Site:** the footer says when the City's data file last changed ("City data last updated June 2, 2025"); footer with a feedback link and a per-listing "Report a problem" link; a Back to top button on the phone list; the map loads on demand to keep the first download small.

@@ -56,6 +56,9 @@ Where things are: `src/pages` (the Explore, Favorites and Info pages), `src/comp
 ## Deployment
 The website is hosted on Firebase Hosting at https://chicagohousingfinder.org (`www` forwards to it). The older `chicagoaffordablehousing.web.app` address still works. Pushes to `main` deploy to the live site and pull requests get a preview URL (`.github/workflows/firebase-hosting-*.yml`). Each workflow builds the app, then deploys `dist/` using the settings in `firebase.json` and `.firebaserc`. The deploy credentials are stored as a GitHub Actions secret, not in the repo. The service worker and the install settings are served with `no-cache` so updates arrive.
 
+## Search engines
+`index.html` carries the title, description, canonical address, link-preview tags and structured data, plus a short block of real text inside `#root` that search engines read before the script runs (React replaces it on load). `public/robots.txt` and `public/sitemap.xml` are served as real files (`firebase.json` has no catch-all rewrite). The addresses use `#`, which search engines ignore, so the sitemap lists only the home page. `src/seo.test.ts` checks all of this, including that the canonical address matches `SITE_URL` in `src/data/site.ts`. If the website's address ever changes, change it in `index.html`, `robots.txt` and `sitemap.xml` too.
+
 ## Data notes
 The portal's `property_type` values are inconsistent (for example "Multfamily", "Mutifamily"). `src/data/api.ts`
 groups them into a smaller set of categories; the original value is kept as `propertyTypeRaw`. The footer shows when the City's data file last changed (the `Last-Modified` header of the same response that delivers the data).
