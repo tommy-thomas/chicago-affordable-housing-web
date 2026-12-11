@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { addNote, deleteNote, listNotes, updateNote } from '../data/db'
 import { readDraft, writeDraft } from '../data/drafts'
+import { localeOf } from '../i18n/languages'
+import { useLanguage } from '../i18n/useLanguage'
 import type { Note } from '../types'
 
 export function Notes({ propertyId }: { propertyId: string }) {
+  const { language, t } = useLanguage()
   const [notes, setNotes] = useState<Note[]>([])
   const [initialDraft] = useState(() => readDraft(propertyId))
   const [draft, setDraft] = useState(initialDraft)
@@ -41,25 +44,25 @@ export function Notes({ propertyId }: { propertyId: string }) {
   }
 
   return (
-    <section aria-label="Notes">
-      <h3>Notes</h3>
-      <p className="muted">Notes are saved only in this browser.</p>
+    <section aria-label={t.notes.heading}>
+      <h3>{t.notes.heading}</h3>
+      <p className="muted">{t.notes.savedHere}</p>
       <label>
-        {editing ? 'Edit note' : 'Add a note'}
+        {editing ? t.notes.edit : t.notes.add}
         <textarea value={draft} onChange={(e) => changeDraft(e.target.value)} rows={3} />
       </label>
       {!editing && initialDraft !== '' && draft === initialDraft && (
         <p className="muted" role="status">
-          Unsaved draft restored. Press Save to keep it.
+          {t.notes.draftRestored}
         </p>
       )}
       <div className="row">
         <button type="button" onClick={save} disabled={!draft.trim()}>
-          Save
+          {t.notes.save}
         </button>
         {editing && (
           <button type="button" onClick={finish}>
-            Cancel
+            {t.notes.cancel}
           </button>
         )}
       </div>
@@ -67,7 +70,7 @@ export function Notes({ propertyId }: { propertyId: string }) {
         {notes.map((n) => (
           <li key={n.id}>
             <p>{n.text}</p>
-            <span className="muted">{new Date(n.postedDate).toLocaleString()}</span>
+            <span className="muted">{new Date(n.postedDate).toLocaleString(localeOf(language))}</span>
             <div className="row">
               <button
                 type="button"
@@ -76,7 +79,7 @@ export function Notes({ propertyId }: { propertyId: string }) {
                   setDraft(n.text)
                 }}
               >
-                Edit
+                {t.notes.editButton}
               </button>
               <button
                 type="button"
@@ -86,7 +89,7 @@ export function Notes({ propertyId }: { propertyId: string }) {
                   await refresh()
                 }}
               >
-                Delete
+                {t.notes.delete}
               </button>
             </div>
           </li>

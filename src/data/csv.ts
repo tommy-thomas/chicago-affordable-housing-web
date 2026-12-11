@@ -1,8 +1,6 @@
+import { en, type Messages } from '../i18n/en'
+import { typeName } from '../i18n/names'
 import type { Property } from '../types'
-
-const HEADERS = [
-  'Name', 'Address', 'ZIP', 'Community area', 'Property type', 'Units', 'Phone', 'Management company', 'Latitude', 'Longitude',
-]
 
 /**
  * One cell, quoted when it has to be. A cell that starts with = + - @ (or a tab or return) is read as a formula by
@@ -14,12 +12,15 @@ export function csvCell(value: string | number | null): string {
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 
-/** The properties as CSV text, in the order given. Contains only the City's data, never favorites, notes or location. */
-export function propertiesToCsv(properties: Property[]): string {
+/**
+ * The properties as CSV text, in the order given. Contains only the City's data, never favorites, notes or location.
+ * The column headings and the property type are in the reader's language.
+ */
+export function propertiesToCsv(properties: Property[], t: Messages = en): string {
   const rows = properties.map((p) =>
-    [p.name, p.address, p.zip, p.communityArea, p.propertyType, p.units, p.phone, p.managementCompany, p.lat, p.lng].map(csvCell).join(','),
+    [p.name, p.address, p.zip, p.communityArea, typeName(t, p.propertyType), p.units, p.phone, p.managementCompany, p.lat, p.lng].map(csvCell).join(','),
   )
-  return [HEADERS.join(','), ...rows].join('\r\n') + '\r\n'
+  return [t.csv.headers.join(','), ...rows].join('\r\n') + '\r\n'
 }
 
 export function csvFilename(now: Date = new Date()): string {

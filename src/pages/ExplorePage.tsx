@@ -184,7 +184,7 @@ export function ExplorePage() {
       <div className="panes" ref={panesRef}>
         {table ? (
           <div className="pane pane-table" inert={detailsOpen}>
-            <TableToolbar count={shown.length} onDownload={() => downloadCsv(propertiesToCsv(tableRows), csvFilename())}>
+            <TableToolbar count={shown.length} onDownload={() => downloadCsv(propertiesToCsv(tableRows, t), csvFilename())}>
               {searchBar(
                 'list',
                 <ResultSummary count={shown.length} total={properties.length} canReset={canReset} onReset={reset} resetFirst compact emptyMessage={emptyText} />,

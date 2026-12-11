@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { formatDay, type Tracking } from '../data/tracking'
-import { statusName } from '../i18n/names'
+import { localeOf } from '../i18n/languages'
+import { statusName, typeName } from '../i18n/names'
 import { useLanguage } from '../i18n/useLanguage'
 import { SITE_NAME } from '../data/site'
 import type { Note, Property } from '../types'
@@ -23,10 +24,8 @@ export function PrintableList({ properties, tracking, notes, includeNotes, now }
   const [printed] = useState(() => now ?? new Date())
   return (
     <div className="print-only">
-      <p className="print-title">My saved places</p>
-      <p>
-        {SITE_NAME}. Printed {printed.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}.
-      </p>
+      <p className="print-title">{messages.print.title}</p>
+      <p>{messages.print.printed(SITE_NAME, printed.toLocaleDateString(localeOf(language), { year: 'numeric', month: 'long', day: 'numeric' }))}</p>
       <ol className="print-list">
         {properties.map((p) => {
           const t = tracking.get(p.id)
@@ -38,20 +37,20 @@ export function PrintableList({ properties, tracking, notes, includeNotes, now }
                 {p.address}
                 {p.zip && `, Chicago, IL ${p.zip}`}
                 <br />
-                {p.propertyType} · {p.units} units · {p.communityArea}
+                {typeName(messages, p.propertyType)} · {messages.count.units(p.units)} · {p.communityArea}
                 <br />
-                Phone: {p.phone || 'not listed'}
-                {p.managementCompany && ` · Managed by ${p.managementCompany}`}
+                {messages.print.phone(p.phone || messages.print.phoneNone)}
+                {p.managementCompany && messages.print.managedBy(p.managementCompany)}
               </p>
               <p>
-                <strong>My progress:</strong> {statusName(messages, t?.status ?? 'interested')}
+                <strong>{messages.print.progress}</strong> {statusName(messages, t?.status ?? 'interested')}
                 {t?.date && ` (${formatDay(t.date, language)})`}
               </p>
               {mine.length > 0 && (
                 <ul>
                   {mine.map((n) => (
                     <li key={n.id}>
-                      {new Date(n.postedDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}: {n.text}
+                      {new Date(n.postedDate).toLocaleDateString(localeOf(language), { month: 'short', day: 'numeric', year: 'numeric' })}: {n.text}
                     </li>
                   ))}
                 </ul>
@@ -61,8 +60,7 @@ export function PrintableList({ properties, tracking, notes, includeNotes, now }
         })}
       </ol>
       <p className="print-foot">
-        Progress and notes are my own records. This list is from the City of Chicago Data Portal and does not say whether a place has
-        openings, so call to confirm.
+        {messages.print.foot}
       </p>
     </div>
   )

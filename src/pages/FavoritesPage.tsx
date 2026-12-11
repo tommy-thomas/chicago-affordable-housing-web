@@ -38,60 +38,56 @@ export function FavoritesPage() {
   const counts = useMemo(() => countByStatus(favorites, byId), [favorites, byId])
   const shown = useMemo(() => arrangeFavorites(favorites, byId, status, sort), [favorites, byId, status, sort])
 
-  if (isPending) return <p className="status" role="status">Loading locations…</p>
-  if (error) return <p className="status" role="alert">Could not load housing data: {error.message}</p>
+  if (isPending) return <p className="status" role="status">{t.load.loading}</p>
+  if (error) return <p className="status" role="alert">{t.load.error(error.message)}</p>
   return (
     <div className="page">
       <div className="favorites-screen">
-        <h1>Location Favorites</h1>
+        <h1>{t.favorites.heading}</h1>
         {favorites.length === 0 ? (
-          <p className="empty">No favorites yet. Tap the star on a property to save it.</p>
+          <p className="empty">{t.favorites.empty}</p>
         ) : (
           <>
             <div className="favorites-controls">
-              <label htmlFor={statusId}>Show</label>
+              <label htmlFor={statusId}>{t.favorites.show}</label>
               <select id={statusId} value={status} onChange={(e) => setStatus(e.target.value)}>
-                <option value="all">All saved places ({favorites.length})</option>
+                <option value="all">{t.favorites.all(favorites.length)}</option>
                 {STATUSES.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {statusName(t, s.id)} ({counts.get(s.id) ?? 0})
+                    {t.favorites.withCount(statusName(t, s.id), counts.get(s.id) ?? 0)}
                   </option>
                 ))}
               </select>
-              <label htmlFor={sortId}>Sort by</label>
+              <label htmlFor={sortId}>{t.sort.label}</label>
               <select id={sortId} value={sort} onChange={(e) => setSort(e.target.value as FavoritesSort)}>
-                <option value="name">Name (A–Z)</option>
-                <option value="updated">Recently updated</option>
+                <option value="name">{t.sort.name}</option>
+                <option value="updated">{t.favorites.recentlyUpdated}</option>
               </select>
             </div>
             <p className="muted" role="status">
-              {shown.length} of {favorites.length} saved {favorites.length === 1 ? 'place' : 'places'}
+              {t.favorites.summary(shown.length, favorites.length)}
             </p>
-            {shown.length === 0 ? <p className="empty">No saved places have that status.</p> : <PropertyList properties={shown} tracking={byId} />}
+            {shown.length === 0 ? <p className="empty">{t.favorites.noneWithStatus}</p> : <PropertyList properties={shown} tracking={byId} />}
             <section className="print-controls" aria-labelledby="print-heading">
-              <h2 id="print-heading">Print or save as PDF</h2>
-              <p className="muted">Prints the places shown above, with your progress, to take to a caseworker.</p>
+              <h2 id="print-heading">{t.favorites.printHeading}</h2>
+              <p className="muted">{t.favorites.printNote}</p>
               <div className="check">
                 <input id={notesId} type="checkbox" checked={includeNotes} onChange={(e) => setIncludeNotes(e.target.checked)} />
-                <label htmlFor={notesId}>Include my notes</label>
+                <label htmlFor={notesId}>{t.favorites.includeNotes}</label>
               </div>
               <button type="button" onClick={() => window.print()} disabled={shown.length === 0}>
-                Print my list
+                {t.favorites.printButton}
               </button>
             </section>
           </>
         )}
         {orphans.length > 0 && (
           <section className="orphans" aria-labelledby="orphans-heading">
-            <h2 id="orphans-heading">Saved places that are no longer in the City's list</h2>
-            <p>
-              The City's list no longer has {orphans.length === 1 ? 'a place' : `${orphans.length} places`} you saved, under the same name or
-              address. {orphans.length === 1 ? 'It' : 'They'} may have been renamed or removed. Your notes and progress are kept and are
-              included in backups.
-            </p>
+            <h2 id="orphans-heading">{t.favorites.orphansHeading}</h2>
+            <p>{t.favorites.orphansBody(orphans.length)}</p>
             <ul>
               {orphans.map((o) => (
-                <li key={o.propertyId}>{o.name ? `${o.name}${o.address ? `, ${o.address}` : ''}` : 'A saved place (details not available)'}</li>
+                <li key={o.propertyId}>{o.name ? `${o.name}${o.address ? `, ${o.address}` : ''}` : t.favorites.orphanUnknown}</li>
               ))}
             </ul>
           </section>

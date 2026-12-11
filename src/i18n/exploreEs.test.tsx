@@ -151,6 +151,22 @@ describe('the Explore screen in Spanish', () => {
     expect(new Set(shown).size).toBeGreaterThan(1)
   })
 
+  it('Download CSV saves a file with Spanish headings and type names', async () => {
+    let saved: Blob | undefined
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      saved = blob as Blob
+      return 'blob:x'
+    })
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    spanish('/?view=table&type=Senior')
+    await userEvent.click(await screen.findByRole('button', { name: 'Descargar CSV' }))
+    const lines = ((await saved?.text()) ?? '').replace('\uFEFF', '').split('\r\n')
+    expect(lines[0]).toBe('Nombre,Dirección,Código postal,Área comunitaria,Tipo de propiedad,Unidades,Teléfono,Empresa administradora,Latitud,Longitud')
+    expect(lines[1]).toContain(',Para personas mayores,')
+    vi.restoreAllMocks()
+  })
+
   it('orders the Type column and the type chips by the Spanish names, where that differs from English', async () => {
     const mixed = normalizeRows([
       { ...(fixture as RawRow[])[0], property_name: 'Uno', property_type: 'Senior' },
