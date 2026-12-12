@@ -14,6 +14,7 @@ A website for browsing affordable rental housing developments in Chicago, live a
 - **Plain-language explanations** of each property type, and a "How to apply" section. The City's data has no rents, bedrooms, income limits or availability, and the website says so.
 - **Favorites, notes and progress** (Interested, Called, Applied, On a waitlist, You were approved, You were denied, Not pursuing, with a date), kept in your browser. There is a printable list (with an option to include notes) and a backup you can export and import. The browser is asked to keep this data, and saved places are followed if the City renames them. Nothing is sent to a server.
 - **Works offline after the first visit and can be installed** on a phone or computer (web app manifest and a service worker). The City's data is cached locally, so the list still loads if the portal is unreachable.
+- **English and Spanish.** The language follows the browser's first language and the choice is remembered; an English / Español button is in the header. All the text is written ahead of time (no machine translation at run time) and lives in `src/i18n/`. The City's data (names, addresses, areas) is never translated, and addresses, saved data and backup files keep the same English keys in both languages. Until a fluent person reviews the Spanish eligibility wording, Spanish screens show a notice saying so. See [Languages](#languages).
 - **Accessible**: skip links, focus handling, spoken updates for changes that otherwise make no sound, 44px touch targets, light and dark themes, automated axe checks, and a VoiceOver script in [docs/voiceover-check.md](docs/voiceover-check.md).
 
 See [ROADMAP.md](ROADMAP.md) for what has been built and what is planned next.
@@ -58,6 +59,14 @@ The website is hosted on Firebase Hosting at https://chicagohousingfinder.org (`
 
 ## Search engines
 `index.html` carries the title, description, canonical address, link-preview tags and structured data, plus a short block of real text inside `#root` that search engines read before the script runs (React replaces it on load). `public/robots.txt` and `public/sitemap.xml` are served as real files (`firebase.json` has no catch-all rewrite). The addresses use `#`, which search engines ignore, so the sitemap lists only the home page. `src/seo.test.ts` checks all of this, including that the canonical address matches `SITE_URL` in `src/data/site.ts`. If the website's address ever changes, change it in `index.html`, `robots.txt` and `sitemap.xml` too.
+
+## Languages
+- **Messages:** `src/i18n/en.ts` is the shape; `src/i18n/es.ts` must have every message, so a missing one fails the build. Messages with numbers or names are functions. Use `const t = useT()` in a component.
+- **Wording rules:** the website is a "website" in English and "sitio web" in Spanish, never "app" or "tool" (one exception: the home-screen note says it opens "como una aplicación"). Spanish uses the formal "usted".
+- **Review:** `REVIEWED` in `src/i18n/es.ts` is `false` until a fluent person has read [docs/spanish-review.md](docs/spanish-review.md), which puts the English beside the Spanish and has a table to record who reviewed it and when. Setting it to `true` removes the notice everywhere. A test fails if that file falls out of step with the messages, or if a number differs between the two languages.
+- **One language in the install file:** the web app manifest (`public/manifest.webmanifest`) and the page description in `index.html` stay in English, because they cannot change with the visitor's choice.
+- **Search engines** see English only for now, since the language is chosen in the browser. Separate Spanish addresses are on the roadmap.
+- **Checks:** every screen is checked with axe in Spanish (`src/i18n/spanishScreens.test.tsx`). A VoiceOver check in Spanish is still to be done by a person.
 
 ## Data notes
 The portal's `property_type` values are inconsistent (for example "Multfamily", "Mutifamily"). `src/data/api.ts`
