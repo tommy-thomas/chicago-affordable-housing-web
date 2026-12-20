@@ -88,3 +88,32 @@ export async function fetchProperties(signal?: AbortSignal): Promise<Property[]>
   saveDataDate(res.headers.get('Last-Modified'))
   return normalizeRows((await res.json()) as RawRow[])
 }
+
+/** A copy of the City's data that the website carries itself, refreshed every day (scripts/snapshot.mjs). */
+export const SNAPSHOT_URL = './data/properties.json'
+
+export interface Snapshot {
+  /** When the City last changed its data, as an ISO date, if known. */
+  updated: string | null
+  rows: RawRow[]
+}
+
+/** The copy's contents, or null if it is not a copy (an error page, an empty list, something else). */
+export function parseSnapshot(value: unknown): Snapshot | null {
+  if (!value || typeof value !== 'object') return null
+  const { rows, updated } = value as { rows?: unknown; updated?: unknown }
+  if (!Array.isArray(rows) || rows.length === 0) return null
+  if (!rows.every((row) => row && typeof row === 'object' && !Array.isArray(row))) return null
+  return { rows: rows as RawRow[], updated: typeof updated === 'string' && Number.isFinite(Date.parse(updated)) ? updated : null }
+}
+
+/** The properties from the website's own copy of the City's data, for when the City's service does not answer. */
+export async function fetchSnapshot(signal?: AbortSignal): Promise<Property[]> {
+  const res = await fetch(SNAPSHOT_URL, { signal })
+  if (!res.ok) throw new Error(`The saved copy answered ${res.status}`)
+  const snapshot = parseSnapshot(await res.json())
+  if (!snapshot) throw new Error('The saved copy is not usable')
+  // The footer says when the City last changed its data, which is true of this copy too.
+  saveDataDate(snapshot.updated ? new Date(snapshot.updated).toUTCString() : null)
+  return normalizeRows(snapshot.rows)
+}

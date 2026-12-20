@@ -1211,10 +1211,21 @@ describe('the Explore page keeps your view, sort and settings', () => {
       renderApp('/')
       const alert = await screen.findByRole('alert')
       expect(alert).toHaveTextContent('Could not load housing data: portal down')
+      expect(alert).toHaveTextContent("The City's data service may be temporarily unavailable")
       vi.mocked(fetchProperties).mockResolvedValue(properties)
       await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }))
       await ready()
       expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('says so on the Favorites page too, with the same hint', async () => {
+      const { getDb } = await import('./data/db')
+      await (await getDb()).clear('cache')
+      vi.mocked(fetchProperties).mockRejectedValue(new Error('portal down'))
+      renderApp('/favorites')
+      const alert = await screen.findByRole('alert')
+      expect(alert).toHaveTextContent('Could not load housing data: portal down')
+      expect(alert).toHaveTextContent("The City's data service may be temporarily unavailable")
     })
 
     it('uses the saved copy instead of showing an error, when there is one', async () => {

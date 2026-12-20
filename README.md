@@ -68,6 +68,14 @@ The website is hosted on Firebase Hosting at https://chicagohousingfinder.org (`
 - **Search engines** see English only for now, since the language is chosen in the browser. Separate Spanish addresses are on the roadmap.
 - **Checks:** every screen is checked with axe in Spanish (`src/i18n/spanishScreens.test.tsx`). A VoiceOver check in Spanish is still to be done by a person.
 
+## If the City's data service is down
+The website asks the City's Data Portal for the list on every visit and keeps a saved copy in the browser, so repeat visitors and offline use work. A first-time visitor has no saved copy, so the website also carries its own copy of the City's data:
+- `scripts/snapshot.mjs` (`npm run snapshot`) writes `public/data/properties.json` with only the fields the website reads. It runs before every deploy and once a day (the schedule in `.github/workflows/firebase-hosting-merge.yml`). The file is not committed (`public/data/` is ignored).
+- If the City is not answering, the script keeps the copy the live website already has, so an outage never erases it. Failing that, it uses `scripts/snapshot-seed.json`, a copy committed with the code (598 rows from June 2025 data), which only matters for the very first deploy or a long outage. It never fails the build; with no copy anywhere it only warns.
+- To refresh the seed from a browser that has loaded the website, export the `cache` store of its `chicago-affordable-housing` IndexedDB database and convert the properties back to the City's field names (the same fields as `FIELDS` in the script).
+- When loading, the website tries, in order: the City's service, the copy saved in this browser, the website's own copy. If all fail, it says the City's data service may be temporarily unavailable.
+- The footer's "City data last updated" date comes from the copy's own date, not the day it was fetched.
+
 ## Data notes
 The portal's `property_type` values are inconsistent (for example "Multfamily", "Mutifamily"). `src/data/api.ts`
 groups them into a smaller set of categories; the original value is kept as `propertyTypeRaw`. The footer shows when the City's data file last changed (the `Last-Modified` header of the same response that delivers the data).

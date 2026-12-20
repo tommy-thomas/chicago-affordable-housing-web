@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { fetchProperties } from '../data/api'
+import { fetchProperties, fetchSnapshot } from '../data/api'
 import { readCache, writeCache } from '../data/db'
 import { notifySavedDataChanged, reconcileSavedData, setOrphans } from '../data/savedData'
 import type { Property } from '../types'
@@ -19,7 +19,12 @@ async function loadProperties(signal: AbortSignal): Promise<Property[]> {
   } catch (err) {
     const cached = await readCache().catch(() => undefined)
     if (cached) return cached.properties
-    throw err
+    // A first visit with the City's service down: use the copy the website carries itself. If that fails too, say why the City failed.
+    try {
+      return await fetchSnapshot(signal)
+    } catch {
+      throw err
+    }
   }
 }
 

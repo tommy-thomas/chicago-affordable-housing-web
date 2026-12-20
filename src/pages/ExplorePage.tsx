@@ -149,6 +149,7 @@ export function ExplorePage() {
     return (
       <div className="status" role="alert">
         <p>{t.load.error(error.message)}</p>
+        <p>{t.load.hint}</p>
         <button type="button" onClick={() => refetch()}>
           {t.load.tryAgain}
         </button>

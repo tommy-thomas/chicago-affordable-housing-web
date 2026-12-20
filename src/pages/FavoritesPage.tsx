@@ -39,7 +39,13 @@ export function FavoritesPage() {
   const shown = useMemo(() => arrangeFavorites(favorites, byId, status, sort), [favorites, byId, status, sort])
 
   if (isPending) return <p className="status" role="status">{t.load.loading}</p>
-  if (error) return <p className="status" role="alert">{t.load.error(error.message)}</p>
+  if (error)
+    return (
+      <div className="status" role="alert">
+        <p>{t.load.error(error.message)}</p>
+        <p>{t.load.hint}</p>
+      </div>
+    )
   return (
     <div className="page">
       <div className="favorites-screen">

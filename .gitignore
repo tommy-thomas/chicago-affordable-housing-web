@@ -23,6 +23,9 @@ dist-ssr
 *.sln
 *.sw?
 
+# A copy of the City's data, made by scripts/snapshot.mjs before each deploy
+public/data/
+
 # Firebase
 .firebase/
 *-debug.log

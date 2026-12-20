@@ -58,3 +58,5 @@ Ideas for people looking for housing and for people who help them (caseworkers, 
 **Search engines:** a descriptive title and description, a canonical address, link-preview tags, structured data, readable text in the page before the script loads, `robots.txt` and a sitemap.
 
 **Site:** the footer says when the City's data file last changed ("City data last updated June 2, 2025"); footer with a feedback link and a per-listing "Report a problem" link; a Back to top button on the phone list; the map loads on demand to keep the first download small.
+
+- **Done 2026-12-19: fallback copy of the City's data.** After a visitor met "Could not load housing data" while the City's portal was down for scheduled maintenance, the website now carries a daily-refreshed copy of the data (`scripts/snapshot.mjs`) and uses it on a first visit when the portal does not answer.

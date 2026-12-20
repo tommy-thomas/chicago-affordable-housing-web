@@ -145,6 +145,7 @@ export const en = {
     loading: 'Loading locations…',
     error: (message: string) => `Could not load housing data: ${message}`,
     tryAgain: 'Try again',
+    hint: "The City's data service may be temporarily unavailable. Please try again in a little while.",
   },
   map: {
     label: 'Map of affordable housing properties',

@@ -221,6 +221,7 @@ describe('the Explore screen in Spanish', () => {
     vi.mocked(fetchProperties).mockRejectedValue(new Error('boom'))
     spanish('/')
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudieron cargar los datos de vivienda: boom')
+    expect(screen.getByRole('alert')).toHaveTextContent('Es posible que el servicio de datos de la Ciudad no esté disponible')
     expect(screen.getByRole('button', { name: 'Intentar de nuevo' })).toBeInTheDocument()
     await (await getDb()).clear('cache')
   })

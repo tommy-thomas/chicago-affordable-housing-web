@@ -150,6 +150,7 @@ export const es: Messages = {
     loading: 'Cargando ubicaciones…',
     error: (message) => `No se pudieron cargar los datos de vivienda: ${message}`,
     tryAgain: 'Intentar de nuevo',
+    hint: 'Es posible que el servicio de datos de la Ciudad no esté disponible por el momento. Inténtelo de nuevo en un rato.',
   },
   map: {
     label: 'Mapa de propiedades de vivienda asequible',
