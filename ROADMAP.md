@@ -14,7 +14,13 @@ Ideas for people looking for housing and for people who help them (caseworkers, 
 1. **Try it with real users first.** Have two or three housing counselors or caseworkers use it for ten minutes each, then reorder this list.
 2. **Spanish.** See the plan above; a fluent reviewer approves the eligibility wording before it ships.
 3. **A "before you call" checklist for each place.** Questions to ask, documents to gather (ID, proof of income) and whether there is a waitlist; it prints with the list.
-4. **Links to the official routes for housing help.** The Chicago Housing Authority's waitlists and vouchers, 211, and legal-aid and tenant-rights resources.
+4. **A Resources page: links to the official routes for housing help.** A new page (in the navigation and the footer) for what this website cannot do: apply for a voucher, find shelter, or get legal help. Candidates to check and confirm before listing: the Chicago Housing Authority (waitlists and vouchers), 211 (help finding shelter and services), Illinois Housing Search (already linked from "How to apply"), and legal-aid and tenant-rights organizations. How it should work:
+   - Only official or well-known nonprofit sites, each checked by hand when added, with a date recorded for when it was last checked. No phone numbers, hours or dollar amounts that go out of date; link to the organization's own page instead.
+   - A short plain-language line for each: who it is for and what it does. Links open in a new tab, using the existing external-link component.
+   - Spanish from the start, with the same "not yet reviewed" notice and a section in [docs/spanish-review.md](docs/spanish-review.md), so a reviewer reads it with the rest.
+   - Wording says "website", never "app" or "tool", and says the website is not affiliated with any of these organizations.
+   - Tests: every link is well formed and opens safely in a new tab, every entry has both languages, axe passes in English and Spanish, and the wording rules hold.
+   - Best done after a few housing counselors have tried the website (item 1), because they will know which resources people actually ask for.
 5. **A one-page printout for one place or a short list,** with address, phone, type and questions to ask, so a caseworker can hand it over without any saved data.
 6. **Better data.** Federal low-income housing data has unit counts and sometimes income limits. It would need care so the website never implies that someone qualifies.
 7. **A shared-computer warning and a "clear my saved data" button,** for libraries and office computers.
